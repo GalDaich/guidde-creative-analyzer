@@ -1,0 +1,354 @@
+import json
+import tempfile
+import unittest
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from guidde_creative_analyzer.creative import (
+    CreativeBrief,
+    EvidenceAnalysis,
+    ShotPlan,
+    VisualStyleAnalysis,
+    WinnerAnalysis,
+    WinnerEvidenceField,
+)
+from guidde_creative_analyzer.ranking import (
+    CandidateAnnotation,
+    CandidateAnnotationBatch,
+    DimensionAnnotation,
+    PrimaryAngle,
+)
+from guidde_creative_analyzer.registry import Competitor, resolve_page
+from guidde_creative_analyzer.retrieval import (
+    AdCandidate,
+    CandidateProvenance,
+    CreativeFormat,
+    PageResolution,
+    RequestProvenance,
+    RetrievalResult,
+)
+from guidde_creative_analyzer.config import RunInput
+from guidde_creative_analyzer.workflow import WorkflowDependencies, run_workflow
+
+RETRIEVED_AT = datetime(2026, 8, 13, 12, tzinfo=UTC)
+PNG = b"\x89PNG\r\n\x1a\nmock-frame"
+
+
+def candidate() -> AdCandidate:
+    page = resolve_page(Competitor.SCRIBE)
+    return AdCandidate(
+        ad_id="ad-123",
+        competitor=Competitor.SCRIBE,
+        page_id=page.page_id,
+        page_name="Scribe",
+        creative_format=CreativeFormat.VIDEO,
+        ad_delivery_start_time=RETRIEVED_AT - timedelta(days=20),
+        ad_delivery_stop_time=None,
+        days_running=20,
+        bodies=("Turn a process into a guide.",),
+        link_captions=("Learn more",),
+        link_descriptions=(),
+        link_titles=("Work faster",),
+        publisher_platforms=("FACEBOOK",),
+        provenance=CandidateProvenance(
+            source_url="https://www.facebook.com/ads/library/?id=ad-123",
+            retrieved_at=RETRIEVED_AT,
+            country="US",
+            lookback_days=30,
+        ),
+    )
+
+
+def retrieval_result() -> RetrievalResult:
+    item = candidate()
+    page = resolve_page(item.competitor)
+    return RetrievalResult(
+        retrieved_at=RETRIEVED_AT,
+        country="US",
+        lookback_days=30,
+        max_ads_per_competitor=10,
+        page_resolutions=(
+            PageResolution(
+                competitor=item.competitor,
+                page_id=item.page_id,
+                public_url=page.public_url,
+            ),
+        ),
+        requests=(
+            RequestProvenance(
+                competitor=item.competitor,
+                page_id=item.page_id,
+                endpoint="https://graph.facebook.com/v25.0/ads_archive",
+                country="US",
+                platform="FACEBOOK",
+                requested_limit=10,
+                pages_fetched=1,
+                raw_items_received=1,
+            ),
+        ),
+        candidates=(item,),
+        exclusions=(),
+    )
+
+
+def annotations() -> CandidateAnnotationBatch:
+    dimension = DimensionAnnotation(score=75, rationale="Grounded in supplied copy.")
+    return CandidateAnnotationBatch(
+        annotations=(
+            CandidateAnnotation(
+                ad_id="ad-123",
+                primary_angle=PrimaryAngle.SPEED_OR_EFFICIENCY,
+                primary_angle_rationale="The supplied copy promises faster work.",
+                hook_clarity=dimension,
+                problem_promise_clarity=dimension,
+                proof_credibility=dimension,
+                cta_clarity=dimension,
+            ),
+        )
+    )
+
+
+def winner_analysis() -> WinnerAnalysis:
+    observation = EvidenceAnalysis(
+        observation="The supplied copy says a process becomes a guide.",
+        interpretation="This frames documentation as a faster workflow.",
+        evidence_fields=(WinnerEvidenceField.AD_COPY,),
+    )
+    shots = tuple(
+        ShotPlan(
+            shot_number=number,
+            duration=f"{number} seconds",
+            purpose=f"Purpose {number}",
+            visual=f"Original Guidde visual {number}",
+            on_screen_copy=f"Copy {number}",
+            voiceover=f"Voiceover {number}",
+            transition=f"Transition {number}",
+            image_prompt=f"Landscape Guidde storyboard scene {number}",
+        )
+        for number in range(1, 6)
+    )
+    return WinnerAnalysis(
+        evidence_ad_id="ad-123",
+        evidence_source_url="https://www.facebook.com/ads/library/?id=ad-123",
+        hook=observation,
+        angle=observation,
+        structure=observation,
+        audience_and_pain=observation,
+        promise_and_proof=observation,
+        cta=observation,
+        adaptation_for_guidde=observation,
+        visual_style=VisualStyleAnalysis(
+            source_visual_evidence="unavailable",
+            observation=(
+                "No source visual evidence is available in the retrieved "
+                "structured fields."
+            ),
+            interpretation_limit="No source visual-style claim can be supported.",
+            recommended_guidde_visual_style="Use original clean product UI scenes.",
+        ),
+        creative_brief=CreativeBrief(
+            objective="Show how Guidde reduces documentation effort.",
+            audience="Customer-facing product teams.",
+            insight="Documentation is delayed when creation feels repetitive.",
+            core_message="Capture once and share a useful guide.",
+            promise="Create a guide with less repetitive work.",
+            proof="Show an original product workflow from capture to guide.",
+            tone="Practical and confident.",
+            cta="Try Guidde.",
+            format="Five-shot social video concept.",
+            guardrails=("Do not invent performance statistics.",),
+        ),
+        shot_plans=shots,
+    )
+
+
+class WorkflowTests(unittest.TestCase):
+    def test_graph_order_state_and_exactly_five_render_calls(self) -> None:
+        events: list[str] = []
+
+        def fetcher(run_input: RunInput) -> RetrievalResult:
+            events.append("fetch")
+            return retrieval_result()
+
+        def annotator(candidates: tuple[AdCandidate, ...]) -> CandidateAnnotationBatch:
+            events.append("annotate")
+            self.assertEqual([item.ad_id for item in candidates], ["ad-123"])
+            return annotations()
+
+        def analyst(ad: AdCandidate, ranked) -> WinnerAnalysis:
+            events.append("analyze")
+            self.assertEqual(ad.ad_id, ranked.ad_id)
+            return winner_analysis()
+
+        def renderer(shot: ShotPlan) -> bytes:
+            events.append(f"image-{shot.shot_number}")
+            return PNG
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            result = run_workflow(
+                RunInput(competitors=["Scribe"], lookback_days=30),
+                WorkflowDependencies(
+                    fetcher=fetcher,
+                    annotator=annotator,
+                    analyst=analyst,
+                    image_renderer=renderer,
+                    artifacts_root=Path(temporary_directory),
+                    text_model="gpt-5.6-terra",
+                ),
+                run_id="graph-order",
+            )
+
+        self.assertEqual(
+            result["node_history"],
+            [
+                "validate_input",
+                "fetch_meta_ads",
+                "annotate_and_rank",
+                "analyze_winner",
+                "render_and_write",
+            ],
+        )
+        self.assertEqual(
+            events,
+            [
+                "fetch",
+                "annotate",
+                "analyze",
+                "image-1",
+                "image-2",
+                "image-3",
+                "image-4",
+                "image-5",
+            ],
+        )
+        self.assertTrue(result["storyboard_complete"])
+        self.assertEqual(len(result["analysis"].shot_plans), 5)
+        self.assertEqual(len(result["image_results"]), 5)
+
+    def test_exact_five_shot_schema_rejects_four(self) -> None:
+        payload = winner_analysis().model_dump()
+        payload["shot_plans"] = payload["shot_plans"][:4]
+
+        with self.assertRaisesRegex(ValidationError, "at least 5 items"):
+            WinnerAnalysis.model_validate(payload)
+
+    def test_artifacts_include_provenance_models_and_required_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            result = run_workflow(
+                RunInput(competitors=["Scribe"], lookback_days=30),
+                WorkflowDependencies(
+                    fetcher=lambda run_input: retrieval_result(),
+                    annotator=lambda candidates: annotations(),
+                    analyst=lambda ad, ranked: winner_analysis(),
+                    image_renderer=lambda shot: PNG,
+                    artifacts_root=root,
+                    text_model="gpt-5.6-terra",
+                ),
+                run_id="artifact-check",
+            )
+            artifact_directory = Path(result["artifact_directory"])
+            files = sorted(
+                str(path.relative_to(artifact_directory))
+                for path in artifact_directory.rglob("*")
+                if path.is_file()
+            )
+            self.assertEqual(
+                files,
+                [
+                    "creative-brief.md",
+                    "images/shot-01.png",
+                    "images/shot-02.png",
+                    "images/shot-03.png",
+                    "images/shot-04.png",
+                    "images/shot-05.png",
+                    "ranking.json",
+                    "run.json",
+                    "storyboard.md",
+                    "winning-ad.md",
+                ],
+            )
+            run_payload = json.loads((artifact_directory / "run.json").read_text())
+            ranking_payload = json.loads(
+                (artifact_directory / "ranking.json").read_text()
+            )
+            winning_ad = (artifact_directory / "winning-ad.md").read_text()
+            storyboard = (artifact_directory / "storyboard.md").read_text()
+
+        self.assertEqual(run_payload["status"], "complete")
+        self.assertTrue(run_payload["storyboard_complete"])
+        self.assertEqual(run_payload["retrieval"]["country"], "US")
+        self.assertEqual(run_payload["retrieval"]["lookback_days"], 30)
+        self.assertEqual(run_payload["winner"]["ad_id"], "ad-123")
+        self.assertEqual(run_payload["winner"]["page_id"], candidate().page_id)
+        self.assertEqual(
+            run_payload["models"],
+            {
+                "candidate_annotation": "gpt-5.6-terra",
+                "winner_analysis": "gpt-5.6-terra",
+                "storyboard_images": "gpt-image-2",
+            },
+        )
+        self.assertEqual(ranking_payload["annotation_model_id"], "gpt-5.6-terra")
+        self.assertEqual(ranking_payload["candidates"][0]["creative_format"], "video")
+        self.assertEqual(
+            ranking_payload["candidates"][0]["provenance"]["retrieved_at"],
+            RETRIEVED_AT.isoformat().replace("+00:00", "Z"),
+        )
+        self.assertEqual(
+            ranking_payload["candidates"][0]["source_url"],
+            "https://www.facebook.com/ads/library/?id=ad-123",
+        )
+        self.assertIn("Highest-scoring observed proxy", winning_ad)
+        self.assertIn("Source visual evidence:** unavailable", winning_ad)
+        self.assertIn("**Observation:**", winning_ad)
+        self.assertIn("**Interpretation:**", winning_ad)
+        self.assertIn("complete (5 of 5 frames rendered)", storyboard)
+        self.assertEqual(storyboard.count("## Shot "), 5)
+
+    def test_partial_image_failure_is_preserved_and_all_shots_are_attempted(self) -> None:
+        attempted: list[int] = []
+
+        def renderer(shot: ShotPlan) -> bytes:
+            attempted.append(shot.shot_number)
+            if shot.shot_number == 3:
+                raise RuntimeError("mock image provider failure")
+            return PNG
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            result = run_workflow(
+                RunInput(competitors=["Scribe"], lookback_days=30),
+                WorkflowDependencies(
+                    fetcher=lambda run_input: retrieval_result(),
+                    annotator=lambda candidates: annotations(),
+                    analyst=lambda ad, ranked: winner_analysis(),
+                    image_renderer=renderer,
+                    artifacts_root=Path(temporary_directory),
+                    text_model="gpt-5.6-terra",
+                ),
+                run_id="partial-images",
+            )
+            artifact_directory = Path(result["artifact_directory"])
+            run_payload = json.loads((artifact_directory / "run.json").read_text())
+            storyboard = (artifact_directory / "storyboard.md").read_text()
+
+            self.assertFalse((artifact_directory / "images/shot-03.png").exists())
+            self.assertTrue((artifact_directory / "images/shot-05.png").exists())
+
+        self.assertEqual(attempted, [1, 2, 3, 4, 5])
+        self.assertFalse(result["storyboard_complete"])
+        self.assertEqual(run_payload["status"], "partial")
+        self.assertFalse(run_payload["storyboard_complete"])
+        failed = next(
+            item for item in run_payload["image_results"] if item["shot_number"] == 3
+        )
+        self.assertEqual(failed["status"], "failed")
+        self.assertIn("mock image provider failure", failed["error"])
+        self.assertIn("incomplete (4 of 5 frames rendered)", storyboard)
+        self.assertNotIn("complete (5 of 5 frames rendered)", storyboard)
+
+
+if __name__ == "__main__":
+    unittest.main()

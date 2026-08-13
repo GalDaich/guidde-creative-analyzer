@@ -1,6 +1,7 @@
 import argparse
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from pydantic import ValidationError
 
@@ -11,7 +12,13 @@ from guidde_creative_analyzer.config import (
     RunInput,
     validation_messages,
 )
+from guidde_creative_analyzer.creative import (
+    analyze_winner_with_openai,
+    render_storyboard_image_with_openai,
+)
+from guidde_creative_analyzer.ranking import annotate_candidates_with_openai
 from guidde_creative_analyzer.retrieval import MetaRetrievalError, fetch_meta_ads
+from guidde_creative_analyzer.workflow import WorkflowDependencies, run_workflow
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -35,6 +42,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="retrieve and normalize Meta ads; requires META_ACCESS_TOKEN",
     )
     _add_retrieval_inputs(retrieve)
+
+    run = subparsers.add_parser(
+        "run",
+        help="run the fixed workflow and write one local artifact directory",
+    )
+    _add_retrieval_inputs(run)
     return parser
 
 
@@ -102,6 +115,50 @@ def retrieve_ads(args: argparse.Namespace) -> int:
     return 0
 
 
+def run(args: argparse.Namespace) -> int:
+    try:
+        run_input = _run_input(args)
+        config = AppConfig()
+    except ValidationError as error:
+        print(f"Configuration invalid: {validation_messages(error)}", file=sys.stderr)
+        return 2
+
+    meta_access_token = config.meta_access_token.get_secret_value()
+    openai_api_key = config.openai_api_key.get_secret_value()
+    dependencies = WorkflowDependencies(
+        fetcher=lambda value: fetch_meta_ads(value, meta_access_token),
+        annotator=lambda candidates: annotate_candidates_with_openai(
+            candidates,
+            text_model=config.openai_text_model,
+            api_key=openai_api_key,
+        ),
+        analyst=lambda candidate, ranked: analyze_winner_with_openai(
+            candidate,
+            ranked,
+            text_model=config.openai_text_model,
+            api_key=openai_api_key,
+        ),
+        image_renderer=lambda shot: render_storyboard_image_with_openai(
+            shot,
+            api_key=openai_api_key,
+        ),
+        artifacts_root=Path("artifacts"),
+        text_model=config.openai_text_model,
+    )
+    try:
+        result = run_workflow(run_input, dependencies)
+    except Exception as error:
+        print(f"Workflow failed: {error}", file=sys.stderr)
+        return 1
+
+    print(f"Artifacts written: {result['artifact_directory']}")
+    print(
+        "Storyboard images: "
+        + ("complete (5/5)" if result["storyboard_complete"] else "incomplete")
+    )
+    return 0 if result["storyboard_complete"] else 1
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -110,6 +167,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return validate_config(args)
     if args.command == "retrieve-ads":
         return retrieve_ads(args)
+    if args.command == "run":
+        return run(args)
 
     parser.error(f"unsupported command: {args.command}")
     return 2

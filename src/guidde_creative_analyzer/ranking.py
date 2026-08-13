@@ -133,6 +133,7 @@ def annotate_candidates_with_openai(
     candidates: Sequence[AdCandidate],
     *,
     text_model: str,
+    api_key: str | None = None,
 ) -> CandidateAnnotationBatch:
     """Annotate a bounded candidate batch in exactly one structured model call."""
 
@@ -156,7 +157,10 @@ def annotate_candidates_with_openai(
             for candidate in candidate_batch
         ]
     }
-    structured_model = ChatOpenAI(model=text_model).with_structured_output(
+    structured_model = ChatOpenAI(
+        model=text_model,
+        api_key=api_key,
+    ).with_structured_output(
         CandidateAnnotationBatch,
         method="json_schema",
         strict=True,

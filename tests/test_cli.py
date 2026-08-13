@@ -14,6 +14,7 @@ class CliTests(unittest.TestCase):
 
         self.assertEqual(exit_context.exception.code, 0)
         self.assertIn("retrieve-ads", stdout.getvalue())
+        self.assertIn("run", stdout.getvalue())
 
     def test_retrieval_help_describes_inputs(self) -> None:
         stdout = io.StringIO()
@@ -31,6 +32,16 @@ class CliTests(unittest.TestCase):
         )
         self.assertEqual(args.competitors, ["ScribeHow"])
         self.assertEqual(args.lookback_days, 30)
+
+    def test_run_help_describes_inputs_without_provider_call(self) -> None:
+        stdout = io.StringIO()
+        with self.assertRaises(SystemExit) as exit_context:
+            with contextlib.redirect_stdout(stdout):
+                main(["run", "--help"])
+
+        self.assertEqual(exit_context.exception.code, 0)
+        self.assertIn("--competitor NAME", stdout.getvalue())
+        self.assertIn("--lookback-days LOOKBACK_DAYS", stdout.getvalue())
 
 
 if __name__ == "__main__":
