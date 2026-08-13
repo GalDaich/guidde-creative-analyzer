@@ -60,10 +60,7 @@ def _add_retrieval_inputs(parser: argparse.ArgumentParser) -> None:
         type=_provider_argument,
         default=RetrievalProvider.FIRECRAWL,
         metavar="{firecrawl,meta_ad_library}",
-        help=(
-            "retrieval provider (default: firecrawl); meta_add_library is "
-            "accepted as an alias"
-        ),
+        help="retrieval provider (default: firecrawl)",
     )
     parser.add_argument(
         "--competitor",

@@ -26,8 +26,6 @@ class RetrievalProvider(StrEnum):
 
 def resolve_retrieval_provider(value: str) -> RetrievalProvider:
     normalized = value.strip().casefold()
-    if normalized == "meta_add_library":
-        normalized = RetrievalProvider.META_AD_LIBRARY.value
     try:
         return RetrievalProvider(normalized)
     except ValueError as error:

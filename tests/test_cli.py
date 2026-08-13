@@ -35,13 +35,6 @@ class CliTests(unittest.TestCase):
         self.assertEqual(args.lookback_days, 30)
         self.assertEqual(args.provider.value, "firecrawl")
 
-    def test_meta_provider_typo_alias_is_accepted_and_normalized(self) -> None:
-        args = build_parser().parse_args(
-            ["retrieve-ads", "--provider", "meta_add_library"]
-        )
-
-        self.assertEqual(args.provider.value, "meta_ad_library")
-
     def test_run_help_describes_inputs_without_provider_call(self) -> None:
         stdout = io.StringIO()
         with self.assertRaises(SystemExit) as exit_context:
