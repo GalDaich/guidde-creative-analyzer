@@ -1,0 +1,154 @@
+# Design
+
+## Product intent
+
+The workflow is a compact competitive-creative research assistant for a marketer. It turns a bounded set of public competitor ads into:
+
+1. a transparent ranking;
+2. an explanation of why the selected ad appears strong;
+3. a Guidde-oriented creative brief; and
+4. a visual storyboard that adapts the observed idea into a new concept.
+
+The workflow supports marketing analysis, not claims about the competitors’ actual campaign performance.
+
+## User contract
+
+The user provides:
+
+```text
+competitors: one or more names from the supported registry
+lookback_days: optional positive integer
+```
+
+The application applies these fixed scope values:
+
+```text
+country: US
+max_ads_per_competitor: 10
+formats: image, video, carousel
+```
+
+The default run should use all four supported competitors. The implementation may accept a subset for focused experiments, but the task submission will demonstrate the full set.
+
+## Retrieval semantics
+
+The Meta Ad Library API is the only live source. Page IDs are resolved by a small static registry mapping canonical names and aliases to public page IDs. Unknown names fail with a useful error; the model is not asked to guess a page.
+
+If `lookback_days` is provided, an ad is eligible when its delivery start time is within the last N days. The local date filter is authoritative even if an upstream API parameter is also used. If the value is omitted, no start-date restriction is applied.
+
+The result is a snapshot of what the public library returns at retrieval time. A lookback window does not imply that the public API contains a complete archive of every inactive commercial ad that ran during that period.
+
+## What “best” means here
+
+Actual performance is unavailable, so “best” is defined as an observed-success proxy built from three signals:
+
+```text
+final_score =
+    0.55 * longevity_score
+  + 0.25 * angle_recurrence_score
+  + 0.20 * creative_strength_score
+```
+
+All component scores are normalized to `[0, 1]`. Deterministic code calculates the final score after the text model annotates the candidates.
+
+### Longevity
+
+`days_running` is calculated from the ad delivery start time to the retrieval timestamp. It is treated as a proxy for sustained use, not proof of success.
+
+- With a lookback window, `longevity_score = days_running / lookback_days`, capped at `1`.
+- Without a lookback window, it is normalized against the maximum known `days_running` among eligible candidates.
+- Missing or invalid delivery dates are recorded and excluded from the scored set rather than invented.
+
+### Cross-competitor angle recurrence
+
+The text model assigns each ad one primary angle from a small controlled vocabulary:
+
+```text
+speed_or_efficiency
+simplification_or_automation
+documentation_or_knowledge_sharing
+onboarding_or_product_adoption
+collaboration_or_async_work
+education_or_support
+proof_or_standardization
+other
+```
+
+The recurrence score is the number of competitors with at least one eligible ad using the winner’s angle divided by the number of competitors with usable eligible ads. This measures repeated strategic positioning, not raw ad volume.
+
+If only one competitor has usable ads, recurrence is not meaningful. The implementation renormalizes the available weights across longevity and creative strength and marks the run’s confidence as limited.
+
+### Creative strength
+
+The text model scores observable creative dimensions on a 0–100 scale:
+
+- hook clarity;
+- problem/promise clarity;
+- proof or credibility;
+- CTA clarity.
+
+`creative_strength_score` is their average divided by 100. The model must provide a short rationale grounded in the retrieved ad content.
+
+### Tie-breaking
+
+Ties are resolved deterministically by:
+
+1. higher final score;
+2. higher `days_running`;
+3. lexicographically smaller ad ID.
+
+## Winner analysis
+
+The winner-analysis model call returns one structured object containing:
+
+- source facts and evidence references;
+- hook;
+- primary angle;
+- message structure;
+- visual style;
+- audience and pain point;
+- promise and proof;
+- CTA;
+- what appears reusable;
+- what should be changed for Guidde;
+- a creative brief;
+- a five-shot storyboard plan.
+
+The output must distinguish observed facts from model interpretation.
+
+## Storyboard contract
+
+The storyboard is a concept adaptation, not a final video. It contains five shots that generally follow:
+
+1. hook;
+2. problem or pain;
+3. product mechanism;
+4. proof or desired outcome;
+5. CTA.
+
+The model may adapt the sequence when the winning ad does not contain all five elements, but it must explain the adaptation.
+
+Each shot contains:
+
+```text
+shot number
+approximate duration
+purpose
+visual description
+on-screen copy
+voiceover or narration
+transition
+image prompt
+```
+
+GPT Image 2 renders one frame per shot. Exact copy remains in the Markdown storyboard; the image prompt should not depend on the image model rendering critical text correctly.
+
+## Cost and scope controls
+
+- At most 40 candidates enter ranking for the default four-competitor run.
+- Ranking is one batched text-model call, not one call per ad.
+- Winner analysis and storyboard planning are one text-model call.
+- Image generation occurs only after selection, for five shots.
+- There is no automatic model fallback or silent provider substitution.
+- LangSmith is diagnostic and optional, not a runtime dependency.
+

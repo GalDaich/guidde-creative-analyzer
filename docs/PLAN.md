@@ -1,0 +1,97 @@
+# Implementation Plan
+
+## Guiding constraint
+
+Deliver the smallest credible implementation that demonstrates the requirements in the take-home. Every phase must produce evidence useful to the reviewer. Features listed as non-goals must not enter the plan unless the brief or a concrete implementation blocker requires them.
+
+## Phase 0 — Documentation baseline
+
+**Status:** Complete
+
+Create and review `AGENTS.md`, `README.md`, `GLOSSARY.md`, and the documents in `docs/`.
+
+**Exit evidence:** Scope, scoring, graph, decisions, requirements, and acceptance criteria agree with one another.
+
+## Phase 1 — Minimal project scaffold
+
+**Status:** Pending
+
+Create the Python/`uv` project, package entry point, environment example, Git ignore rules, and a small CLI contract.
+
+**Acceptance:** A clean environment can install dependencies and show the CLI help. No provider call is made by the help command.
+
+## Phase 2 — Deterministic Meta retrieval
+
+**Status:** Pending
+
+Implement:
+
+- input validation;
+- supported competitor registry and aliases;
+- page-ID resolution;
+- US country scope;
+- pagination up to ten ads per competitor;
+- optional `lookback_days` filtering;
+- all-format normalization;
+- ad-ID deduplication;
+- provenance and excluded-item records.
+
+**Acceptance:** A live preflight retrieves real ads for the configured competitors or produces a clear, actionable API failure. The response is never silently replaced with fixture data.
+
+## Phase 3 — Candidate annotation and ranking
+
+**Status:** Pending
+
+Use one structured call to `OPENAI_TEXT_MODEL` for bounded candidate annotation. Then calculate the documented scoring formula in deterministic code and select one winner.
+
+**Acceptance:** `ranking.json` contains every scored candidate, component scores, rationales, source IDs, final score, winner, tie-break outcome, and confidence limitations.
+
+## Phase 4 — Winner analysis and creative outputs
+
+**Status:** Pending
+
+Use one structured text-model call to produce:
+
+- hook, angle, structure, and visual-style analysis;
+- Guidde creative brief;
+- five-shot storyboard plan;
+- one image prompt per shot.
+
+Render the five frames with GPT Image 2 and write the run artifacts.
+
+**Acceptance:** The text outputs cite the winning ad evidence, distinguish interpretation from source facts, and contain all required shot fields. The image directory contains five frames or explicitly records failed shots.
+
+## Phase 5 — Optional observability
+
+**Status:** Pending
+
+Enable LangSmith tracing when its environment variables are present. Add useful run metadata such as run ID, competitors, country, lookback, and model ID. Do not add deployment or Studio infrastructure.
+
+**Acceptance:** The workflow runs with tracing disabled and produces a trace with node/model visibility when tracing is enabled.
+
+## Phase 6 — Real run and handoff
+
+**Status:** Pending
+
+Run the workflow against the live Meta API, inspect the generated outputs, select a reviewed real-run artifact directory, update the README with exact setup/run/recovery instructions, and record the demo walkthrough.
+
+**Acceptance:** A clean-clone reviewer can understand the scope, configure credentials, execute the workflow, inspect the output, and see the limitations without needing undocumented context.
+
+## Lightweight verification
+
+The brief does not evaluate a comprehensive test suite. We will still perform focused checks:
+
+- CLI/config validation;
+- page-registry lookup and unknown-name failure;
+- lookback and per-competitor cap behavior;
+- deterministic score calculation and tie-breaking;
+- structured-output validation;
+- one live end-to-end run;
+- one LangSmith-off and, if credentials are available, one LangSmith-on run.
+
+These checks support the real deliverable; they are not a reason to build a test framework.
+
+## Definition of done
+
+The plan is complete when the project has a clean local setup, one real run, inspectable artifacts, optional traces, accurate README instructions, and a demo that explains both the marketing reasoning and the implementation boundaries.
+

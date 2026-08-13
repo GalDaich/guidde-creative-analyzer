@@ -1,0 +1,114 @@
+# Decision Log
+
+Accepted decisions for the Guidde take-home. New design changes should be added here before implementation changes are made.
+
+## D-001 — Use Python with `uv`
+
+**Status:** Accepted
+
+**Decision:** Implement the workflow in Python and manage the project with `uv`.
+
+**Rationale:** The deliverable is a local CLI with API calls, typed structured data, Markdown, and image files. Python keeps that path short and avoids frontend or Node build configuration. LangGraph supports both Python and TypeScript; this choice is about the smallest implementation for this task.
+
+**Consequence:** The repository will use a Python package layout and Python dependency commands.
+
+## D-002 — Use LangGraph as a fixed workflow
+
+**Status:** Accepted
+
+**Decision:** Use LangGraph for explicit nodes and state, without an autonomous agent loop, tool-using agent, or subagents.
+
+**Rationale:** The task describes a predictable sequence. LangGraph gives us visible state transitions and optional LangSmith tracing while allowing deterministic code to remain in control.
+
+**Consequence:** The graph topology is fixed and small. No agent prompt decides which tools or steps to invoke.
+
+## D-003 — Use only the Meta Ad Library API
+
+**Status:** Accepted
+
+**Decision:** Use the Meta Ad Library API as the only live ad source.
+
+**Rationale:** It is the source required by the brief and provides public competitor-ad evidence. Scraping or adding another provider would increase scope and weaken the evidence boundary.
+
+**Consequence:** API limitations are documented rather than hidden with a fallback source.
+
+## D-004 — Resolve page IDs through a static registry
+
+**Status:** Accepted
+
+**Decision:** Users provide competitor names; the application maps those names to known public page IDs internally.
+
+**Rationale:** The supported competitor set is small. A deterministic registry is simpler and more reliable than fuzzy matching, live page search, or an LLM guess.
+
+**Consequence:** Unknown names fail clearly and page IDs must be maintained as project configuration.
+
+## D-005 — Compare within the US market
+
+**Status:** Accepted
+
+**Decision:** Use US delivery as the default country scope.
+
+**Rationale:** A single geography keeps the four competitors comparable and avoids mixing localized language, offers, and positioning. This is a controlled take-home scope, not a claim about global performance.
+
+**Consequence:** Every run reports `country=US`, and the country remains a configuration boundary for future reruns.
+
+## D-006 — Cap retrieval at ten ads per competitor and include all formats
+
+**Status:** Accepted
+
+**Decision:** Retrieve at most ten ads per supported competitor and include image, video, and carousel formats.
+
+**Rationale:** The cap controls model context, image costs, and demo duration while still producing a useful comparison. Filtering by format would bias the creative analysis.
+
+**Consequence:** The default run has at most 40 ranking candidates. Ranking is batched; image generation happens only for the winner.
+
+## D-007 — Define “best” as an observed-success proxy
+
+**Status:** Accepted
+
+**Decision:** Rank with 55% longevity, 25% cross-competitor angle recurrence, and 20% creative strength.
+
+**Rationale:** Actual spend and performance are not available. Longevity provides an observable persistence signal; recurrence identifies repeated market positioning; creative strength captures qualitative execution.
+
+**Consequence:** The final score is explicitly not a performance metric. The model annotates; deterministic code calculates and explains the score.
+
+## D-008 — Use one OpenAI text model and one image model
+
+**Status:** Accepted
+
+**Decision:** Use `gpt-5.6-terra` for text and GPT Image 2 for storyboard frames.
+
+**Rationale:** One text model keeps prompts and outputs consistent. GPT Image 2 has a separate rendering responsibility. A second text “creative specialist” is unnecessary for this scope.
+
+**Consequence:** `OPENAI_TEXT_MODEL` is the only text-model switch. There is no hardcoded fallback model.
+
+## D-009 — Generate a five-shot concept storyboard, not a video
+
+**Status:** Accepted
+
+**Decision:** Produce five storyboard frames with structured shot metadata. Do not generate an actual video.
+
+**Rationale:** The brief asks for a storyboard with images. Five shots cover hook, problem, mechanism, proof/outcome, and CTA while keeping image cost and review effort bounded.
+
+**Consequence:** The output is a creative concept for Guidde, not a production-ready ad asset.
+
+## D-010 — Make LangSmith optional
+
+**Status:** Accepted
+
+**Decision:** Implement LangSmith tracing behind environment configuration, but do not require it to run.
+
+**Rationale:** Traces improve the demo and learning value, but observability is not the core deliverable and must not create an access blocker.
+
+**Consequence:** Artifacts remain the canonical output. Missing LangSmith credentials do not change workflow behavior.
+
+## D-011 — Use local, addressable run artifacts
+
+**Status:** Accepted
+
+**Decision:** Write one self-contained artifact directory per run.
+
+**Rationale:** A reviewer can inspect the ranking, evidence, brief, storyboard, and images without a database or UI.
+
+**Consequence:** Generated runs are local by default. A reviewed real-run output can be committed intentionally for the final submission.
+
