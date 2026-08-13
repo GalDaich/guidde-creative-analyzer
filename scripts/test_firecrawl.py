@@ -59,6 +59,7 @@ def build_ad_library_url(
     competitor: Competitor,
     *,
     keyword_search: bool = False,
+    exact_phrase: bool = False,
 ) -> str:
     page = resolve_page(competitor)
     parameters = {
@@ -70,7 +71,14 @@ def build_ad_library_url(
     }
     if keyword_search:
         parameters.update(
-            {"q": competitor.value, "search_type": "keyword_unordered"}
+            {
+                "q": competitor.value,
+                "search_type": (
+                    "keyword_exact_phrase"
+                    if exact_phrase
+                    else "keyword_unordered"
+                ),
+            }
         )
     else:
         parameters.update(
@@ -84,11 +92,13 @@ def build_payload(
     competitor: Competitor,
     *,
     keyword_search: bool = False,
+    exact_phrase: bool = False,
 ) -> dict[str, object]:
     return {
         "url": build_ad_library_url(
             competitor,
             keyword_search=keyword_search,
+            exact_phrase=exact_phrase,
         ),
         "formats": [
             "markdown",
@@ -166,10 +176,17 @@ def write_result(
     payload: object,
     *,
     keyword_search: bool,
+    exact_phrase: bool,
 ) -> Path:
     DIAGNOSTIC_DIR.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    mode = "keyword" if keyword_search else "page"
+    mode = (
+        "keyword-exact"
+        if exact_phrase
+        else "keyword"
+        if keyword_search
+        else "page"
+    )
     path = DIAGNOSTIC_DIR / (
         f"{timestamp}-{competitor.value.casefold()}-{mode}.json"
     )
@@ -196,11 +213,19 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="search by competitor name instead of the configured page ID",
     )
+    parser.add_argument(
+        "--exact-phrase",
+        action="store_true",
+        help="use exact-phrase matching with --keyword-search",
+    )
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
+    if args.exact_phrase and not args.keyword_search:
+        print("Invalid input: --exact-phrase requires --keyword-search", file=sys.stderr)
+        return 2
     try:
         competitor = resolve_competitor(args.competitor)
     except ValueError as error:
@@ -210,6 +235,7 @@ def main() -> int:
     request_payload = build_payload(
         competitor,
         keyword_search=args.keyword_search,
+        exact_phrase=args.exact_phrase,
     )
     if args.dry_run:
         print(json.dumps(request_payload, indent=2))
@@ -246,6 +272,7 @@ def main() -> int:
         competitor,
         safe_response_payload,
         keyword_search=args.keyword_search,
+        exact_phrase=args.exact_phrase,
     )
     ad_ids = find_ad_ids(safe_response_payload)
     challenges = find_challenge_markers(safe_response_payload)
@@ -258,7 +285,14 @@ def main() -> int:
     )
 
     print(f"competitor: {competitor.value}")
-    print(f"search_mode: {'keyword' if args.keyword_search else 'page'}")
+    search_mode = (
+        "keyword-exact"
+        if args.exact_phrase
+        else "keyword"
+        if args.keyword_search
+        else "page"
+    )
+    print(f"search_mode: {search_mode}")
     print(f"http_status: {response.status_code}")
     print(f"provider_success: {str(provider_success).lower()}")
     print(f"unique_ad_ids_detected: {len(ad_ids)}")
