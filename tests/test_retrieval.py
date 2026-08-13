@@ -35,7 +35,10 @@ def raw_ad(
 ) -> dict[str, object]:
     item: dict[str, object] = {
         "id": ad_id,
-        "page_id": page_id or resolve_page(Competitor.SCRIBE).page_id,
+        "page_id": (
+            page_id
+            or resolve_page(Competitor.SCRIBE).advertiser_page_ids[0]
+        ),
         "page_name": "Scribe",
         "ad_delivery_start_time": start,
         "ad_snapshot_url": f"https://www.facebook.com/ads/library/?id={ad_id}",
@@ -100,13 +103,25 @@ class RequestAndPaginationTests(unittest.TestCase):
         page = resolve_page(Competitor.SCRIBE)
         params = build_request_params(page, delivery_date_min="2026-07-14")
 
-        self.assertEqual(params["search_page_ids"], json.dumps([page.page_id]))
+        self.assertEqual(
+            params["search_page_ids"],
+            json.dumps(list(page.advertiser_page_ids)),
+        )
         self.assertEqual(params["ad_reached_countries"], '["US"]')
         self.assertEqual(params["publisher_platforms"], '["FACEBOOK"]')
         self.assertEqual(params["ad_type"], "ALL")
         self.assertEqual(params["limit"], 10)
         self.assertEqual(params["ad_delivery_date_min"], "2026-07-14")
         self.assertNotIn("access_token", params)
+
+    def test_walkme_request_uses_both_verified_advertiser_ids(self) -> None:
+        page = resolve_page(Competitor.WALKME)
+        params = build_request_params(page)
+
+        self.assertEqual(
+            json.loads(str(params["search_page_ids"])),
+            ["180728395378883", "652803181257722"],
+        )
 
     def test_cursor_pagination_stops_at_ten_for_one_competitor(self) -> None:
         requests: list[httpx.Request] = []
@@ -215,6 +230,56 @@ class RequestAndPaginationTests(unittest.TestCase):
                     client=client,
                     retrieved_at=RETRIEVED_AT,
                 )
+
+    def test_meta_paginates_past_unrelated_atlassian_ads_for_loom(self) -> None:
+        requests: list[httpx.Request] = []
+        loom_page_id = resolve_page(Competitor.LOOM).advertiser_page_ids[0]
+
+        def loom_ad(ad_id: str, body: str) -> dict[str, object]:
+            return raw_ad(ad_id, page_id=loom_page_id) | {
+                "page_name": "Atlassian",
+                "ad_creative_bodies": [body],
+            }
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            query = parse_qs(request.url.query.decode())
+            if "after" not in query:
+                return httpx.Response(
+                    200,
+                    json={
+                        "data": [
+                            loom_ad(f"jira-{index}", "Plan work with Jira.")
+                            for index in range(10)
+                        ],
+                        "paging": {
+                            "cursors": {"after": "loom-cursor"},
+                            "next": "https://graph.facebook.com/next",
+                        },
+                    },
+                )
+            return httpx.Response(
+                200,
+                json={"data": [loom_ad("loom-ad", "Record a Loom video.")]},
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            result = fetch_meta_ads(
+                RunInput(
+                    competitors=["Loom"],
+                    provider="meta_ad_library",
+                ),
+                "meta-token",
+                client=client,
+                retrieved_at=RETRIEVED_AT,
+            )
+
+        self.assertEqual(len(requests), 2)
+        self.assertEqual([item.ad_id for item in result.candidates], ["loom-ad"])
+        self.assertEqual(len(result.exclusions), 10)
+        self.assertTrue(
+            all("explicit Loom" in item.reason for item in result.exclusions)
+        )
 
 
 class FirecrawlRetrievalTests(unittest.TestCase):
@@ -530,7 +595,7 @@ class NormalizationTests(unittest.TestCase):
 
         self.assertEqual(candidates, [])
         self.assertEqual(len(exclusions), 3)
-        self.assertIn("does not match", exclusions[0].reason)
+        self.assertIn("allowlist", exclusions[0].reason)
         self.assertEqual(exclusions[1].reason, "ad was not delivered on Facebook")
         self.assertIn("after retrieval", exclusions[2].reason)
 

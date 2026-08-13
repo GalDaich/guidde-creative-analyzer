@@ -44,7 +44,7 @@ def candidate() -> AdCandidate:
     return AdCandidate(
         ad_id="ad-123",
         competitor=Competitor.SCRIBE,
-        page_id=page.page_id,
+        page_id=page.advertiser_page_ids[0],
         page_name="Scribe",
         creative_format=CreativeFormat.VIDEO,
         ad_delivery_start_time=RETRIEVED_AT - timedelta(days=20),
@@ -76,7 +76,7 @@ def retrieval_result() -> RetrievalResult:
             PageResolution(
                 competitor=item.competitor,
                 page_id=item.page_id,
-                public_url=page.public_url,
+                public_url=page.advertiser_public_url,
             ),
         ),
         requests=(
@@ -292,6 +292,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(run_payload["storyboard_complete"])
         self.assertEqual(run_payload["retrieval"]["country"], "US")
         self.assertEqual(run_payload["retrieval"]["lookback_days"], 30)
+        self.assertEqual(run_payload["retrieval"]["provider"], "meta_ad_library")
         self.assertEqual(run_payload["winner"]["ad_id"], "ad-123")
         self.assertEqual(run_payload["winner"]["page_id"], candidate().page_id)
         self.assertEqual(

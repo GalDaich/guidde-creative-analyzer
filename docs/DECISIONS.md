@@ -32,15 +32,15 @@ Accepted decisions for the Guidde take-home. New design changes should be added 
 
 **Consequence:** API limitations are documented rather than hidden with a fallback source.
 
-## D-004 — Resolve page IDs through a static registry
+## D-004 — Resolve advertiser identities through a static registry
 
 **Status:** Accepted
 
-**Decision:** Users provide competitor names; the application maps those names to known public page IDs internally.
+**Decision:** Users provide competitor names; the application maps those names to known public advertiser page IDs internally. The same allowlist is authoritative for both retrieval adapters.
 
 **Rationale:** The supported competitor set is small. A deterministic registry is simpler and more reliable than fuzzy matching, live page search, or an LLM guess.
 
-**Consequence:** Unknown names fail clearly and page IDs must be maintained as project configuration.
+**Consequence:** Unknown names fail clearly, returned ads must pass the shared identity policy, and advertiser page IDs must be maintained as project configuration.
 
 ## D-005 — Compare within the US market
 
@@ -120,4 +120,4 @@ Accepted decisions for the Guidde take-home. New design changes should be added 
 
 **Rationale:** The brief explicitly permits external services and scrapers. Firecrawl currently provides reproducible access to the underlying public Meta evidence, while direct Meta API access is blocked by account review. Explicit selection keeps failures and provenance honest without changing the fixed graph or adding a generalized provider framework.
 
-**Consequence:** Firecrawl parses structured Meta records embedded in rendered HTML and applies a deterministic advertiser-identity allowlist. Meta retains its direct API adapter. Each run records its provider, requires only that provider's credential, and fails visibly rather than switching sources.
+**Consequence:** Firecrawl parses structured Meta records embedded in rendered HTML. Firecrawl and Meta share the same deterministic advertiser-identity allowlist and Loom product-evidence rule. Each run records its provider, requires only that provider's credential, and fails visibly rather than switching sources.

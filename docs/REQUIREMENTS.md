@@ -4,29 +4,29 @@ This document translates the Guidde AI Builder take-home brief into a small impl
 
 ## In-scope requirements
 
-| ID | Requirement | Planned evidence |
+| ID | Requirement | Implementation evidence |
 | --- | --- | --- |
-| R1 | Accept one or more competitor names as input. | CLI input schema and a documented example. |
-| R2 | Support Scribe, Loom, Camtasia, and WalkMe. | Deterministic page registry and a run covering the configured competitors. |
-| R3 | Resolve advertiser page IDs internally. | Provider-specific registry lookup, alias handling, and returned-page verification. |
+| R1 | Accept one or more competitor names as input. | Typed CLI input, alias parsing tests, and README examples. |
+| R2 | Support Scribe, Loom, Camtasia, and WalkMe. | Shared deterministic advertiser registry, focused tests, and verified four-competitor Firecrawl retrieval. |
+| R3 | Resolve advertiser page IDs internally. | Shared registry lookup, alias handling, advertiser allowlist, and Loom parent-company product check. |
 | R4 | Support an optional `lookback_days` value. | Input metadata and deterministic filtering by `ad_delivery_start_time`. |
 | R5 | Search public Meta Ad Library evidence using an allowed retrieval service. | Explicit provider input plus source metadata, request scope, ad IDs, page IDs, and source URLs in the run output. |
 | R6 | Restrict the default research market to the US. | `country=US` in configuration and run metadata, with rationale in the design documentation. |
 | R7 | Retrieve up to ten ads per competitor. | Per-competitor cap, total candidate count, and pagination stop condition. |
-| R8 | Include image, video, and carousel ads. | Format normalization and format visible in ranking output. |
+| R8 | Include image, video, and carousel ads. | Format normalization tests and format in ranking output; unavailable provider metadata remains `unknown`. |
 | R9 | Define and apply “best” without claiming actual performance. | Documented proxy formula and deterministic final score. |
 | R10 | Rank retrieved ads and select one winner. | `ranking.json`, ordered candidates, score components, and tie-break rule. |
-| R11 | Analyze the winner’s hook, angle, structure, and visual style. | Structured analysis and `winning-ad.md`. |
+| R11 | Analyze the winner’s hook, angle, structure, and visual style. | Structured analysis and `winning-ad.md`; source visual style is truthfully unavailable when normalized evidence has no pixels or frames, with an original Guidde treatment supplied instead. |
 | R12 | Produce a Guidde creative brief. | `creative-brief.md` containing the agreed brief fields and source evidence. |
 | R13 | Produce a shot-by-shot storyboard with images. | `storyboard.md` and one generated image per planned shot. |
 | R14 | Use a text model and an image model. | Model IDs recorded in run metadata and visible LangSmith traces when enabled. |
-| R15 | Make LangSmith tracing optional. | Run succeeds without LangSmith variables; traced run is available for the demo. |
-| R16 | Provide a clean reviewer handoff. | README, architecture diagram, decision log, setup instructions, and real output. |
-| R17 | Demonstrate a real run. | Selected reviewed artifact directory and a 3–10 minute demo video. |
+| R15 | Make LangSmith tracing optional. | Tracing-off behavior and regional endpoint configuration are tested; a reviewed live trace remains Phase 6 evidence. |
+| R16 | Provide a clean reviewer handoff. | README, architecture diagram, decision log, setup instructions, glossary, and demo outline; reviewed real output remains Phase 6 evidence. |
+| R17 | Demonstrate a real run. | Pending Phase 6: selected reviewed artifact directory and a 3–10 minute demo video. |
 
 ## Evidence boundaries
 
-The workflow can observe public ad-library fields such as ad IDs, page IDs, copy, format, media references, and delivery dates. It cannot observe spend, impressions, reach, conversions, click-through rate, or return on ad spend through this analysis. Those values must not appear as if they were measured.
+The workflow can observe public ad-library fields such as ad IDs, page IDs, copy, format metadata, media references, and delivery dates. It does not pass source pixels or video frames into winner analysis, so it cannot support claims about the source creative's visual style. It also cannot observe spend, impressions, reach, conversions, click-through rate, or return on ad spend. Those values must not appear as if they were measured.
 
 The ranking result is therefore phrased as:
 

@@ -1,0 +1,45 @@
+# Demo walkthrough
+
+This is a 3–10 minute recording outline. Use a reviewed credentialed run and its real `<run-id>`; do not record the submission as complete until that run exists and all claims below match its artifacts.
+
+## 1. Problem and boundary — 30–45 seconds
+
+Explain that the workflow compares public Facebook ads for Scribe, Loom, Camtasia, and WalkMe, then adapts one selected strategy into an original Guidde creative brief and five-shot storyboard. The goal is bounded creative research, not autonomous marketing or actual performance attribution.
+
+## 2. Observed-success proxy — 30–60 seconds
+
+Open `docs/DESIGN.md`. Show the deterministic formula: 55% longevity, 25% cross-competitor angle recurrence, and 20% model-assessed creative strength. Use the exact result language: “highest-scoring observed proxy within the configured competitors, country, and lookback window.” Emphasize that Meta does not expose the performance metrics needed to identify a true best performer.
+
+## 3. Fixed LangGraph — 45–60 seconds
+
+Open `docs/ARCHITECTURE.md` and trace the exact five nodes: `validate_input`, `fetch_ads`, `annotate_and_rank`, `analyze_winner`, and `render_and_write`. Explain that retrieval normalization happens inside `fetch_ads`, while model annotation and deterministic scoring share `annotate_and_rank`. Deterministic code owns provider routing, advertiser identity, scope, dates, scoring, tie-breaking, provenance, and artifact paths; models own bounded interpretation and image rendering.
+
+## 4. Real run — 60–90 seconds
+
+Show `.env.example`, never `.env` or terminal history containing secrets. Validate without provider calls, then run the full cohort with the reviewed window:
+
+```bash
+uv run guidde-creative-analyzer validate-config --provider firecrawl --lookback-days <days>
+uv run guidde-creative-analyzer run --provider firecrawl --lookback-days <days>
+```
+
+Show the `Artifacts written: artifacts/<run-id>` message and the final image status. If the run is partial or failed, describe it honestly and do not use it as the completed submission run.
+
+## 5. Inspect artifacts — 90–150 seconds
+
+Open `artifacts/<run-id>/run.json` first to establish country, lookback, retrieval time, page IDs, model IDs, winner, workflow nodes, and complete/partial status. Then show:
+
+1. `ranking.json` for candidate provenance, score components, confidence limits, and the tie-break outcome;
+2. `winning-ad.md` for source facts versus model interpretation;
+3. `creative-brief.md` for the original Guidde adaptation and guardrails;
+4. `storyboard.md` plus `images/` for the five-shot plan and rendered frame status.
+
+Keep the evidence chain visible: source ad ID and URL → model annotation → deterministic score → selected ad → Guidde adaptation.
+
+## 6. Optional LangSmith trace — 30–60 seconds
+
+If a reviewed traced run exists, open its LangSmith trace and show the fixed graph, node order, model calls, and non-secret run metadata. For an EU project, confirm that `LANGSMITH_ENDPOINT` is configured as documented without revealing `.env`. Explain that tracing is optional, receives public ad/model content when enabled, and does not replace the local artifacts. If no traced run exists, show the README toggle and say it was not verified live.
+
+## 7. Limitations and close — 45–75 seconds
+
+Close with the boundaries that affect interpretation: US/Facebook scope, explicit provider selection, up to ten eligible ads per competitor, incomplete public inactive-ad history, no spend/impressions/conversions, qualitative model judgments, and no source pixels or video frames in the model input. Creative format may therefore be `unknown`, source visual style is unavailable, and generated frames are concept art rather than competitor evidence or production assets.

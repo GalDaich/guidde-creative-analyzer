@@ -13,28 +13,33 @@ from guidde_creative_analyzer.registry import (
 class RegistryAndInputTests(unittest.TestCase):
     def test_registry_has_all_supported_public_page_ids(self) -> None:
         self.assertEqual(
-            {item.page_id for item in COMPETITOR_PAGES.values()},
             {
-                "100069391503275",
-                "100063467743674",
-                "100064902063505",
-                "100069778609104",
+                page_id
+                for item in COMPETITOR_PAGES.values()
+                for page_id in item.advertiser_page_ids
+            },
+            {
+                "110376044484488",
+                "115407078489594",
+                "14531695471",
+                "180728395378883",
+                "652803181257722",
             },
         )
         self.assertEqual(set(COMPETITOR_PAGES), set(Competitor))
         self.assertEqual(
-            COMPETITOR_PAGES[Competitor.LOOM].firecrawl_page_ids,
+            COMPETITOR_PAGES[Competitor.LOOM].advertiser_page_ids,
             ("115407078489594",),
         )
         self.assertEqual(
-            COMPETITOR_PAGES[Competitor.LOOM].firecrawl_public_url,
+            COMPETITOR_PAGES[Competitor.LOOM].advertiser_public_url,
             "https://www.facebook.com/Atlassian",
         )
         self.assertTrue(
-            COMPETITOR_PAGES[Competitor.LOOM].firecrawl_requires_product_evidence
+            COMPETITOR_PAGES[Competitor.LOOM].requires_product_evidence
         )
         self.assertEqual(
-            COMPETITOR_PAGES[Competitor.WALKME].firecrawl_page_ids,
+            COMPETITOR_PAGES[Competitor.WALKME].advertiser_page_ids,
             ("180728395378883", "652803181257722"),
         )
 

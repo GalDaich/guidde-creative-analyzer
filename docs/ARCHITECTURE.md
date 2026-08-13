@@ -2,53 +2,40 @@
 
 ## Overview
 
-The application is a single local CLI backed by one fixed LangGraph. The graph is intentionally small: deterministic nodes handle retrieval, normalization, measurement, and persistence; model nodes handle qualitative interpretation and creative synthesis.
+The application is a single local CLI backed by one fixed five-node LangGraph. Provider adapters normalize public Meta Ad Library evidence at the retrieval boundary; deterministic code handles validation, measurement, scoring, and persistence; models handle qualitative interpretation and image rendering.
 
 ```mermaid
 flowchart LR
-    A[CLI input] --> B[Validate config]
-    B --> C[Resolve page registry]
-    C --> D[Fetch from selected provider]
-    D --> E[Normalize, filter, deduplicate]
-    E --> F[Text model: annotate candidates]
-    F --> G[Deterministic scoring and winner selection]
-    G --> H[Text model: winner analysis, brief, storyboard plan]
-    H --> I[GPT Image 2: five storyboard frames]
-    I --> J[Write run artifacts]
-    F -. optional trace .-> K[LangSmith]
-    H -. optional trace .-> K
-    I -. optional trace .-> K
+    A[CLI and configuration validation] --> B[validate_input]
+    B --> C[fetch_ads: route, retrieve, normalize, filter]
+    C --> D[annotate_and_rank: one text call plus deterministic scoring]
+    D --> E[analyze_winner: analysis, brief, storyboard plan]
+    E --> F[render_and_write: five image calls plus artifacts]
+    C -. optional trace .-> G[LangSmith]
+    D -. optional trace .-> G
+    E -. optional trace .-> G
+    F -. optional trace .-> G
 ```
 
 ## Graph nodes
 
-### `validate_config`
+Configuration validation occurs in the CLI before graph invocation. The graph itself contains exactly the following nodes.
 
-Validates competitor names, `lookback_days`, country, limit, required environment variables, and model configuration. It fails before external calls when configuration is invalid.
+### `validate_input`
 
-### `resolve_pages`
-
-Maps canonical competitor names and aliases to the static advertiser-identity registry. It verifies that every returned candidate belongs to an accepted advertiser identity for that competitor.
+Revalidates the typed run input, run ID, and fixed model configuration. The CLI has already validated provider credentials and optional LangSmith configuration, so invalid configuration fails before external calls.
 
 ### `fetch_ads`
 
-Routes to the explicitly selected retrieval adapter. The direct Meta adapter follows pagination only until the per-competitor cap is reached. The Firecrawl adapter performs one bounded exact-phrase scrape per competitor, parses Meta's embedded structured records, filters advertiser identity, and keeps at most ten eligible ads. Both record request metadata needed for provenance.
+Resolves each canonical competitor through the shared advertiser registry and routes to the explicitly selected retrieval adapter. The Meta adapter paginates until it has at most ten identity-accepted ads per competitor. The Firecrawl adapter performs one bounded exact-phrase scrape per competitor and parses Meta's embedded structured records. Both adapters then apply the same advertiser allowlist and Loom product-evidence rule, normalize formats, enforce the authoritative lookback, deduplicate ad IDs, compute `days_running`, cap eligible candidates, and record exclusions plus request provenance.
 
-### `normalize_candidates`
+### `annotate_and_rank`
 
-Converts provider responses into the application’s typed candidate shape, normalizes formats, applies the authoritative lookback filter, removes duplicate ad IDs, computes `days_running`, and records excluded items.
-
-### `annotate_candidates`
-
-Sends the bounded candidate set to the configured text model in one structured call. The result includes angle classification, creative-strength dimensions, and grounded rationales. It does not calculate the final ranking score.
-
-### `score_and_select`
-
-Calculates longevity, angle recurrence, creative strength, and the final weighted score deterministically. It selects one winner using the documented tie-breaker and records confidence limitations.
+Sends the bounded candidate set to the configured text model in one structured call for angle classification, creative-strength dimensions, and grounded rationales. Deterministic code then calculates longevity, angle recurrence, creative strength, and the final weighted score; selects one winner with the documented tie-breaker; and records confidence limitations.
 
 ### `analyze_winner`
 
-Sends the selected ad and its evidence to the text model. The structured result contains the winner analysis, Guidde creative brief, and five-shot storyboard plan.
+Sends the selected ad and its normalized evidence to the text model. The structured result contains the winner analysis, Guidde creative brief, and five-shot storyboard plan. Because no source pixels or video frames enter this model call, source visual style is explicitly marked unavailable and the model proposes an original Guidde treatment instead.
 
 ### `render_and_write`
 
@@ -61,16 +48,9 @@ The graph state is an in-memory typed object containing:
 ```text
 run_id
 input configuration
-retrieval timestamp
-page resolutions
-raw/normalized candidates
-excluded candidates and reasons
-model annotations
-ranked candidates
-winner
-winner analysis
-creative brief
-storyboard plan
+normalized retrieval result and provenance
+ranking result and winner
+combined winner analysis, creative brief, and storyboard plan
 image results and failures
 artifact paths
 ```

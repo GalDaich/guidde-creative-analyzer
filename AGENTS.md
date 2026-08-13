@@ -34,13 +34,13 @@ Before changing the project, read:
 
 ## Workflow boundary
 
-The graph is a fixed workflow:
+The graph is a fixed five-node workflow:
 
 ```text
 validate input
   -> fetch ads with the selected provider
-  -> normalize, filter, deduplicate, and measure
-  -> rank candidates
+     (including normalize, filter, deduplicate, and measure)
+  -> annotate and rank candidates
   -> analyze winner and create brief/storyboard plan
   -> generate storyboard images and write artifacts
 ```

@@ -35,7 +35,7 @@ The default run should use all four supported competitors. The implementation ma
 
 The CLI requires an explicit retrieval provider. `firecrawl` renders the public Meta Ad Library UI and reads its embedded structured ad records; `meta_ad_library` calls the direct Meta API. Firecrawl is the default while direct API permission is pending. A run never falls back from one provider to the other.
 
-Advertiser identities are resolved by a small static registry. The Firecrawl route uses exact-phrase product search, accepts only configured advertiser page IDs, and requires explicit Loom product evidence for ads published by parent company Atlassian. Unknown competitor names and unapproved advertiser identities fail or are excluded deterministically; the model is never asked to resolve identity.
+Advertiser identities are resolved by one small static registry shared by both adapters. Firecrawl uses exact-phrase product search, and both routes accept only configured advertiser page IDs. Both also require explicit Loom product evidence for ads published by parent company Atlassian. Unknown competitor names and unapproved advertiser identities fail or are excluded deterministically; the model is never asked to resolve identity.
 
 If `lookback_days` is provided, an ad is eligible when its delivery start time is within the last N days. The local date filter is authoritative even if an upstream API parameter is also used. If the value is omitted, no start-date restriction is applied.
 

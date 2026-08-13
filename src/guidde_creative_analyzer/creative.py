@@ -48,7 +48,7 @@ class EvidenceAnalysis(BaseModel):
 
 
 class VisualStyleAnalysis(BaseModel):
-    """The current Meta fields contain no source image or video evidence."""
+    """The normalized model input contains no source pixels or video frames."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 

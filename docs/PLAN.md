@@ -75,7 +75,7 @@ Render the five frames with GPT Image 2 and write the run artifacts.
 
 Enable LangSmith tracing when its environment variables are present. Add useful run metadata such as run ID, competitors, country, lookback, and model ID. Do not add deployment or Studio infrastructure.
 
-**Acceptance:** The workflow runs with tracing disabled and produces a trace with node/model visibility when tracing is enabled.
+**Acceptance:** The workflow runs with tracing disabled, scopes tracing to graph execution, supports regional LangSmith endpoints, and is ready to produce node/model visibility when enabled. The reviewed live trace belongs to Phase 6.
 
 ## Phase 6 — Real run and handoff
 

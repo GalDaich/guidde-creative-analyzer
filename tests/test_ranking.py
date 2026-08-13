@@ -23,7 +23,7 @@ def candidate(ad_id: str, competitor: Competitor, days_running: int) -> AdCandid
     return AdCandidate(
         ad_id=ad_id,
         competitor=competitor,
-        page_id=page.page_id,
+        page_id=page.advertiser_page_ids[0],
         page_name=competitor.value,
         creative_format=CreativeFormat.IMAGE,
         ad_delivery_start_time=RETRIEVED_AT - timedelta(days=days_running),

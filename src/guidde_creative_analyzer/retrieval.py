@@ -219,19 +219,15 @@ def fetch_firecrawl_ads(
     raw_by_competitor: list[tuple[Competitor, list[Mapping[str, Any]]]] = []
     requests: list[RequestProvenance] = []
     resolutions: list[PageResolution] = []
-    identity_exclusions: list[ExcludedItem] = []
-    expected_page_ids: dict[Competitor, tuple[str, ...]] = {}
-
     try:
         for competitor in run_input.competitors:
             page = resolve_page(competitor)
-            expected_page_ids[competitor] = page.firecrawl_page_ids
             resolutions.append(
                 PageResolution(
                     competitor=competitor,
-                    page_id=page.firecrawl_page_ids[0],
-                    public_url=page.firecrawl_public_url,
-                    accepted_page_ids=page.firecrawl_page_ids,
+                    page_id=page.advertiser_page_ids[0],
+                    public_url=page.advertiser_public_url,
+                    accepted_page_ids=page.advertiser_page_ids,
                 )
             )
             search_url = build_firecrawl_search_url(
@@ -256,26 +252,18 @@ def fetch_firecrawl_ads(
                     "have changed."
                 )
 
-            accepted: list[Mapping[str, Any]] = []
-            for record in records:
-                reason = _firecrawl_identity_exclusion(competitor, record)
-                if reason is None:
-                    accepted.append(_firecrawl_record_to_raw(record))
-                else:
-                    identity_exclusions.append(
-                        ExcludedItem(
-                            competitor=competitor,
-                            ad_id=_optional_string(record.get("ad_archive_id")),
-                            reason=reason,
-                        )
-                    )
-            raw_by_competitor.append((competitor, accepted))
+            raw_by_competitor.append(
+                (
+                    competitor,
+                    [_firecrawl_record_to_raw(record) for record in records],
+                )
+            )
             metadata = data.get("metadata")
             metadata = metadata if isinstance(metadata, Mapping) else {}
             requests.append(
                 RequestProvenance(
                     competitor=competitor,
-                    page_id=page.firecrawl_page_ids[0],
+                    page_id=page.advertiser_page_ids[0],
                     endpoint=FIRECRAWL_SCRAPE_ENDPOINT,
                     country=run_input.country,
                     platform="FACEBOOK",
@@ -297,7 +285,6 @@ def fetch_firecrawl_ads(
         retrieved_at=timestamp,
         country=run_input.country,
         lookback_days=run_input.lookback_days,
-        expected_page_ids=expected_page_ids,
         provider=RetrievalProvider.FIRECRAWL,
         api_version=FIRECRAWL_API_VERSION,
     )
@@ -313,7 +300,7 @@ def fetch_firecrawl_ads(
         page_resolutions=tuple(resolutions),
         requests=tuple(requests),
         candidates=tuple(candidates),
-        exclusions=tuple((*identity_exclusions, *exclusions, *cap_exclusions)),
+        exclusions=tuple((*exclusions, *cap_exclusions)),
         provider=RetrievalProvider.FIRECRAWL,
     )
 
@@ -452,32 +439,28 @@ def _find_search_connections(value: object):
             yield from _find_search_connections(child)
 
 
-def _firecrawl_identity_exclusion(
+def _identity_exclusion(
     competitor: Competitor,
-    record: Mapping[str, Any],
+    raw: Mapping[str, Any],
 ) -> str | None:
     page = resolve_page(competitor)
-    page_id = _optional_string(record.get("page_id"))
-    if page_id not in page.firecrawl_page_ids:
-        accepted = ", ".join(page.firecrawl_page_ids)
+    page_id = _optional_string(raw.get("page_id"))
+    if page_id not in page.advertiser_page_ids:
+        accepted = ", ".join(page.advertiser_page_ids)
         return f"advertiser page ID is not in the configured allowlist: {accepted}"
-    if not page.firecrawl_requires_product_evidence:
+    if not page.requires_product_evidence:
         return None
 
-    snapshot = record.get("snapshot")
-    snapshot = snapshot if isinstance(snapshot, Mapping) else {}
-    body = snapshot.get("body")
-    body_text = body.get("text") if isinstance(body, Mapping) else None
     product_evidence = " ".join(
-        _snapshot_values(snapshot, body_text, "body")
-        + _snapshot_values(snapshot, snapshot.get("caption"), "caption")
-        + _snapshot_values(
-            snapshot,
-            snapshot.get("link_description"),
-            "link_description",
+        value
+        for field in (
+            "ad_creative_bodies",
+            "ad_creative_link_captions",
+            "ad_creative_link_descriptions",
+            "ad_creative_link_titles",
+            "destination_urls",
         )
-        + _snapshot_values(snapshot, snapshot.get("link_url"), "link_url")
-        + _snapshot_values(snapshot, snapshot.get("title"), "title")
+        for value in _string_tuple(raw.get(field))
     ).casefold()
     if competitor.value.casefold() not in product_evidence:
         return "parent-company ad has no explicit Loom product evidence"
@@ -594,7 +577,10 @@ def build_request_params(
         "fields": ",".join(META_FIELDS),
         "limit": 10,
         "publisher_platforms": json.dumps(["FACEBOOK"], separators=(",", ":")),
-        "search_page_ids": json.dumps([page.page_id], separators=(",", ":")),
+        "search_page_ids": json.dumps(
+            list(page.advertiser_page_ids),
+            separators=(",", ":"),
+        ),
     }
     if delivery_date_min is not None:
         params["ad_delivery_date_min"] = delivery_date_min
@@ -623,9 +609,9 @@ def fetch_meta_ads(
             resolutions.append(
                 PageResolution(
                     competitor=competitor,
-                    page_id=page.page_id,
-                    public_url=page.public_url,
-                    accepted_page_ids=(page.page_id,),
+                    page_id=page.advertiser_page_ids[0],
+                    public_url=page.advertiser_public_url,
+                    accepted_page_ids=page.advertiser_page_ids,
                 )
             )
             raw_items, pages_fetched = _fetch_competitor(
@@ -646,7 +632,7 @@ def fetch_meta_ads(
             requests.append(
                 RequestProvenance(
                     competitor=competitor,
-                    page_id=page.page_id,
+                    page_id=page.advertiser_page_ids[0],
                     endpoint=META_ADS_ENDPOINT,
                     country=run_input.country,
                     platform="FACEBOOK",
@@ -695,7 +681,8 @@ def _fetch_competitor(
     seen_cursors: set[str] = set()
     pages_fetched = 0
 
-    while len(items) < limit:
+    accepted_count = 0
+    while accepted_count < limit:
         try:
             response = client.get(
                 META_ADS_ENDPOINT,
@@ -722,15 +709,17 @@ def _fetch_competitor(
                 "check API access and requested fields."
             )
         for item in data:
-            if len(items) == limit:
+            if accepted_count == limit:
                 break
             if isinstance(item, Mapping):
                 items.append(item)
+                if _identity_exclusion(page.competitor, item) is None:
+                    accepted_count += 1
             else:
                 items.append({"_invalid_item": True})
 
         cursor = _next_cursor(payload)
-        if len(items) == limit or cursor is None:
+        if accepted_count == limit or cursor is None:
             break
         if cursor in seen_cursors:
             raise MetaRetrievalError(
@@ -792,7 +781,6 @@ def normalize_candidates(
     retrieved_at: datetime,
     country: Literal["US"] = "US",
     lookback_days: int | None = None,
-    expected_page_ids: Mapping[Competitor, tuple[str, ...]] | None = None,
     provider: RetrievalProvider = RetrievalProvider.META_AD_LIBRARY,
     api_version: str = META_API_VERSION,
 ) -> tuple[list[AdCandidate], list[ExcludedItem]]:
@@ -807,17 +795,11 @@ def normalize_candidates(
     seen_ad_ids: set[str] = set()
 
     for competitor, raw_items in raw_by_competitor:
-        page = resolve_page(competitor)
-        accepted_page_ids = (
-            expected_page_ids[competitor]
-            if expected_page_ids is not None
-            else (page.page_id,)
-        )
         for raw in raw_items:
             ad_id = _optional_string(raw.get("id"))
             reason = _exclusion_reason(
                 raw,
-                expected_page_ids=accepted_page_ids,
+                competitor=competitor,
                 ad_id=ad_id,
                 seen_ad_ids=seen_ad_ids,
                 retrieved_at=timestamp,
@@ -881,7 +863,7 @@ def normalize_candidates(
 def _exclusion_reason(
     raw: Mapping[str, Any],
     *,
-    expected_page_ids: tuple[str, ...],
+    competitor: Competitor,
     ad_id: str | None,
     seen_ad_ids: set[str],
     retrieved_at: datetime,
@@ -891,9 +873,9 @@ def _exclusion_reason(
         return "provider item is not an object"
     if ad_id is None:
         return "missing ad ID"
-    if _optional_string(raw.get("page_id")) not in expected_page_ids:
-        configured = ", ".join(expected_page_ids)
-        return f"returned page ID does not match configured page IDs: {configured}"
+    identity_reason = _identity_exclusion(competitor, raw)
+    if identity_reason is not None:
+        return identity_reason
     platforms = _string_tuple(raw.get("publisher_platforms"), uppercase=True)
     if platforms and "FACEBOOK" not in platforms:
         return "ad was not delivered on Facebook"

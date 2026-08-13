@@ -6,7 +6,7 @@ This is a living learning document for the Guidde take-home. Definitions are wri
 
 ### Ad
 
-A paid promotional message delivered to an audience through an advertising platform. In this project, an ad means a commercial ad returned by the Meta Ad Library API.
+A paid promotional message delivered to an audience through an advertising platform. In this project, an ad means a commercial ad found in the public Meta Ad Library through the explicitly selected retrieval provider.
 
 ### Ad creative
 
@@ -38,7 +38,7 @@ The set of competitor brands included in one analysis run. For example, Scribe, 
 
 ### Placement
 
-Where an ad appears within Meta's products, such as Facebook Feed, Instagram Feed, or Stories. Placement is different from creative format. This project filters to Facebook placements where the API provides verifiable evidence.
+Where an ad appears within Meta's products, such as Facebook Feed, Instagram Feed, or Stories. Placement is different from creative format. This project filters to ads with verifiable Facebook delivery evidence in the selected provider's structured records.
 
 ### Creative format
 
@@ -122,7 +122,7 @@ An observable signal used as an imperfect substitute for unavailable performance
 
 ### Observed success proxy
 
-Our project-specific definition of “best.” The current proposed score combines:
+Our project-specific definition of “best.” The implemented score combines:
 
 - Longevity: how long the ad has been active.
 - Cross-competitor angle recurrence: how many distinct competitors use the same strategic angle.
@@ -132,7 +132,7 @@ The result means “highest-scoring observed proxy,” not “highest-converting
 
 ### Longevity
 
-How long an ad has been running or has been observed as active. We calculate `days_active_observed` from the delivery start date to the retrieval timestamp.
+How long an ad has been running or has been observed as active. We calculate `days_running` from the delivery start date to the retrieval timestamp.
 
 ### Lookback window
 
@@ -236,4 +236,4 @@ An indication of how complete and reliable the available evidence is for a concl
 
 ### Real run
 
-An execution using live Meta API data and live model calls, producing the actual winning ad, creative brief, storyboard, and images required by the assignment.
+An execution using live Meta Ad Library evidence through the selected provider and live model calls, producing the actual winning ad, creative brief, storyboard, and images required by the assignment.
