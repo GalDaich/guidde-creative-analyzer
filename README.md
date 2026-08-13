@@ -105,7 +105,7 @@ The live verification returned Scribe 9, Loom 4, Camtasia 10, and WalkMe 10 elig
 
 A full run makes one Firecrawl request per competitor, one batched candidate-annotation call, one winner-analysis call, and five GPT Image 2 calls. It therefore costs more than `retrieve-ads`.
 
-While the graph runs, the CLI prints each actual node as it starts and completes. The five-image rendering step is labeled explicitly because it is normally the longest step; progress is driven by LangGraph task events rather than estimated timing.
+While the graph runs, the CLI shows a small animated spinner for the active node and replaces it with a completion mark when that node finishes. The five-image rendering step is labeled explicitly because it is normally the longest step. Progress is driven by LangGraph task events rather than estimated timing; redirected output uses stable lines instead of animation.
 
 For the final four-competitor test:
 

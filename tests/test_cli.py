@@ -6,7 +6,12 @@ from unittest.mock import patch
 
 from pydantic import SecretStr
 
-from guidde_creative_analyzer.cli import _print_progress, build_parser, main
+from guidde_creative_analyzer.cli import CliProgress, build_parser, main
+
+
+class TtyBuffer(io.StringIO):
+    def isatty(self) -> bool:
+        return True
 
 
 class CliTests(unittest.TestCase):
@@ -51,15 +56,42 @@ class CliTests(unittest.TestCase):
 
     def test_progress_output_is_minimal_and_identifies_graph_step(self) -> None:
         stderr = io.StringIO()
-        with contextlib.redirect_stderr(stderr):
-            _print_progress("fetch_ads", "started")
-            _print_progress("fetch_ads", "completed")
+        progress = CliProgress(stderr)
+        progress("fetch_ads", "started")
+        progress("fetch_ads", "completed")
 
         self.assertEqual(
             stderr.getvalue().splitlines(),
             [
                 "→ [2/5] Fetch and normalize ads...",
                 "✓ [2/5] Fetch and normalize ads",
+            ],
+        )
+
+    def test_interactive_progress_renders_and_cleans_up_spinner(self) -> None:
+        stderr = TtyBuffer()
+        progress = CliProgress(stderr)
+
+        progress("fetch_ads", "started")
+        progress("fetch_ads", "completed")
+
+        output = stderr.getvalue()
+        self.assertIn("\r⠋ [2/5] Fetch and normalize ads...", output)
+        self.assertTrue(output.endswith("\r✓ [2/5] Fetch and normalize ads\n"))
+
+    def test_active_progress_is_marked_failed_when_workflow_raises(self) -> None:
+        stderr = io.StringIO()
+        progress = CliProgress(stderr)
+
+        progress("analyze_winner", "started")
+        progress.fail_active()
+        progress.close()
+
+        self.assertEqual(
+            stderr.getvalue().splitlines(),
+            [
+                "→ [4/5] Analyze winner and plan creative...",
+                "✗ [4/5] Analyze winner and plan creative",
             ],
         )
 

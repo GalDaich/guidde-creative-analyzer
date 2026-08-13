@@ -1,7 +1,10 @@
 import argparse
 import sys
 from collections.abc import Sequence
+from itertools import cycle
 from pathlib import Path
+from threading import Event, Thread
+from typing import TextIO
 
 from pydantic import ValidationError
 
@@ -30,6 +33,78 @@ PROGRESS_STEPS = {
     "analyze_winner": (4, "Analyze winner and plan creative"),
     "render_and_write": (5, "Render five storyboard images and write artifacts"),
 }
+SPINNER_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
+
+
+class CliProgress:
+    """Render graph progress with a spinner only for interactive terminals."""
+
+    def __init__(self, stream: TextIO | None = None, interval: float = 0.1) -> None:
+        self.stream = stream if stream is not None else sys.stderr
+        self.interval = interval
+        self._interactive = self.stream.isatty()
+        self._stop = Event()
+        self._thread: Thread | None = None
+        self._active: tuple[int | str, str] | None = None
+
+    def __call__(self, node: str, status: str) -> None:
+        step, label = PROGRESS_STEPS.get(
+            node,
+            ("?", node.replace("_", " ").capitalize()),
+        )
+        if status == "started":
+            self._start(step, label)
+            return
+        self._finish("✓" if status == "completed" else "✗")
+
+    def fail_active(self) -> None:
+        if self._active is not None:
+            self._finish("✗")
+
+    def close(self) -> None:
+        self._stop_spinner()
+
+    def _start(self, step: int | str, label: str) -> None:
+        self._stop_spinner()
+        self._active = (step, label)
+        if not self._interactive:
+            print(f"→ [{step}/5] {label}...", file=self.stream, flush=True)
+            return
+
+        self._stop.clear()
+        self._write_frame(SPINNER_FRAMES[0], step, label)
+        self._thread = Thread(
+            target=self._spin,
+            args=(step, label),
+            daemon=True,
+        )
+        self._thread.start()
+
+    def _spin(self, step: int | str, label: str) -> None:
+        for frame in cycle(SPINNER_FRAMES[1:]):
+            if self._stop.wait(self.interval):
+                return
+            self._write_frame(frame, step, label)
+
+    def _finish(self, symbol: str) -> None:
+        active = self._active
+        self._stop_spinner()
+        if active is None:
+            return
+        step, label = active
+        prefix = "\r" if self._interactive else ""
+        print(f"{prefix}{symbol} [{step}/5] {label}", file=self.stream, flush=True)
+        self._active = None
+
+    def _stop_spinner(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join()
+            self._thread = None
+
+    def _write_frame(self, frame: str, step: int | str, label: str) -> None:
+        self.stream.write(f"\r{frame} [{step}/5] {label}...")
+        self.stream.flush()
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -101,16 +176,6 @@ def _provider_argument(value: str) -> RetrievalProvider:
 
 def _configuration_error(error: ValidationError | ValueError) -> str:
     return validation_messages(error) if isinstance(error, ValidationError) else str(error)
-
-
-def _print_progress(node: str, status: str) -> None:
-    step, label = PROGRESS_STEPS.get(
-        node,
-        ("?", node.replace("_", " ").capitalize()),
-    )
-    symbol = {"started": "→", "completed": "✓", "failed": "✗"}[status]
-    suffix = "..." if status == "started" else ""
-    print(f"{symbol} [{step}/5] {label}{suffix}", file=sys.stderr, flush=True)
 
 
 def validate_config(args: argparse.Namespace) -> int:
@@ -190,12 +255,16 @@ def run(args: argparse.Namespace) -> int:
         artifacts_root=Path("artifacts"),
         text_model=config.openai_text_model,
     )
+    progress = CliProgress()
     try:
         with langsmith_tracing_context(config):
-            result = run_workflow(run_input, dependencies, progress=_print_progress)
+            result = run_workflow(run_input, dependencies, progress=progress)
     except Exception as error:
+        progress.fail_active()
         print(f"Workflow failed: {error}", file=sys.stderr)
         return 1
+    finally:
+        progress.close()
 
     print(f"Artifacts written: {result['artifact_directory']}")
     print(
