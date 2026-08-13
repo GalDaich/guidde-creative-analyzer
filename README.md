@@ -103,7 +103,7 @@ The live verification returned Scribe 9, Loom 4, Camtasia 10, and WalkMe 10 elig
 
 ### 3. Run the complete workflow
 
-A full run makes one concurrent Firecrawl request per competitor, one batched candidate-annotation call, one winner-analysis call, and five GPT Image 2 calls. It therefore costs more than `retrieve-ads`.
+A full run makes one concurrent Firecrawl request per competitor, one batched candidate-annotation call, one winner-analysis call, and five concurrent GPT Image 2 calls. It therefore costs more than `retrieve-ads`, although the independent image requests overlap to reduce wall-clock time.
 
 While the graph runs, the CLI shows a small animated spinner for the active node and replaces it with a completion mark when that node finishes. The five-image rendering step is labeled explicitly because it is normally the longest step. Progress is driven by LangGraph task events rather than estimated timing; redirected output uses stable lines instead of animation.
 
@@ -180,7 +180,7 @@ uv run guidde-creative-analyzer validate-config \
   --lookback-days 180
 ```
 
-The output must contain `langsmith_tracing: enabled` and `langsmith_endpoint: https://eu.api.smith.langchain.com`. Then run the same complete-workflow command. The LangSmith project should contain one `guidde-creative-analyzer` trace with the fixed graph and nested model activity. Under `render_and_write`, expect five `GPT Image 2` child `llm` spans. Each records the shot prompt, model, latency, response metadata, token usage, and directly calculated input/output cost. The dated pricing snapshot uses OpenAI's standard GPT Image 2 rates reviewed on August 13, 2026: $5 per million text-input tokens, $8 per million image-input tokens, and $30 per million image-output tokens.
+The output must contain `langsmith_tracing: enabled` and `langsmith_endpoint: https://eu.api.smith.langchain.com`. Then run the same complete-workflow command. The LangSmith project should contain one `guidde-creative-analyzer` trace with the fixed graph and nested model activity. Under `render_and_write`, expect five overlapping `GPT Image 2` child `llm` spans. Each records the shot prompt, model, latency, response metadata, token usage, and directly calculated input/output cost. The dated pricing snapshot uses OpenAI's standard GPT Image 2 rates reviewed on August 13, 2026: $5 per million text-input tokens, $8 per million image-input tokens, and $30 per million image-output tokens.
 
 Public ad content and model prompts/outputs are traceable. Provider credentials, generated base64 image bodies, and downloaded source-media bytes are excluded; image spans retain only output byte counts and hashes.
 

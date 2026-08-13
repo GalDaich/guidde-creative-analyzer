@@ -39,7 +39,7 @@ Within this node, resolves only the selected ad's preserved Meta media reference
 
 ### `render_and_write`
 
-Requests one image per storyboard shot from GPT Image 2 with the reviewed Guidde palette and visual rules, then writes the run directory. Each Images API request creates a redacted `llm` span nested under this node with model, shot, prompt, response metadata, token usage, and dated calculated cost; image bytes and credentials never enter the trace. Partial image failures are recorded explicitly; the run cannot be described as having a complete storyboard unless all required frames exist.
+Submits the five independent GPT Image 2 storyboard requests concurrently with the reviewed Guidde palette and visual rules, restores shot-number order, then writes the run directory. Each worker receives its own copy of the active tracing context, so every Images API request creates a redacted `llm` span nested directly under this node with model, shot, prompt, response metadata, token usage, and dated calculated cost; image bytes and credentials never enter the trace. Partial image failures are recorded explicitly; the run cannot be described as having a complete storyboard unless all required frames exist.
 
 ## State shape
 

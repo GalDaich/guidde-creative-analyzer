@@ -161,3 +161,13 @@ Accepted decisions for the Guidde take-home. New design changes should be added 
 **Rationale:** The installed LangSmith OpenAI wrapper instruments Chat Completions, Completions, and Responses, but not `client.images.generate`. Explicit instrumentation makes all five image calls, their latency, failures, token usage, and cost visible within the same graph trace.
 
 **Consequence:** Trace inputs include only the model, shot number, and final prompt. Trace outputs include response metadata, byte size, and SHA-256—not API credentials or base64 image bytes. Cost uses the official GPT Image 2 pricing snapshot recorded in span metadata and must be refreshed deliberately if OpenAI pricing changes.
+
+## D-017 — Render storyboard frames concurrently
+
+**Status:** Accepted
+
+**Decision:** Submit the five independent GPT Image 2 requests concurrently inside `render_and_write`, with at most five worker threads. Propagate a separate copy of the active tracing context into each worker and assemble results in shot-number order.
+
+**Rationale:** The five storyboard prompts are fully determined before rendering and do not depend on one another. Images API latency therefore adds unnecessary wall-clock time when requests are serialized.
+
+**Consequence:** `render_and_write` approaches the latency of the slowest image request rather than the sum of all five. Per-shot validation, failure recording, artifact names, result order, costs, and direct LangSmith parentage remain unchanged; concurrency does not introduce retries or hide provider failures.

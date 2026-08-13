@@ -38,7 +38,7 @@ Keep the evidence chain visible: source ad ID and URL → model annotation → d
 
 ## 6. Optional LangSmith trace — 30–60 seconds
 
-If a reviewed traced run exists, open its LangSmith trace and show the fixed graph, node order, model calls, and non-secret run metadata. Expand `render_and_write` and show the five nested `GPT Image 2` spans with per-shot latency, usage, and cost plus the parent trace's aggregate. Confirm that prompts are visible while credentials and image bytes are absent. For an EU project, confirm that `LANGSMITH_ENDPOINT` is configured as documented without revealing `.env`. Explain that tracing is optional, receives public ad/model content when enabled, and does not replace the local artifacts. If no traced run exists, show the README toggle and say it was not verified live.
+If a reviewed traced run exists, open its LangSmith trace and show the fixed graph, node order, model calls, and non-secret run metadata. Expand `render_and_write` and show the five overlapping nested `GPT Image 2` spans with per-shot latency, usage, and cost plus the parent trace's aggregate. Confirm that prompts are visible while credentials and image bytes are absent. For an EU project, confirm that `LANGSMITH_ENDPOINT` is configured as documented without revealing `.env`. Explain that tracing is optional, receives public ad/model content when enabled, and does not replace the local artifacts. If no traced run exists, show the README toggle and say it was not verified live.
 
 ## 7. Limitations and close — 45–75 seconds
 

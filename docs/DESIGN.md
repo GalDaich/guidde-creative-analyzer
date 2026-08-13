@@ -158,14 +158,14 @@ transition
 image prompt
 ```
 
-GPT Image 2 renders one frame per shot. Exact copy remains in the Markdown storyboard; the image prompt should not depend on the image model rendering critical text correctly.
+GPT Image 2 renders one frame per shot. The five prompts are independent, so they are submitted concurrently with a maximum of five workers and restored to shot-number order before artifacts are written. Each worker receives its own copy of the active trace context. Exact copy remains in the Markdown storyboard; the image prompt should not depend on the image model rendering critical text correctly.
 
 ## Cost and scope controls
 
 - At most 40 candidates enter ranking for the default four-competitor run.
 - Ranking is one batched text-model call, not one call per ad.
 - Winner analysis and storyboard planning are one text-model call.
-- Image generation occurs only after selection, for five shots.
+- Image generation occurs only after selection, for five concurrent shots.
 - Each Images API request is traced explicitly as a child of `render_and_write`; usage and calculated cost are recorded without image bytes or credentials.
 - Source-media download and video frame extraction occur only for the winner, with fixed count and byte limits.
 - The Guidde website is reviewed out of band and supplied as one fixed context snapshot; a run does not spend calls or credits crawling it.

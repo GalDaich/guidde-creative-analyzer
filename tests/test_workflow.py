@@ -2,11 +2,14 @@ import contextlib
 import hashlib
 import json
 import tempfile
+import threading
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+import langsmith
+from langsmith import get_current_run_tree
 from pydantic import ValidationError
 
 from guidde_creative_analyzer.creative import (
@@ -264,18 +267,10 @@ class WorkflowTests(unittest.TestCase):
                 "render_and_write",
             ],
         )
-        self.assertEqual(
-            events,
-            [
-                "fetch",
-                "annotate",
-                "analyze",
-                "image-1",
-                "image-2",
-                "image-3",
-                "image-4",
-                "image-5",
-            ],
+        self.assertEqual(events[:3], ["fetch", "annotate", "analyze"])
+        self.assertCountEqual(
+            events[3:],
+            ["image-1", "image-2", "image-3", "image-4", "image-5"],
         )
         self.assertTrue(result["storyboard_complete"])
         self.assertEqual(len(result["analysis"].shot_plans), 5)
@@ -295,6 +290,93 @@ class WorkflowTests(unittest.TestCase):
                 ("render_and_write", "completed"),
             ],
         )
+
+    def test_five_storyboard_renderers_run_concurrently_in_shot_order(self) -> None:
+        all_workers_started = threading.Barrier(5)
+        worker_ids: set[int] = set()
+        worker_ids_lock = threading.Lock()
+
+        def renderer(shot: ShotPlan) -> bytes:
+            with worker_ids_lock:
+                worker_ids.add(threading.get_ident())
+            all_workers_started.wait(timeout=2)
+            return PNG + bytes([shot.shot_number])
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            result = run_workflow(
+                RunInput(
+                    competitors=["Scribe"],
+                    lookback_days=30,
+                    provider="meta_ad_library",
+                ),
+                WorkflowDependencies(
+                    fetcher=lambda run_input: retrieval_result(),
+                    annotator=lambda candidates: annotations(),
+                    analyst=lambda ad, ranked, visual_evidence: winner_analysis(),
+                    image_renderer=renderer,
+                    artifacts_root=Path(temporary_directory),
+                    text_model="gpt-5.6-terra",
+                ),
+                run_id="parallel-images",
+            )
+
+        self.assertTrue(result["storyboard_complete"])
+        self.assertEqual(len(worker_ids), 5)
+        self.assertEqual(
+            [item.shot_number for item in result["image_results"]],
+            [1, 2, 3, 4, 5],
+        )
+        self.assertEqual(
+            [result["image_bytes"][number][-1] for number in range(1, 6)],
+            [1, 2, 3, 4, 5],
+        )
+
+    def test_parallel_image_spans_inherit_render_and_write_parent(self) -> None:
+        all_workers_started = threading.Barrier(5)
+        observed: list[tuple[str, object, object]] = []
+        observed_lock = threading.Lock()
+
+        def renderer(shot: ShotPlan) -> bytes:
+            all_workers_started.wait(timeout=2)
+            parent = get_current_run_tree()
+            with langsmith.trace(
+                "GPT Image 2",
+                run_type="llm",
+                inputs={"shot_number": shot.shot_number},
+            ) as child:
+                assert parent is not None
+                with observed_lock:
+                    observed.append((parent.name, parent.id, child.parent_run_id))
+            return PNG
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            with langsmith.tracing_context(
+                enabled=True,
+                client=Mock(),
+                project_name="guidde-test",
+            ):
+                result = run_workflow(
+                    RunInput(
+                        competitors=["Scribe"],
+                        lookback_days=30,
+                        provider="meta_ad_library",
+                    ),
+                    WorkflowDependencies(
+                        fetcher=lambda run_input: retrieval_result(),
+                        annotator=lambda candidates: annotations(),
+                        analyst=lambda ad, ranked, visual_evidence: winner_analysis(),
+                        image_renderer=renderer,
+                        artifacts_root=Path(temporary_directory),
+                        text_model="gpt-5.6-terra",
+                    ),
+                    run_id="parallel-image-traces",
+                )
+
+        self.assertTrue(result["storyboard_complete"])
+        self.assertEqual(len(observed), 5)
+        for parent_name, parent_id, child_parent_id in observed:
+            self.assertEqual(parent_name, "render_and_write")
+            self.assertEqual(child_parent_id, parent_id)
 
     def test_exact_five_shot_schema_rejects_four(self) -> None:
         payload = winner_analysis().model_dump()
@@ -468,7 +550,11 @@ class WorkflowTests(unittest.TestCase):
             self.assertFalse((artifact_directory / "images/shot-03.png").exists())
             self.assertTrue((artifact_directory / "images/shot-05.png").exists())
 
-        self.assertEqual(attempted, [1, 2, 3, 4, 5])
+        self.assertCountEqual(attempted, [1, 2, 3, 4, 5])
+        self.assertEqual(
+            [item.shot_number for item in result["image_results"]],
+            [1, 2, 3, 4, 5],
+        )
         self.assertFalse(result["storyboard_complete"])
         self.assertEqual(run_payload["status"], "partial")
         self.assertFalse(run_payload["storyboard_complete"])

@@ -69,9 +69,9 @@ Supply a reviewed, versioned Guidde website context containing product positioni
 
 Preserve provider media references and, inside `analyze_winner`, resolve only the selected ad's actual images, carousel cards, or representative video frames. Save those bounded source inputs with hashes and make partial or unavailable media explicit.
 
-Render the five frames with GPT Image 2 and write the run artifacts.
+Render the five independent frames concurrently with GPT Image 2, restore deterministic shot order, and write the run artifacts.
 
-**Acceptance:** The text outputs cite the winning ad evidence, distinguish interpretation from source facts, and contain all required shot fields. The image directory contains five frames or explicitly records failed shots. When LangSmith is enabled, every GPT Image 2 call appears as a redacted costed child span of `render_and_write`.
+**Acceptance:** The text outputs cite the winning ad evidence, distinguish interpretation from source facts, and contain all required shot fields. The image directory contains five frames or explicitly records failed shots. A concurrency test proves that all five renderers can be in flight together. When LangSmith is enabled, every GPT Image 2 call appears as a redacted costed child span of `render_and_write`, including when rendering runs on worker threads.
 
 ## Phase 5 — Optional observability
 

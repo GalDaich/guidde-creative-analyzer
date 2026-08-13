@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from operator import add
@@ -130,10 +132,24 @@ def build_workflow(dependencies: WorkflowDependencies):
     def render_and_write_node(state: WorkflowState) -> dict[str, object]:
         image_results: list[StoryboardImageResult] = []
         image_bytes: dict[int, bytes] = {}
-        for shot in state["analysis"].shot_plans:
+        shots = state["analysis"].shot_plans
+        with ThreadPoolExecutor(
+            max_workers=len(shots),
+            thread_name_prefix="guidde-image",
+        ) as executor:
+            render_futures = tuple(
+                executor.submit(
+                    copy_context().run,
+                    dependencies.image_renderer,
+                    shot,
+                )
+                for shot in shots
+            )
+
+        for shot, render_future in zip(shots, render_futures, strict=True):
             filename = f"images/shot-{shot.shot_number:02d}.png"
             try:
-                content = dependencies.image_renderer(shot)
+                content = render_future.result()
                 if not content.startswith(PNG_SIGNATURE):
                     raise ValueError("renderer output is not a PNG image")
             except Exception as error:  # Each shot is an independent required output.
