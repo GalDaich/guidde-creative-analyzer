@@ -18,7 +18,6 @@ The user provides:
 ```text
 competitors: one or more names from the supported registry
 lookback_days: optional positive integer
-provider: firecrawl or meta_ad_library
 ```
 
 The application applies these fixed scope values:
@@ -33,15 +32,15 @@ The default run should use all four supported competitors. The implementation ma
 
 ## Retrieval semantics
 
-The CLI requires an explicit retrieval provider. `firecrawl` renders the public Meta Ad Library UI and reads its embedded structured ad records; `meta_ad_library` calls the direct Meta API. Firecrawl is the default while direct API permission is pending. A run never falls back from one provider to the other.
+Firecrawl is the sole retrieval service. It renders the public Meta Ad Library UI and reads Meta's embedded structured ad records without model-based extraction. The workflow does not expose a provider selector or an unverified alternate route.
 
-Advertiser identities are resolved by one small static registry shared by both adapters. Firecrawl uses exact-phrase product search, and both routes accept only configured advertiser page IDs. Both also require explicit Loom product evidence for ads published by parent company Atlassian. Unknown competitor names and unapproved advertiser identities fail or are excluded deterministically; the model is never asked to resolve identity.
+Advertiser identities are resolved by one small static registry. Firecrawl uses exact-phrase product search, and retrieved records are accepted only for configured advertiser page IDs. Loom additionally requires explicit product evidence because its parent company Atlassian publishes ads for multiple products. Unknown competitor names and unapproved advertiser identities fail or are excluded deterministically; the model is never asked to resolve identity.
 
 If `lookback_days` is provided, an ad is eligible when its delivery start time is within the last N days. The local date filter is authoritative even if an upstream API parameter is also used. If the value is omitted, no start-date restriction is applied.
 
-The result is a snapshot of what the public library returns at retrieval time. The Firecrawl route currently searches active ads, so its lookback means active ads that started within the requested period. A lookback window does not imply that either route contains a complete archive of every inactive commercial ad that ran during that period.
+The result is a snapshot of what the public library returns at retrieval time. Firecrawl currently searches active ads, so its lookback means active ads that started within the requested period. A lookback window does not imply a complete archive of every inactive commercial ad that ran during that period.
 
-Each Firecrawl competitor scrape is independent, so the selected cohort is requested concurrently. Results are assembled in the user's requested competitor order before shared normalization, filtering, deduplication, and capping. One failed competitor still fails the retrieval visibly; concurrency does not create partial or fallback semantics.
+Each competitor scrape is independent, so the selected cohort is requested concurrently. Results are assembled in the user's requested competitor order before normalization, filtering, deduplication, and capping. One failed competitor still fails the retrieval visibly; concurrency does not create partial-result semantics.
 
 ## What “best” means here
 

@@ -23,7 +23,7 @@ Before changing the project, read:
 
 - Keep the implementation lean and local-first.
 - Use Python, `uv`, LangGraph, OpenAI, and optional LangSmith tracing.
-- Support explicit `firecrawl` and `meta_ad_library` retrieval providers. Never switch providers silently during a run.
+- Use Firecrawl as the only retrieval service for the public Meta Ad Library. Do not add an unverified provider path or fallback.
 - Support `Scribe`, `Loom`, `Camtasia`, and `WalkMe` through a deterministic advertiser-identity registry.
 - Accept competitor names, not page IDs, as user-facing input.
 - Use US delivery as the default comparison scope and record it in every run.
@@ -39,7 +39,7 @@ The graph is a fixed five-node workflow:
 
 ```text
 validate input
-  -> fetch ads with the selected provider
+  -> fetch ads through Firecrawl
      (including normalize, filter, deduplicate, and measure)
   -> annotate and rank candidates
   -> analyze winner and create brief/storyboard plan
@@ -52,10 +52,10 @@ Deterministic code owns input validation, page lookup, date filtering, deduplica
 
 - Never describe the winner as the ad with the best actual performance. Meta Ad Library data does not provide the required performance evidence for this workflow.
 - Use the phrase “highest-scoring observed proxy within the configured competitors, country, and lookback window.”
-- Preserve the selected provider, ad IDs, page IDs, source URLs, retrieval time, country, lookback, and model IDs in run metadata.
+- Preserve Firecrawl provenance, ad IDs, page IDs, source URLs, retrieval time, country, lookback, and model IDs in run metadata.
 - Keep model-derived judgments separate from source facts.
 - Do not invent missing copy, media, dates, proof, or performance metrics. Mark unavailable fields as unknown and lower confidence where appropriate.
-- If a live provider request fails, report the failure. Do not silently substitute fixture data or another provider.
+- If a live Firecrawl request fails, report the failure. Do not silently substitute fixture data or another provider.
 - If an image generation step fails, do not claim that the storyboard is complete. Preserve the text storyboard and record the failed shot.
 
 ## Secrets and observability
@@ -69,7 +69,7 @@ Deterministic code owns input validation, page lookup, date filtering, deduplica
 
 - Do not add an abstraction unless it removes real duplication in this task.
 - Prefer one clear function per graph node and small typed data models.
-- Keep provider-specific code at the edges of the graph.
+- Keep Firecrawl-specific code at the retrieval edge of the graph.
 - If a design choice changes, update `docs/DECISIONS.md` and the affected design/architecture document before changing code.
 - Do not expand scope because a production system might eventually need the capability.
 - Generated run artifacts are local by default. A selected, reviewed real-run output may be committed deliberately for submission.
@@ -79,7 +79,7 @@ Deterministic code owns input validation, page lookup, date filtering, deduplica
 The project is complete when a clean clone can, with documented credentials:
 
 1. run the workflow for the supported competitors;
-2. retrieve and preserve real Meta Ad Library evidence through the explicitly selected provider;
+2. retrieve and preserve real Meta Ad Library evidence through Firecrawl;
 3. rank candidates with the documented deterministic proxy;
 4. produce the winner analysis, brief, storyboard, and images;
 5. run with LangSmith disabled and optionally with tracing enabled; and

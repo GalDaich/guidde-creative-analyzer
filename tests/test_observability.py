@@ -25,7 +25,7 @@ def app_config(
 ) -> AppConfig:
     return AppConfig(
         _env_file=None,
-        meta_access_token="fake-meta-token",
+        firecrawl_api_key="fake-firecrawl-key",
         openai_api_key="fake-openai-key",
         openai_text_model="gpt-5.6-terra",
         langsmith_tracing=tracing,
@@ -142,7 +142,7 @@ class TraceMetadataTests(unittest.TestCase):
                 RunInput(
                     competitors=["Scribe", "Loom"],
                     lookback_days=30,
-                    provider="meta_ad_library",
+                    provider="firecrawl",
                 ),
                 workflow_dependencies(),
                 run_id="safe-trace-metadata",
@@ -161,7 +161,7 @@ class TraceMetadataTests(unittest.TestCase):
                     "competitors": ["Scribe", "Loom"],
                     "country": "US",
                     "lookback_days": 30,
-                    "provider": "meta_ad_library",
+                    "provider": "firecrawl",
                     "text_model": "gpt-5.6-terra",
                     "image_model": "gpt-image-2",
                 },

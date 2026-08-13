@@ -36,7 +36,7 @@ Accepted decisions for the Guidde take-home. New design changes should be added 
 
 **Status:** Accepted
 
-**Decision:** Users provide competitor names; the application maps those names to known public advertiser page IDs internally. The same allowlist is authoritative for both retrieval adapters.
+**Decision:** Users provide competitor names; the application maps those names to known public advertiser page IDs internally. The allowlist is authoritative for Firecrawl records.
 
 **Rationale:** The supported competitor set is small. A deterministic registry is simpler and more reliable than fuzzy matching, live page search, or an LLM guess.
 
@@ -114,7 +114,7 @@ Accepted decisions for the Guidde take-home. New design changes should be added 
 
 ## D-012 — Select Firecrawl or Meta explicitly at the retrieval boundary
 
-**Status:** Accepted
+**Status:** Superseded by D-019
 
 **Decision:** Add a CLI provider selector for `firecrawl` and `meta_ad_library`. Firecrawl scrapes the public Meta Ad Library UI and is the default while direct Meta API access is pending. The selected provider must return the same normalized retrieval contract; there is no automatic fallback.
 
@@ -181,3 +181,13 @@ Accepted decisions for the Guidde take-home. New design changes should be added 
 **Rationale:** The deterministic harness can validate shape and provenance, but it cannot create strong marketing judgment. Consistent angle definitions, anchored scoring, a single-minded Guidde strategy, economical copy, visual continuity, and explicit image constraints improve the model's useful decision space without adding another model call or autonomous loop.
 
 **Consequence:** Candidate scores remain qualitative inputs to deterministic ranking rather than performance claims. Winner synthesis must select one audience, tension, mechanism, promise, proof demonstration, and CTA. Image prompts use the core Guidde palette, one yellow accent, a clear composition, and genuinely empty negative space; generated typography, placeholder bars, logos, and fabricated UI remain out of scope.
+
+## D-019 — Keep Firecrawl as the only retrieval service
+
+**Status:** Accepted
+
+**Decision:** Remove the direct Meta Ad Library API route, its CLI option, credential, implementation, and tests. Firecrawl is the only supported retrieval service and remains recorded explicitly in run provenance.
+
+**Rationale:** The Firecrawl path has been exercised successfully end to end against all four competitors and produced the reviewed submission artifact. Direct Meta API access remains blocked by external account review, so presenting that route would expose an unverified capability in a submission intended to be green from setup through output.
+
+**Consequence:** The CLI has no provider selector, `.env.example` requires no Meta token, and typed run input rejects any provider other than Firecrawl. A Firecrawl or rendered-Meta failure remains visible; the workflow does not substitute fixtures or another provider.

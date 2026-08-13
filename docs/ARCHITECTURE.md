@@ -2,12 +2,12 @@
 
 ## Overview
 
-The application is a single local CLI backed by one fixed five-node LangGraph. Provider adapters normalize public Meta Ad Library evidence at the retrieval boundary; deterministic code handles validation, measurement, scoring, and persistence; models handle qualitative interpretation and image rendering.
+The application is a single local CLI backed by one fixed five-node LangGraph. Firecrawl supplies public Meta Ad Library evidence at the retrieval boundary; deterministic code handles validation, measurement, scoring, and persistence; models handle qualitative interpretation and image rendering.
 
 ```mermaid
 flowchart LR
     A[CLI and configuration validation] --> B[validate_input]
-    B --> C[fetch_ads: route, retrieve, normalize, filter]
+    B --> C[fetch_ads: retrieve, normalize, filter]
     C --> D[annotate_and_rank: one text call plus deterministic scoring]
     D --> E[analyze_winner: analysis, brief, storyboard plan]
     E --> F[render_and_write: five image calls plus artifacts]
@@ -23,11 +23,11 @@ Configuration validation occurs in the CLI before graph invocation. The graph it
 
 ### `validate_input`
 
-Revalidates the typed run input, run ID, and fixed model configuration. The CLI has already validated provider credentials and optional LangSmith configuration, so invalid configuration fails before external calls.
+Revalidates the typed run input, run ID, and fixed model configuration. The CLI has already validated the Firecrawl credential and optional LangSmith configuration, so invalid configuration fails before external calls.
 
 ### `fetch_ads`
 
-Resolves each canonical competitor through the shared advertiser registry and routes to the explicitly selected retrieval adapter. The Meta adapter paginates until it has at most ten identity-accepted ads per competitor. The Firecrawl adapter performs one bounded exact-phrase scrape per competitor concurrently, then restores requested-competitor order and parses Meta's embedded structured records. Both adapters apply the same advertiser allowlist and Loom product-evidence rule, normalize formats, enforce the authoritative lookback, deduplicate ad IDs, compute `days_running`, cap eligible candidates, and record exclusions plus request provenance. Any provider request failure fails the node visibly; concurrency does not introduce partial retrieval or fallback behavior.
+Resolves each canonical competitor through the advertiser registry. Firecrawl performs one bounded exact-phrase Meta Ad Library scrape per competitor concurrently, restores requested-competitor order, and parses Meta's embedded structured records. Deterministic code then applies the advertiser allowlist and Loom product-evidence rule, normalizes formats, enforces the authoritative lookback, deduplicates ad IDs, computes `days_running`, caps eligible candidates, and records exclusions plus request provenance. Any Firecrawl request failure fails the node visibly; concurrency does not introduce partial retrieval.
 
 ### `annotate_and_rank`
 
@@ -62,8 +62,7 @@ No checkpointer, database, queue, or server is needed for the take-home.
 
 | Boundary | Responsibility | Failure behavior |
 | --- | --- | --- |
-| Firecrawl / Meta Ad Library UI | Default public ad retrieval while direct API access is pending | Fail visibly; never switch to Meta automatically. |
-| Meta Ad Library API | Optional direct public ad retrieval | Fail visibly; never switch to Firecrawl automatically. |
+| Firecrawl / Meta Ad Library UI | Public ad retrieval and embedded-record access | Fail visibly; no alternate provider or fixture substitution. |
 | OpenAI text model | Qualitative annotation and synthesis | Fail on missing/invalid structured output; no fallback model. |
 | Meta CDN winner media | Bounded image download and video-frame source | Accept only HTTPS Meta CDN hosts; record partial/unavailable evidence; never switch provider. |
 | GPT Image 2 | Storyboard frame rendering | Record per-shot failure; do not claim complete images. |
@@ -71,6 +70,6 @@ No checkpointer, database, queue, or server is needed for the take-home.
 
 ## Provenance
 
-Every candidate and output run records the selected provider, source ad ID, page ID/name, source URL when available, delivery dates, retrieval timestamp, country, lookback value, media references when supplied, and model IDs. Winner visual inputs additionally record media kind, source URL, frame position where relevant, MIME type, byte size, and SHA-256 hash. Model-derived fields are labeled as analysis rather than source facts.
+Every candidate and output run records Firecrawl provenance, source ad ID, page ID/name, source URL when available, delivery dates, retrieval timestamp, country, lookback value, media references when supplied, and model IDs. Winner visual inputs additionally record media kind, source URL, frame position where relevant, MIME type, byte size, and SHA-256 hash. Model-derived fields are labeled as analysis rather than source facts.
 
 Every output run also records the Guidde brand-context ID, review date, and first-party source URLs. The context itself contains no secrets and is distinct from live competitor-ad provenance.

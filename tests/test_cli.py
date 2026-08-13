@@ -34,7 +34,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(exit_context.exception.code, 0)
         self.assertIn("--competitor NAME", stdout.getvalue())
         self.assertIn("--lookback-days LOOKBACK_DAYS", stdout.getvalue())
-        self.assertIn("--provider {firecrawl,meta_ad_library}", stdout.getvalue())
+        self.assertNotIn("--provider", stdout.getvalue())
 
     def test_alias_is_accepted_by_parser_and_input_validation(self) -> None:
         args = build_parser().parse_args(
@@ -42,7 +42,6 @@ class CliTests(unittest.TestCase):
         )
         self.assertEqual(args.competitors, ["ScribeHow"])
         self.assertEqual(args.lookback_days, 30)
-        self.assertEqual(args.provider.value, "firecrawl")
 
     def test_run_help_describes_inputs_without_provider_call(self) -> None:
         stdout = io.StringIO()
@@ -99,7 +98,7 @@ class CliTests(unittest.TestCase):
         config = SimpleNamespace(
             openai_api_key=SecretStr("fake-openai-key"),
             openai_text_model="gpt-5.6-terra",
-            credential_for=lambda provider: "fake-provider-key",
+            firecrawl_credential=lambda: "fake-provider-key",
         )
 
         def fake_workflow(run_input, dependencies, *, progress):

@@ -4,13 +4,13 @@ A local LangGraph workflow for the Guidde AI Builder take-home. It retrieves pub
 
 The model boundaries use three task-specific prompts rather than one generic marketing prompt. Candidate annotation uses a shared absolute rubric; winner synthesis separates observed evidence from strategy and commits to one audience, tension, Guidde mechanism, promise, proof demonstration, and CTA; image generation receives a structured, text-free visual-plate brief. Deterministic code still owns validation, scoring, selection, provenance, and artifact completeness.
 
-The implementation, 60 focused tests, live Firecrawl retrieval, prompt-revised generation, and optional tracing are verified. The reviewed full run `20260813T172454Z-c0199f2a` used a 90-day US window on August 13, 2026. It completed all four competitor requests, retained 29 eligible ads after deterministic filtering (Scribe 9, Loom 0, Camtasia 10, WalkMe 10), reviewed the selected WalkMe ad's source image, and generated all five storyboard frames. Its LangSmith trace captured the fixed graph, both text calls, and five overlapping GPT Image 2 spans under `render_and_write`. Generated artifacts remain local and ignored by Git unless one is deliberately selected for submission.
+The implementation, 53 focused tests, live Firecrawl retrieval, prompt-revised generation, and optional tracing are verified. The reviewed full run `20260813T172454Z-c0199f2a` used a 90-day US window on August 13, 2026. It completed all four competitor requests, retained 29 eligible ads after deterministic filtering (Scribe 9, Loom 0, Camtasia 10, WalkMe 10), reviewed the selected WalkMe ad's source image, and generated all five storyboard frames. Its LangSmith trace captured the fixed graph, both text calls, and five overlapping GPT Image 2 spans under `render_and_write`. Generated artifacts remain local and ignored by Git unless one is deliberately selected for submission.
 
 ## Prerequisites
 
 - Python 3.12 or newer
 - [`uv`](https://docs.astral.sh/uv/)
-- A Firecrawl API key, or a Meta token authorized for the Ad Library API
+- A Firecrawl API key
 - An OpenAI API key with access to `gpt-5.6-terra` and `gpt-image-2`
 - Optional: a LangSmith API key for tracing
 
@@ -30,8 +30,7 @@ Open `.env` in your editor and populate the required values. The application rea
 
 | Variable | Requirement | Value |
 | --- | --- | --- |
-| `FIRECRAWL_API_KEY` | Required for `--provider firecrawl` | Firecrawl key used to render the public Meta Ad Library UI. |
-| `META_ACCESS_TOKEN` | Required for `--provider meta_ad_library` | Meta token with direct Ad Library API access. |
+| `FIRECRAWL_API_KEY` | Required | Firecrawl key used to render the public Meta Ad Library UI. |
 | `OPENAI_API_KEY` | Required for `validate-config` and `run` | OpenAI API key for text analysis and image generation; not required by `retrieve-ads`. |
 | `OPENAI_TEXT_MODEL` | Required for `validate-config` and `run` | Keep the configured value `gpt-5.6-terra`. There is no model fallback. |
 | `LANGSMITH_TRACING` | Optional | `false` by default; set to `true` to enable tracing. |
@@ -45,13 +44,10 @@ Use this minimal Firecrawl configuration for an untraced run:
 
 ```dotenv
 FIRECRAWL_API_KEY=your-firecrawl-api-key
-META_ACCESS_TOKEN=
 OPENAI_API_KEY=your-openai-api-key
 OPENAI_TEXT_MODEL=gpt-5.6-terra
 LANGSMITH_TRACING=false
 ```
-
-`META_ACCESS_TOKEN` can remain empty when `--provider firecrawl` is selected.
 
 ## Test the process
 
@@ -59,11 +55,10 @@ Run these checks in order. The first command makes no external calls, the second
 
 ### 1. Validate configuration
 
-This validates the selected provider credential, OpenAI configuration, optional LangSmith configuration, and run inputs without calling Firecrawl, Meta, OpenAI, or LangSmith:
+This validates the Firecrawl credential, OpenAI configuration, optional LangSmith configuration, and run inputs without calling Firecrawl, Meta, OpenAI, or LangSmith:
 
 ```bash
 uv run guidde-creative-analyzer validate-config \
-  --provider firecrawl \
   --lookback-days 30
 ```
 
@@ -80,7 +75,7 @@ text_model: gpt-5.6-terra
 langsmith_tracing: disabled
 ```
 
-Omitting `--competitor` selects all four supported competitors. Firecrawl is the default provider while direct Meta access is pending. Invalid or missing configuration prints a redacted `Configuration invalid:` message to stderr and exits `2`.
+Omitting `--competitor` selects all four supported competitors. Firecrawl is the only retrieval service. Invalid or missing configuration prints a redacted `Configuration invalid:` message to stderr and exits `2`.
 
 ### 2. Test Firecrawl retrieval only
 
@@ -88,7 +83,6 @@ Start with one competitor. This uses one Firecrawl scrape credit in the observed
 
 ```bash
 uv run guidde-creative-analyzer retrieve-ads \
-  --provider firecrawl \
   --competitor Scribe \
   --lookback-days 90
 ```
@@ -97,7 +91,6 @@ Then verify the full competitor cohort. The verified configuration performs one 
 
 ```bash
 uv run guidde-creative-analyzer retrieve-ads \
-  --provider firecrawl \
   --lookback-days 90
 ```
 
@@ -113,7 +106,6 @@ For the final four-competitor test:
 
 ```bash
 uv run guidde-creative-analyzer run \
-  --provider firecrawl \
   --lookback-days 90
 ```
 
@@ -121,14 +113,11 @@ To test the full graph with a smaller text-model candidate set first, use one co
 
 ```bash
 uv run guidde-creative-analyzer run \
-  --provider firecrawl \
   --competitor Scribe \
   --lookback-days 90
 ```
 
 `--lookback-days` must be a positive integer. If it is omitted, no local start-date boundary is applied. Changing the window changes the candidate pool and may change the winner.
-
-To use the direct API after Meta grants access, rerun the same commands with `--provider meta_ad_library` and populate `META_ACCESS_TOKEN`. Providers are selected explicitly; the workflow never switches automatically.
 
 ## Outputs and exit behavior
 
@@ -165,7 +154,7 @@ uv run python -m unittest discover -s tests
 uv run python -m compileall -q src tests
 ```
 
-The reviewed state passes all 60 tests. These commands are local and make no Firecrawl, Meta, OpenAI, or LangSmith calls.
+The reviewed state passes all 53 tests. These commands are local and make no Firecrawl, Meta, OpenAI, or LangSmith calls.
 
 ## Optional LangSmith tracing
 
@@ -190,7 +179,6 @@ After saving `.env`, verify that tracing is recognized without making a provider
 
 ```bash
 uv run guidde-creative-analyzer validate-config \
-  --provider firecrawl \
   --lookback-days 90
 ```
 
@@ -204,11 +192,10 @@ Tracing is scoped to workflow execution and does not change canonical local arti
 
 ## Troubleshooting and recovery
 
-- `Configuration invalid:`: populate the credential for the selected provider, keep `OPENAI_TEXT_MODEL=gpt-5.6-terra`, and add `LANGSMITH_API_KEY` only when tracing is enabled. Rerun `validate-config`; rejected values and secrets are not printed.
+- `Configuration invalid:`: populate `FIRECRAWL_API_KEY`, keep `OPENAI_TEXT_MODEL=gpt-5.6-terra`, and add `LANGSMITH_API_KEY` only when tracing is enabled. Rerun `validate-config`; rejected values and secrets are not printed.
 - Firecrawl failure: verify `FIRECRAWL_API_KEY`, account credits, and that Meta did not return a login/challenge surface. A missing structured-ad connection is reported as possible Meta page-shape drift. Firecrawl HTTP 408 means its remote page render exceeded the configured deadline; this prototype intentionally has no automatic retry, so rerun the same command once if the failure is transient.
 - LangSmith `403 Forbidden`: verify that `LANGSMITH_ENDPOINT` matches the API key's region. EU accounts use `https://eu.api.smith.langchain.com` with no trailing slash.
 - Missing GPT Image 2 spans: confirm tracing is enabled and inspect `render_and_write` in the trace tree. The Images endpoint requires explicit child spans; `wrap_openai` alone does not instrument `client.images.generate` in the pinned environment.
-- Meta HTTP/API failure: verify token validity and Ad Library API access. API code `190` commonly indicates an invalid token. Provider selection is explicit; the workflow never switches providers automatically.
 - No eligible ads: retry with a wider lookback or omit the window. Treat an empty result as an evidence gap, not proof that a competitor has no ads or does not use an angle.
 - OpenAI failure: verify API key and model access, then rerun. There is no alternate text or image model and no resume point for a failed pre-artifact run.
 - Winner visuals unavailable or partial: inspect `run.json.winner_visual_evidence` and `winning-ad.md`. The workflow accepts only bounded HTTPS media from approved Meta CDN hosts; expired links, unsupported formats, download limits, or frame-extraction failures remain explicit and do not become invented visual observations.
@@ -220,8 +207,8 @@ Tracing is scoped to workflow execution and does not change canonical local arti
 - The selected ad is the **highest-scoring observed proxy within the configured competitors, country, and lookback window**. It is not the best-performing ad.
 - The proxy is 55% observed longevity, 25% cross-competitor angle recurrence, and 20% model-assessed creative strength. Meta does not provide the spend, impressions, reach, clicks, conversions, CTR, or ROAS needed for actual performance attribution here.
 - Retrieval is a US, Facebook-delivery snapshot of up to ten eligible ads per competitor at one time. Firecrawl currently searches active ads, so its lookback means active ads that started within the window. Meta's public commercial-ad coverage is not a complete inactive archive.
-- Advertiser IDs are maintained in one deterministic registry shared by both providers. Retrieved ads are admitted only when the advertiser identity matches; Loom also requires explicit product evidence because Atlassian publishes ads for multiple products. A stale mapping or changed page shape fails visibly; the model never guesses a replacement.
-- Firecrawl media references are preserved for each candidate. After ranking, only the selected winner's images, carousel cards, or three representative video frames are resolved and passed to winner analysis, with at most five visual inputs. Those inputs are hashed and saved under `source-media/`; unavailable or partial media remains explicit. Sampled frames support visual observations but not claims about audio, pacing, or every transition. Direct Meta retrieval currently remains text/metadata-only until its media-field contract is verified.
+- Advertiser IDs are maintained in one deterministic registry. Firecrawl records are admitted only when the advertiser identity matches; Loom also requires explicit product evidence because Atlassian publishes ads for multiple products. A stale mapping or changed page shape fails visibly; the model never guesses a replacement.
+- Firecrawl media references are preserved for each candidate. After ranking, only the selected winner's images, carousel cards, or three representative video frames are resolved and passed to winner analysis, with at most five visual inputs. Those inputs are hashed and saved under `source-media/`; unavailable or partial media remains explicit. Sampled frames support visual observations but not claims about audio, pacing, or every transition.
 - Creative generation receives a dated, first-party Guidde product and brand snapshot reviewed on August 13, 2026. Its context ID and source URLs are written to `run.json`; refresh it deliberately when Guidde's public product or visual system changes.
 - Storyboard frames are original generated concept images, not recovered competitor visuals or production-ready Guidde assets. Critical copy lives in `storyboard.md` because image models may render text inaccurately.
 - Model annotations and creative recommendations are qualitative judgments. Missing evidence remains unknown, lowers confidence where relevant, and is never replaced with invented facts.
@@ -231,7 +218,7 @@ Tracing is scoped to workflow execution and does not change canonical local arti
 - `docs/REQUIREMENTS.md` — requirement-to-evidence matrix
 - `docs/DESIGN.md` — scoring method and marketing assumptions
 - `docs/GUIDDE-BRAND.md` — reviewed Guidde product, voice, palette, and visual context
-- `docs/ARCHITECTURE.md` — fixed graph, state, and provider boundaries
+- `docs/ARCHITECTURE.md` — fixed graph, state, and external boundaries
 - `docs/DECISIONS.md` — accepted implementation decisions
 - `docs/PLAN.md` — phase status and definition of done
 - `docs/DEMO.md` — 3–10 minute walkthrough script

@@ -10,9 +10,9 @@ This document translates the Guidde AI Builder take-home brief into a small impl
 | R2 | Support Scribe, Loom, Camtasia, and WalkMe. | Shared deterministic advertiser registry, focused tests, and verified four-competitor Firecrawl retrieval. |
 | R3 | Resolve advertiser page IDs internally. | Shared registry lookup, alias handling, advertiser allowlist, and Loom parent-company product check. |
 | R4 | Support an optional `lookback_days` value. | Input metadata and deterministic filtering by `ad_delivery_start_time`. |
-| R5 | Search public Meta Ad Library evidence using an allowed retrieval service. | Explicit provider input plus source metadata, request scope, ad IDs, page IDs, and source URLs in the run output. |
+| R5 | Search public Meta Ad Library evidence using an allowed retrieval service. | Firecrawl request provenance, search scope, ad IDs, page IDs, and source URLs in the run output. |
 | R6 | Restrict the default research market to the US. | `country=US` in configuration and run metadata, with rationale in the design documentation. |
-| R7 | Retrieve up to ten ads per competitor. | Per-competitor cap, total candidate count, and pagination stop condition. |
+| R7 | Retrieve up to ten ads per competitor. | Per-competitor cap, total candidate count, bounded Firecrawl scrape, and exclusion records. |
 | R8 | Include image, video, and carousel ads. | Format normalization tests and format in ranking output; unavailable provider metadata remains `unknown`. |
 | R9 | Define and apply “best” without claiming actual performance. | Documented proxy formula and deterministic final score. |
 | R10 | Rank retrieved ads and select one winner. | `ranking.json`, ordered candidates, score components, and tie-break rule. |
@@ -49,7 +49,7 @@ The following are intentionally excluded because the brief does not evaluate the
 - database persistence or multi-user state;
 - deployment, CI/CD, or production infrastructure;
 - an autonomous agent, tool-using loop, or multi-agent system;
-- automatic provider fallback or a generalized scraping platform;
+- alternate retrieval providers, automatic fallback, or a generalized scraping platform;
 - actual ad-performance attribution;
 - actual video generation or video editing;
 - production-grade retries, queues, caching, and rate-limit management;
@@ -59,4 +59,4 @@ Lightweight validation and one real end-to-end run are still required to establi
 
 ## Definition of done
 
-The implementation requirements are satisfied when a clean clone can be configured with the documented credentials, explicitly select a retrieval provider, execute the fixed graph for the supported competitors, produce traceable ranking and creative artifacts from real Meta Ad Library evidence, and optionally emit LangSmith traces. Submission completion additionally requires deliberately packaging the reviewed output and recording the walkthrough without exposing secrets.
+The implementation requirements are satisfied when a clean clone can be configured with the documented credentials, retrieve public Meta Ad Library evidence through Firecrawl, execute the fixed graph for the supported competitors, produce traceable ranking and creative artifacts, and optionally emit LangSmith traces. Submission completion additionally requires deliberately packaging the reviewed output and recording the walkthrough without exposing secrets.

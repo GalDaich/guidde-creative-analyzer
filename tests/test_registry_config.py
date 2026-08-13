@@ -2,7 +2,7 @@ import unittest
 
 from pydantic import ValidationError
 
-from guidde_creative_analyzer.config import RetrievalConfig, RetrievalProvider, RunInput
+from guidde_creative_analyzer.config import RetrievalConfig, RunInput
 from guidde_creative_analyzer.registry import (
     COMPETITOR_PAGES,
     Competitor,
@@ -66,26 +66,18 @@ class RegistryAndInputTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             RunInput(competitors=["Scribe"], lookback_days=0)
 
-    def test_only_selected_provider_credential_is_required(self) -> None:
-        firecrawl = RetrievalConfig(
+        with self.assertRaises(ValidationError):
+            RunInput(competitors=["Scribe"], provider="meta_ad_library")
+
+    def test_firecrawl_credential_is_required(self) -> None:
+        config = RetrievalConfig(
             _env_file=None,
             firecrawl_api_key="firecrawl-key",
         )
-        meta = RetrievalConfig(
-            _env_file=None,
-            meta_access_token="meta-token",
-        )
+        self.assertEqual(config.firecrawl_credential(), "firecrawl-key")
 
-        self.assertEqual(
-            firecrawl.credential_for(RetrievalProvider.FIRECRAWL),
-            "firecrawl-key",
-        )
-        self.assertEqual(
-            meta.credential_for(RetrievalProvider.META_AD_LIBRARY),
-            "meta-token",
-        )
-        with self.assertRaisesRegex(ValueError, "META_ACCESS_TOKEN is required"):
-            firecrawl.credential_for(RetrievalProvider.META_AD_LIBRARY)
+        with self.assertRaisesRegex(ValueError, "FIRECRAWL_API_KEY is required"):
+            RetrievalConfig(_env_file=None).firecrawl_credential()
 
 
 if __name__ == "__main__":

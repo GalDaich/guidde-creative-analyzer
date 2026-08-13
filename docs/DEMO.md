@@ -12,15 +12,15 @@ Open `docs/DESIGN.md`. Show the deterministic formula: 55% longevity, 25% cross-
 
 ## 3. Fixed LangGraph — 45–60 seconds
 
-Open `docs/ARCHITECTURE.md` and trace the exact five nodes: `validate_input`, `fetch_ads`, `annotate_and_rank`, `analyze_winner`, and `render_and_write`. Explain that retrieval normalization happens inside `fetch_ads`, while model annotation and deterministic scoring share `annotate_and_rank`. Deterministic code owns provider routing, advertiser identity, scope, dates, scoring, tie-breaking, provenance, and artifact paths; models own bounded interpretation and image rendering.
+Open `docs/ARCHITECTURE.md` and trace the exact five nodes: `validate_input`, `fetch_ads`, `annotate_and_rank`, `analyze_winner`, and `render_and_write`. Explain that Firecrawl retrieval and normalization happen inside `fetch_ads`, while model annotation and deterministic scoring share `annotate_and_rank`. Deterministic code owns advertiser identity, scope, dates, scoring, tie-breaking, provenance, and artifact paths; models own bounded interpretation and image rendering.
 
 ## 4. Real run — 60–90 seconds
 
 Show `.env.example`, never `.env` or terminal history containing secrets. Validate without provider calls, then run the full cohort with the reviewed window:
 
 ```bash
-uv run guidde-creative-analyzer validate-config --provider firecrawl --lookback-days 90
-uv run guidde-creative-analyzer run --provider firecrawl --lookback-days 90
+uv run guidde-creative-analyzer validate-config --lookback-days 90
+uv run guidde-creative-analyzer run --lookback-days 90
 ```
 
 Point out that the minimal CLI spinner follows real LangGraph task events, including the longer five-image rendering step, and becomes stable lines when output is redirected. For a prerecorded walkthrough, use the reviewed artifact rather than paying for another run unless fresh execution is required. Show the `Artifacts written: artifacts/20260813T172454Z-c0199f2a` result and `Storyboard images: complete (5/5)`. If a fresh run is partial or failed, describe it honestly and do not replace the reviewed evidence silently.
@@ -44,4 +44,4 @@ Open reviewed trace `019ffc27-cc8f-72e1-9ad6-88b03c6a75e4` and show the fixed gr
 
 ## 7. Limitations and close — 45–75 seconds
 
-Close with the boundaries that affect interpretation: US/Facebook scope, explicit provider selection, up to ten eligible ads per competitor, incomplete public inactive-ad history, no spend/impressions/conversions, and qualitative model judgments. Winner images or representative video frames are reviewed when Firecrawl exposes valid Meta CDN media, but sampled frames cannot establish audio, pacing, or every transition; missing media remains explicit. Generated frames are concept art rather than competitor evidence or production assets.
+Close with the boundaries that affect interpretation: Firecrawl-only retrieval, US/Facebook scope, up to ten eligible ads per competitor, incomplete public inactive-ad history, no spend/impressions/conversions, and qualitative model judgments. Winner images or representative video frames are reviewed when Firecrawl exposes valid Meta CDN media, but sampled frames cannot establish audio, pacing, or every transition; missing media remains explicit. Generated frames are concept art rather than competitor evidence or production assets.

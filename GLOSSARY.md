@@ -6,7 +6,7 @@ This is a living learning document for the Guidde take-home. Definitions are wri
 
 ### Ad
 
-A paid promotional message delivered to an audience through an advertising platform. In this project, an ad means a commercial ad found in the public Meta Ad Library through the explicitly selected retrieval provider.
+A paid promotional message delivered to an audience through an advertising platform. In this project, an ad means a commercial ad found in the public Meta Ad Library through Firecrawl.
 
 ### Ad creative
 
@@ -38,7 +38,7 @@ The set of competitor brands included in one analysis run. For example, Scribe, 
 
 ### Placement
 
-Where an ad appears within Meta's products, such as Facebook Feed, Instagram Feed, or Stories. Placement is different from creative format. This project filters to ads with verifiable Facebook delivery evidence in the selected provider's structured records.
+Where an ad appears within Meta's products, such as Facebook Feed, Instagram Feed, or Stories. Placement is different from creative format. This project filters to ads with verifiable Facebook delivery evidence in Meta's structured records rendered through Firecrawl.
 
 ### Creative format
 
@@ -236,4 +236,4 @@ An indication of how complete and reliable the available evidence is for a concl
 
 ### Real run
 
-An execution using live Meta Ad Library evidence through the selected provider and live model calls, producing the actual winning ad, creative brief, storyboard, and images required by the assignment.
+An execution using live Meta Ad Library evidence retrieved through Firecrawl and live model calls, producing the actual winning ad, creative brief, storyboard, and images required by the assignment.

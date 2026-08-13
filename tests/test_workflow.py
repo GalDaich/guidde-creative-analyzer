@@ -92,7 +92,7 @@ def retrieval_result() -> RetrievalResult:
             RequestProvenance(
                 competitor=item.competitor,
                 page_id=item.page_id,
-                endpoint="https://graph.facebook.com/v25.0/ads_archive",
+                endpoint="https://api.firecrawl.dev/v2/scrape",
                 country="US",
                 platform="FACEBOOK",
                 requested_limit=10,
@@ -243,7 +243,7 @@ class WorkflowTests(unittest.TestCase):
                 RunInput(
                     competitors=["Scribe"],
                     lookback_days=30,
-                    provider="meta_ad_library",
+                    provider="firecrawl",
                 ),
                 WorkflowDependencies(
                     fetcher=fetcher,
@@ -307,7 +307,7 @@ class WorkflowTests(unittest.TestCase):
                 RunInput(
                     competitors=["Scribe"],
                     lookback_days=30,
-                    provider="meta_ad_library",
+                    provider="firecrawl",
                 ),
                 WorkflowDependencies(
                     fetcher=lambda run_input: retrieval_result(),
@@ -359,7 +359,7 @@ class WorkflowTests(unittest.TestCase):
                     RunInput(
                         competitors=["Scribe"],
                         lookback_days=30,
-                        provider="meta_ad_library",
+                        provider="firecrawl",
                     ),
                     WorkflowDependencies(
                         fetcher=lambda run_input: retrieval_result(),
@@ -392,7 +392,7 @@ class WorkflowTests(unittest.TestCase):
                 RunInput(
                     competitors=["Scribe"],
                     lookback_days=30,
-                    provider="meta_ad_library",
+                    provider="firecrawl",
                 ),
                 WorkflowDependencies(
                     fetcher=lambda run_input: retrieval_result(),
@@ -436,7 +436,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(run_payload["storyboard_complete"])
         self.assertEqual(run_payload["retrieval"]["country"], "US")
         self.assertEqual(run_payload["retrieval"]["lookback_days"], 30)
-        self.assertEqual(run_payload["retrieval"]["provider"], "meta_ad_library")
+        self.assertEqual(run_payload["retrieval"]["provider"], "firecrawl")
         self.assertEqual(run_payload["winner"]["ad_id"], "ad-123")
         self.assertEqual(run_payload["winner"]["page_id"], candidate().page_id)
         self.assertEqual(
@@ -480,7 +480,7 @@ class WorkflowTests(unittest.TestCase):
                 RunInput(
                     competitors=["Scribe"],
                     lookback_days=30,
-                    provider="meta_ad_library",
+                    provider="firecrawl",
                 ),
                 WorkflowDependencies(
                     fetcher=lambda run_input: retrieval_result(),
@@ -531,7 +531,7 @@ class WorkflowTests(unittest.TestCase):
                 RunInput(
                     competitors=["Scribe"],
                     lookback_days=30,
-                    provider="meta_ad_library",
+                    provider="firecrawl",
                 ),
                 WorkflowDependencies(
                     fetcher=lambda run_input: retrieval_result(),
@@ -569,7 +569,7 @@ class WorkflowTests(unittest.TestCase):
     def test_tracing_setting_does_not_change_workflow_state_or_artifacts(self) -> None:
         disabled_config = AppConfig(
             _env_file=None,
-            meta_access_token="fake-meta-token",
+            firecrawl_api_key="fake-firecrawl-key",
             openai_api_key="fake-openai-key",
             openai_text_model="gpt-5.6-terra",
             langsmith_tracing=False,
@@ -577,7 +577,7 @@ class WorkflowTests(unittest.TestCase):
         )
         enabled_config = AppConfig(
             _env_file=None,
-            meta_access_token="fake-meta-token",
+            firecrawl_api_key="fake-firecrawl-key",
             openai_api_key="fake-openai-key",
             openai_text_model="gpt-5.6-terra",
             langsmith_tracing=True,
@@ -599,7 +599,7 @@ class WorkflowTests(unittest.TestCase):
                     RunInput(
                         competitors=["Scribe"],
                         lookback_days=30,
-                        provider="meta_ad_library",
+                        provider="firecrawl",
                     ),
                     dependencies,
                     run_id="trace-parity",

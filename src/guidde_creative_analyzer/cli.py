@@ -12,9 +12,7 @@ from guidde_creative_analyzer.config import (
     AppConfig,
     DEFAULT_COMPETITORS,
     RetrievalConfig,
-    RetrievalProvider,
     RunInput,
-    resolve_retrieval_provider,
     validation_messages,
 )
 from guidde_creative_analyzer.creative import (
@@ -125,7 +123,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     retrieve = subparsers.add_parser(
         "retrieve-ads",
-        help="retrieve and normalize Meta ads with the selected provider",
+        help="retrieve and normalize public Meta ads with Firecrawl",
     )
     _add_retrieval_inputs(retrieve)
 
@@ -138,13 +136,6 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _add_retrieval_inputs(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument(
-        "--provider",
-        type=_provider_argument,
-        default=RetrievalProvider.FIRECRAWL,
-        metavar="{firecrawl,meta_ad_library}",
-        help="retrieval provider (default: firecrawl)",
-    )
     parser.add_argument(
         "--competitor",
         dest="competitors",
@@ -163,15 +154,7 @@ def _run_input(args: argparse.Namespace) -> RunInput:
     return RunInput(
         competitors=args.competitors or DEFAULT_COMPETITORS,
         lookback_days=args.lookback_days,
-        provider=args.provider,
     )
-
-
-def _provider_argument(value: str) -> RetrievalProvider:
-    try:
-        return resolve_retrieval_provider(value)
-    except ValueError as error:
-        raise argparse.ArgumentTypeError(str(error)) from error
 
 
 def _configuration_error(error: ValidationError | ValueError) -> str:
@@ -182,7 +165,7 @@ def validate_config(args: argparse.Namespace) -> int:
     try:
         run_input = _run_input(args)
         config = AppConfig()
-        config.credential_for(run_input.provider)
+        config.firecrawl_credential()
     except (ValidationError, ValueError) as error:
         print(f"Configuration invalid: {_configuration_error(error)}", file=sys.stderr)
         return 2
@@ -195,7 +178,7 @@ def validate_config(args: argparse.Namespace) -> int:
     print(f"country: {run_input.country}")
     print(f"max_ads_per_competitor: {run_input.max_ads_per_competitor}")
     print(f"lookback_days: {lookback}")
-    print(f"provider: {run_input.provider.value}")
+    print("provider: firecrawl")
     print(f"text_model: {config.openai_text_model}")
     print(f"langsmith_tracing: {tracing}")
     if config.langsmith_tracing:
@@ -207,7 +190,7 @@ def retrieve_ads(args: argparse.Namespace) -> int:
     try:
         run_input = _run_input(args)
         config = RetrievalConfig()
-        provider_credential = config.credential_for(run_input.provider)
+        firecrawl_api_key = config.firecrawl_credential()
     except (ValidationError, ValueError) as error:
         print(f"Configuration invalid: {_configuration_error(error)}", file=sys.stderr)
         return 2
@@ -215,7 +198,7 @@ def retrieve_ads(args: argparse.Namespace) -> int:
     try:
         result = fetch_ads(
             run_input,
-            provider_credential,
+            firecrawl_api_key,
         )
     except AdRetrievalError as error:
         print(f"Retrieval failed: {error}", file=sys.stderr)
@@ -229,14 +212,14 @@ def run(args: argparse.Namespace) -> int:
     try:
         run_input = _run_input(args)
         config = AppConfig()
-        provider_credential = config.credential_for(run_input.provider)
+        firecrawl_api_key = config.firecrawl_credential()
     except (ValidationError, ValueError) as error:
         print(f"Configuration invalid: {_configuration_error(error)}", file=sys.stderr)
         return 2
 
     openai_api_key = config.openai_api_key.get_secret_value()
     dependencies = WorkflowDependencies(
-        fetcher=lambda value: fetch_ads(value, provider_credential),
+        fetcher=lambda value: fetch_ads(value, firecrawl_api_key),
         annotator=lambda candidates: annotate_candidates_with_openai(
             candidates,
             text_model=config.openai_text_model,

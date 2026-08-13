@@ -73,7 +73,7 @@ def load_winner_visual_evidence(
             attempted_asset_count=0,
             images=(),
             limitations=(
-                "The selected provider returned no usable media references for the winner.",
+                "Firecrawl returned no usable media references for the winner.",
             ),
         )
 

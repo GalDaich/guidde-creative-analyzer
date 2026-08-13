@@ -15,27 +15,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from guidde_creative_analyzer.config import RetrievalProvider, RunInput
 from guidde_creative_analyzer.registry import Competitor, CompetitorPage, resolve_page
 
-META_API_VERSION = "v25.0"
-META_ADS_ENDPOINT = f"https://graph.facebook.com/{META_API_VERSION}/ads_archive"
 FIRECRAWL_API_VERSION = "v2"
 FIRECRAWL_SCRAPE_ENDPOINT = (
     f"https://api.firecrawl.dev/{FIRECRAWL_API_VERSION}/scrape"
 )
 META_AD_LIBRARY_URL = "https://www.facebook.com/ads/library/"
-META_FIELDS = (
-    "id",
-    "page_id",
-    "page_name",
-    "ad_creation_time",
-    "ad_delivery_start_time",
-    "ad_delivery_stop_time",
-    "ad_creative_bodies",
-    "ad_creative_link_captions",
-    "ad_creative_link_descriptions",
-    "ad_creative_link_titles",
-    "ad_snapshot_url",
-    "publisher_platforms",
-)
 
 
 class CreativeFormat(StrEnum):
@@ -79,7 +63,7 @@ class RequestProvenance(BaseModel):
     requested_limit: Literal[10]
     pages_fetched: int
     raw_items_received: int
-    provider: RetrievalProvider = RetrievalProvider.META_AD_LIBRARY
+    provider: Literal[RetrievalProvider.FIRECRAWL] = RetrievalProvider.FIRECRAWL
     search_url: str | None = None
     scrape_id: str | None = None
     credits_used: int | None = None
@@ -88,8 +72,8 @@ class RequestProvenance(BaseModel):
 class CandidateProvenance(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    provider: RetrievalProvider = RetrievalProvider.META_AD_LIBRARY
-    api_version: str = META_API_VERSION
+    provider: Literal[RetrievalProvider.FIRECRAWL] = RetrievalProvider.FIRECRAWL
+    api_version: Literal["v2"] = FIRECRAWL_API_VERSION
     source_url: str
     retrieved_at: datetime
     country: Literal["US"]
@@ -137,15 +121,11 @@ class RetrievalResult(BaseModel):
     requests: tuple[RequestProvenance, ...]
     candidates: tuple[AdCandidate, ...]
     exclusions: tuple[ExcludedItem, ...]
-    provider: RetrievalProvider = RetrievalProvider.META_AD_LIBRARY
+    provider: Literal[RetrievalProvider.FIRECRAWL] = RetrievalProvider.FIRECRAWL
 
 
 class AdRetrievalError(RuntimeError):
     """A safe provider failure that never contains a credential."""
-
-
-class MetaRetrievalError(AdRetrievalError):
-    """A safe, actionable provider failure that never contains the access token."""
 
 
 class FirecrawlRetrievalError(AdRetrievalError):
@@ -154,23 +134,16 @@ class FirecrawlRetrievalError(AdRetrievalError):
 
 def fetch_ads(
     run_input: RunInput,
-    provider_credential: str,
+    api_key: str,
     *,
     client: httpx.Client | None = None,
     retrieved_at: datetime | None = None,
 ) -> RetrievalResult:
-    """Route one explicit provider to the shared normalized retrieval contract."""
+    """Retrieve public Meta Ad Library evidence through Firecrawl."""
 
-    if run_input.provider is RetrievalProvider.FIRECRAWL:
-        return fetch_firecrawl_ads(
-            run_input,
-            provider_credential,
-            client=client,
-            retrieved_at=retrieved_at,
-        )
-    return fetch_meta_ads(
+    return fetch_firecrawl_ads(
         run_input,
-        provider_credential,
+        api_key,
         client=client,
         retrieved_at=retrieved_at,
     )
@@ -312,8 +285,6 @@ def fetch_firecrawl_ads(
         retrieved_at=timestamp,
         country=run_input.country,
         lookback_days=run_input.lookback_days,
-        provider=RetrievalProvider.FIRECRAWL,
-        api_version=FIRECRAWL_API_VERSION,
     )
     candidates, cap_exclusions = _cap_candidates(
         candidates,
@@ -684,225 +655,12 @@ def _snapshot_values(
     return result
 
 
-def build_request_params(
-    page: CompetitorPage,
-    *,
-    country: str = "US",
-    delivery_date_min: str | None = None,
-    after: str | None = None,
-) -> dict[str, str | int]:
-    params: dict[str, str | int] = {
-        "ad_reached_countries": json.dumps([country], separators=(",", ":")),
-        "ad_type": "ALL",
-        "fields": ",".join(META_FIELDS),
-        "limit": 10,
-        "publisher_platforms": json.dumps(["FACEBOOK"], separators=(",", ":")),
-        "search_page_ids": json.dumps(
-            list(page.advertiser_page_ids),
-            separators=(",", ":"),
-        ),
-    }
-    if delivery_date_min is not None:
-        params["ad_delivery_date_min"] = delivery_date_min
-    if after is not None:
-        params["after"] = after
-    return params
-
-
-def fetch_meta_ads(
-    run_input: RunInput,
-    access_token: str,
-    *,
-    client: httpx.Client | None = None,
-    retrieved_at: datetime | None = None,
-) -> RetrievalResult:
-    timestamp = _as_utc(retrieved_at or datetime.now(UTC))
-    owns_client = client is None
-    http_client = client or httpx.Client(timeout=30.0)
-
-    raw_by_competitor: list[tuple[Competitor, list[Mapping[str, Any]]]] = []
-    requests: list[RequestProvenance] = []
-    resolutions: list[PageResolution] = []
-    try:
-        for competitor in run_input.competitors:
-            page = resolve_page(competitor)
-            resolutions.append(
-                PageResolution(
-                    competitor=competitor,
-                    page_id=page.advertiser_page_ids[0],
-                    public_url=page.advertiser_public_url,
-                    accepted_page_ids=page.advertiser_page_ids,
-                )
-            )
-            raw_items, pages_fetched = _fetch_competitor(
-                http_client,
-                page,
-                access_token,
-                country=run_input.country,
-                limit=run_input.max_ads_per_competitor,
-                delivery_date_min=(
-                    (timestamp - timedelta(days=run_input.lookback_days))
-                    .date()
-                    .isoformat()
-                    if run_input.lookback_days is not None
-                    else None
-                ),
-            )
-            raw_by_competitor.append((competitor, raw_items))
-            requests.append(
-                RequestProvenance(
-                    competitor=competitor,
-                    page_id=page.advertiser_page_ids[0],
-                    endpoint=META_ADS_ENDPOINT,
-                    country=run_input.country,
-                    platform="FACEBOOK",
-                    requested_limit=run_input.max_ads_per_competitor,
-                    pages_fetched=pages_fetched,
-                    raw_items_received=len(raw_items),
-                    provider=RetrievalProvider.META_AD_LIBRARY,
-                )
-            )
-    finally:
-        if owns_client:
-            http_client.close()
-
-    candidates, exclusions = normalize_candidates(
-        raw_by_competitor,
-        retrieved_at=timestamp,
-        country=run_input.country,
-        lookback_days=run_input.lookback_days,
-        provider=RetrievalProvider.META_AD_LIBRARY,
-        api_version=META_API_VERSION,
-    )
-    return RetrievalResult(
-        retrieved_at=timestamp,
-        country=run_input.country,
-        lookback_days=run_input.lookback_days,
-        max_ads_per_competitor=run_input.max_ads_per_competitor,
-        page_resolutions=tuple(resolutions),
-        requests=tuple(requests),
-        candidates=tuple(candidates),
-        exclusions=tuple(exclusions),
-        provider=RetrievalProvider.META_AD_LIBRARY,
-    )
-
-
-def _fetch_competitor(
-    client: httpx.Client,
-    page: CompetitorPage,
-    access_token: str,
-    *,
-    country: str,
-    limit: int,
-    delivery_date_min: str | None,
-) -> tuple[list[Mapping[str, Any]], int]:
-    items: list[Mapping[str, Any]] = []
-    after: str | None = None
-    seen_cursors: set[str] = set()
-    pages_fetched = 0
-
-    accepted_count = 0
-    while accepted_count < limit:
-        try:
-            response = client.get(
-                META_ADS_ENDPOINT,
-                params=build_request_params(
-                    page,
-                    country=country,
-                    delivery_date_min=delivery_date_min,
-                    after=after,
-                ),
-                headers={"Authorization": f"Bearer {access_token}"},
-            )
-        except httpx.HTTPError as error:
-            raise MetaRetrievalError(
-                f"Meta Ad Library request failed for {page.competitor.value}: "
-                f"{error.__class__.__name__}. Check network access and retry."
-            ) from error
-
-        pages_fetched += 1
-        payload = _response_payload(response, page.competitor)
-        data = payload.get("data")
-        if not isinstance(data, list):
-            raise MetaRetrievalError(
-                f"Meta Ad Library returned no data list for {page.competitor.value}; "
-                "check API access and requested fields."
-            )
-        for item in data:
-            if accepted_count == limit:
-                break
-            if isinstance(item, Mapping):
-                items.append(item)
-                if _identity_exclusion(page.competitor, item) is None:
-                    accepted_count += 1
-            else:
-                items.append({"_invalid_item": True})
-
-        cursor = _next_cursor(payload)
-        if accepted_count == limit or cursor is None:
-            break
-        if cursor in seen_cursors:
-            raise MetaRetrievalError(
-                f"Meta Ad Library repeated a pagination cursor for "
-                f"{page.competitor.value}; retry the request."
-            )
-        seen_cursors.add(cursor)
-        after = cursor
-
-    return items, pages_fetched
-
-
-def _response_payload(
-    response: httpx.Response, competitor: Competitor
-) -> Mapping[str, Any]:
-    try:
-        payload = response.json()
-    except ValueError as error:
-        raise MetaRetrievalError(
-            f"Meta Ad Library returned invalid JSON for {competitor.value} "
-            f"(HTTP {response.status_code})."
-        ) from error
-
-    if not isinstance(payload, Mapping):
-        raise MetaRetrievalError(
-            f"Meta Ad Library returned an invalid response for {competitor.value}."
-        )
-    api_error = payload.get("error")
-    if response.is_error or isinstance(api_error, Mapping):
-        message = "unknown API error"
-        code = None
-        if isinstance(api_error, Mapping):
-            if isinstance(api_error.get("message"), str):
-                message = api_error["message"]
-            code = api_error.get("code")
-        code_text = f", API code {code}" if code is not None else ""
-        raise MetaRetrievalError(
-            f"Meta Ad Library request failed for {competitor.value} "
-            f"(HTTP {response.status_code}{code_text}): {message}. "
-            "Verify META_ACCESS_TOKEN and Meta Ad Library API access."
-        )
-    return payload
-
-
-def _next_cursor(payload: Mapping[str, Any]) -> str | None:
-    paging = payload.get("paging")
-    if not isinstance(paging, Mapping) or "next" not in paging:
-        return None
-    cursors = paging.get("cursors")
-    if not isinstance(cursors, Mapping):
-        return None
-    after = cursors.get("after")
-    return after if isinstance(after, str) and after else None
-
-
 def normalize_candidates(
     raw_by_competitor: list[tuple[Competitor, list[Mapping[str, Any]]]],
     *,
     retrieved_at: datetime,
     country: Literal["US"] = "US",
     lookback_days: int | None = None,
-    provider: RetrievalProvider = RetrievalProvider.META_AD_LIBRARY,
-    api_version: str = META_API_VERSION,
 ) -> tuple[list[AdCandidate], list[ExcludedItem]]:
     timestamp = _as_utc(retrieved_at)
     threshold = (
@@ -937,8 +695,7 @@ def normalize_candidates(
             page_id = _optional_string(raw.get("page_id"))
             assert page_id is not None
             seen_ad_ids.add(ad_id)
-            # Meta snapshot URLs can contain a credential-bearing query string.
-            # Persist a stable public library URL instead of provider secrets.
+            # Persist a stable public library URL instead of transient media URLs.
             source_url = f"https://www.facebook.com/ads/library/?id={ad_id}"
             candidates.append(
                 AdCandidate(
@@ -968,8 +725,6 @@ def normalize_candidates(
                     destination_urls=_string_tuple(raw.get("destination_urls")),
                     media_assets=_media_asset_tuple(raw.get("media_assets")),
                     provenance=CandidateProvenance(
-                        provider=provider,
-                        api_version=api_version,
                         source_url=source_url,
                         retrieved_at=timestamp,
                         country=country,

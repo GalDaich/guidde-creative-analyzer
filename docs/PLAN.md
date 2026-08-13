@@ -30,21 +30,21 @@ Implement:
 - supported competitor registry and aliases;
 - page-ID resolution;
 - US country scope;
-- pagination up to ten ads per competitor;
+- bounded retrieval of up to ten ads per competitor;
 - optional `lookback_days` filtering;
 - all-format normalization;
 - ad-ID deduplication;
 - provenance and excluded-item records.
 
-**Acceptance:** A live preflight retrieves real ads for the configured competitors or produces a clear, actionable API failure. The response is never silently replaced with fixture data.
+**Acceptance:** A live preflight retrieves real ads for the configured competitors or produces a clear, actionable Firecrawl failure. The response is never silently replaced with fixture data.
 
-## Phase 2B — Explicit provider routing and Firecrawl retrieval
+## Phase 2B — Firecrawl retrieval
 
 **Status:** Complete
 
-Add an explicit CLI provider selector while preserving one normalized retrieval result. Implement a bounded Firecrawl adapter that retrieves requested competitors concurrently, parses structured Meta Ad Library records, verifies configured advertiser identities, applies shared lookback and deduplication rules, preserves deterministic ordering, and records provider provenance. Keep the direct Meta adapter available without automatic fallback.
+Implement bounded Firecrawl retrieval that fetches requested competitors concurrently, parses structured Meta Ad Library records, verifies configured advertiser identities, applies lookback and deduplication rules, preserves deterministic ordering, and records retrieval provenance. Firecrawl is the only supported retrieval service.
 
-**Acceptance:** Both provider routes are covered by focused tests. A credentialed Firecrawl retrieval returns normalized real ads for the supported cohort, enforces the ten-ad cap after identity filtering, and writes no credentials. The direct Meta failure remains actionable while account access is pending.
+**Acceptance:** Focused tests cover Firecrawl request safety, structured-record parsing, identity filtering, date filtering, deduplication, media formats, and the ten-ad cap. A credentialed live retrieval returns normalized real ads for the supported cohort and writes no credentials.
 
 ## Phase 3 — Candidate annotation and ranking
 
@@ -85,7 +85,7 @@ Enable LangSmith tracing when its environment variables are present. Add useful 
 
 **Status:** In progress — implementation and reviewed run complete; recording and submission packaging remain
 
-Run the workflow against live Meta Ad Library evidence through the selected provider, inspect the generated outputs, select a reviewed real-run artifact directory, update the README with exact setup/run/recovery instructions, and record the demo walkthrough.
+Run the workflow against live Meta Ad Library evidence through Firecrawl, inspect the generated outputs, select a reviewed real-run artifact directory, update the README with exact setup/run/recovery instructions, and record the demo walkthrough.
 
 **Current evidence:** Local run `20260813T172454Z-c0199f2a` used Firecrawl with all four competitors, US delivery, and a 90-day lookback. All provider requests completed; 29 eligible candidates remained after filtering; the WalkMe winner's source image was reviewed; and five of five prompt-revised frames rendered. The paired LangSmith trace is `019ffc27-cc8f-72e1-9ad6-88b03c6a75e4`. The artifact directory is intentionally ignored by Git until it is deliberately packaged for submission.
 
