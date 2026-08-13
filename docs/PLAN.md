@@ -14,7 +14,7 @@ Create and review `AGENTS.md`, `README.md`, `GLOSSARY.md`, and the documents in 
 
 ## Phase 1 — Minimal project scaffold
 
-**Status:** Pending
+**Status:** Complete
 
 Create the Python/`uv` project, package entry point, environment example, Git ignore rules, and a small CLI contract.
 
