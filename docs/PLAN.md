@@ -40,7 +40,7 @@ Implement:
 
 ## Phase 3 — Candidate annotation and ranking
 
-**Status:** Pending
+**Status:** Complete
 
 Use one structured call to `OPENAI_TEXT_MODEL` for bounded candidate annotation. Then calculate the documented scoring formula in deterministic code and select one winner.
 
