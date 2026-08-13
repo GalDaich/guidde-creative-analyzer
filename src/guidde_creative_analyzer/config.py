@@ -1,4 +1,3 @@
-from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -12,15 +11,11 @@ from pydantic import (
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
-class Competitor(StrEnum):
-    SCRIBE = "Scribe"
-    LOOM = "Loom"
-    CAMTASIA = "Camtasia"
-    WALKME = "WalkMe"
-
-
-DEFAULT_COMPETITORS = tuple(Competitor)
+from guidde_creative_analyzer.registry import (
+    DEFAULT_COMPETITORS,
+    Competitor,
+    resolve_competitor,
+)
 
 
 class RunInput(BaseModel):
@@ -41,13 +36,12 @@ class RunInput(BaseModel):
         if not isinstance(value, (list, tuple)):
             return value
 
-        supported = {competitor.value.casefold(): competitor for competitor in Competitor}
         normalized: list[Competitor] = []
         for item in value:
             if isinstance(item, Competitor):
                 competitor = item
-            elif isinstance(item, str) and item.strip().casefold() in supported:
-                competitor = supported[item.strip().casefold()]
+            elif isinstance(item, str):
+                competitor = resolve_competitor(item)
             else:
                 names = ", ".join(competitor.value for competitor in Competitor)
                 raise ValueError(f"unsupported competitor; choose one of: {names}")
@@ -80,6 +74,19 @@ class AppConfig(BaseSettings):
                 "LANGSMITH_API_KEY is required when LANGSMITH_TRACING is enabled"
             )
         return self
+
+
+class MetaConfig(BaseSettings):
+    """The only credential needed by the Phase 2 retrieval command."""
+
+    meta_access_token: Annotated[SecretStr, Field(min_length=1)]
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        env_ignore_empty=True,
+        extra="ignore",
+    )
 
 
 def validation_messages(error: ValidationError) -> str:

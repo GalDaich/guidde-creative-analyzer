@@ -1,0 +1,224 @@
+import json
+import unittest
+from datetime import UTC, datetime
+from urllib.parse import parse_qs
+
+import httpx
+
+from guidde_creative_analyzer.config import RunInput
+from guidde_creative_analyzer.registry import Competitor, resolve_page
+from guidde_creative_analyzer.retrieval import (
+    META_ADS_ENDPOINT,
+    CreativeFormat,
+    MetaRetrievalError,
+    build_request_params,
+    fetch_meta_ads,
+    normalize_candidates,
+    normalize_format,
+)
+
+RETRIEVED_AT = datetime(2026, 8, 13, 12, tzinfo=UTC)
+
+
+def raw_ad(
+    ad_id: str,
+    *,
+    start: str = "2026-08-03T12:00:00+00:00",
+    page_id: str | None = None,
+    platforms: list[str] | None = None,
+    media_type: str | None = "IMAGE",
+) -> dict[str, object]:
+    item: dict[str, object] = {
+        "id": ad_id,
+        "page_id": page_id or resolve_page(Competitor.SCRIBE).page_id,
+        "page_name": "Scribe",
+        "ad_delivery_start_time": start,
+        "ad_snapshot_url": f"https://www.facebook.com/ads/library/?id={ad_id}",
+        "publisher_platforms": platforms or ["facebook"],
+        "ad_creative_bodies": [f"Body {ad_id}"],
+    }
+    if media_type is not None:
+        item["media_type"] = media_type
+    return item
+
+
+class RequestAndPaginationTests(unittest.TestCase):
+    def test_request_is_scoped_to_page_us_and_facebook(self) -> None:
+        page = resolve_page(Competitor.SCRIBE)
+        params = build_request_params(page, delivery_date_min="2026-07-14")
+
+        self.assertEqual(params["search_page_ids"], json.dumps([page.page_id]))
+        self.assertEqual(params["ad_reached_countries"], '["US"]')
+        self.assertEqual(params["publisher_platforms"], '["FACEBOOK"]')
+        self.assertEqual(params["ad_type"], "ALL")
+        self.assertEqual(params["limit"], 10)
+        self.assertEqual(params["ad_delivery_date_min"], "2026-07-14")
+        self.assertNotIn("access_token", params)
+
+    def test_cursor_pagination_stops_at_ten_for_one_competitor(self) -> None:
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            query = parse_qs(request.url.query.decode())
+            if "after" not in query:
+                return httpx.Response(
+                    200,
+                    json={
+                        "data": [raw_ad(str(index)) for index in range(1, 7)],
+                        "paging": {
+                            "cursors": {"after": "cursor-1"},
+                            "next": "https://graph.facebook.com/next",
+                        },
+                    },
+                )
+            return httpx.Response(
+                200,
+                json={"data": [raw_ad(str(index)) for index in range(7, 13)]},
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            result = fetch_meta_ads(
+                RunInput(competitors=["Scribe"]),
+                "test-token",
+                client=client,
+                retrieved_at=RETRIEVED_AT,
+            )
+
+        self.assertEqual(len(requests), 2)
+        self.assertEqual(len(result.candidates), 10)
+        self.assertEqual(result.requests[0].raw_items_received, 10)
+        self.assertEqual(result.requests[0].pages_fetched, 2)
+        self.assertEqual(
+            parse_qs(requests[1].url.query.decode())["after"], ["cursor-1"]
+        )
+        self.assertEqual(requests[0].url.copy_with(query=None), httpx.URL(META_ADS_ENDPOINT))
+        self.assertNotIn("test-token", str(requests[0].url))
+        self.assertEqual(requests[0].headers["Authorization"], "Bearer test-token")
+
+    def test_lookback_is_sent_upstream_but_local_filter_remains_authoritative(self) -> None:
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return httpx.Response(
+                200,
+                json={
+                    "data": [
+                        raw_ad("inside", start="2026-08-07T12:00:00Z"),
+                        raw_ad("outside", start="2026-08-06T11:59:59Z"),
+                    ]
+                },
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            result = fetch_meta_ads(
+                RunInput(competitors=["Scribe"], lookback_days=7),
+                "test-token",
+                client=client,
+                retrieved_at=RETRIEVED_AT,
+            )
+
+        query = parse_qs(requests[0].url.query.decode())
+        self.assertEqual(query["ad_delivery_date_min"], ["2026-08-06"])
+        self.assertEqual([item.ad_id for item in result.candidates], ["inside"])
+        self.assertEqual(result.exclusions[0].ad_id, "outside")
+
+    def test_persisted_source_url_never_uses_credential_bearing_snapshot_url(self) -> None:
+        item = raw_ad("safe-source")
+        item["ad_snapshot_url"] = (
+            "https://www.facebook.com/ads/archive/render_ad/"
+            "?id=safe-source&access_token=secret-token"
+        )
+
+        candidates, _ = normalize_candidates(
+            [(Competitor.SCRIBE, [item])],
+            retrieved_at=RETRIEVED_AT,
+        )
+
+        self.assertEqual(
+            candidates[0].provenance.source_url,
+            "https://www.facebook.com/ads/library/?id=safe-source",
+        )
+        self.assertNotIn("secret-token", candidates[0].model_dump_json())
+
+    def test_api_failure_is_actionable_and_does_not_return_fixtures(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                400,
+                json={"error": {"message": "Invalid OAuth access token.", "code": 190}},
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            with self.assertRaisesRegex(
+                MetaRetrievalError,
+                "API code 190.*Verify META_ACCESS_TOKEN",
+            ):
+                fetch_meta_ads(
+                    RunInput(competitors=["Scribe"]),
+                    "secret-not-in-error",
+                    client=client,
+                    retrieved_at=RETRIEVED_AT,
+                )
+
+
+class NormalizationTests(unittest.TestCase):
+    def test_formats_normalize_to_supported_values_or_unknown(self) -> None:
+        self.assertEqual(normalize_format({"media_type": "photo"}), CreativeFormat.IMAGE)
+        self.assertEqual(normalize_format({"ad_format": "reel"}), CreativeFormat.VIDEO)
+        self.assertEqual(
+            normalize_format({"creative_format": "multi-image"}),
+            CreativeFormat.CAROUSEL,
+        )
+        self.assertEqual(normalize_format({}), CreativeFormat.UNKNOWN)
+
+    def test_lookback_is_authoritative_deduplicates_and_uses_one_timestamp(self) -> None:
+        raw_items = [
+            raw_ad("eligible", start="2026-08-03T12:00:00Z", media_type="video"),
+            raw_ad("boundary", start="2026-07-14T12:00:00Z", media_type="carousel"),
+            raw_ad("old", start="2026-07-14T11:59:59Z"),
+            raw_ad("eligible", start="2026-08-12T12:00:00Z"),
+            raw_ad("missing-date", start=""),
+        ]
+
+        candidates, exclusions = normalize_candidates(
+            [(Competitor.SCRIBE, raw_items)],
+            retrieved_at=RETRIEVED_AT,
+            lookback_days=30,
+        )
+
+        self.assertEqual([item.ad_id for item in candidates], ["eligible", "boundary"])
+        self.assertEqual([item.days_running for item in candidates], [10, 30])
+        self.assertTrue(
+            all(item.provenance.retrieved_at == RETRIEVED_AT for item in candidates)
+        )
+        self.assertEqual(
+            [item.reason for item in exclusions],
+            [
+                "ad_delivery_start_time is outside the configured lookback window",
+                "duplicate ad ID",
+                "missing or invalid ad_delivery_start_time",
+            ],
+        )
+
+    def test_page_platform_and_future_date_are_excluded_with_reasons(self) -> None:
+        raw_items = [
+            raw_ad("wrong-page", page_id="999"),
+            raw_ad("instagram", platforms=["instagram"]),
+            raw_ad("future", start="2026-08-14T12:00:00Z"),
+        ]
+
+        candidates, exclusions = normalize_candidates(
+            [(Competitor.SCRIBE, raw_items)],
+            retrieved_at=RETRIEVED_AT,
+        )
+
+        self.assertEqual(candidates, [])
+        self.assertEqual(len(exclusions), 3)
+        self.assertIn("does not match", exclusions[0].reason)
+        self.assertEqual(exclusions[1].reason, "ad was not delivered on Facebook")
+        self.assertIn("after retrieval", exclusions[2].reason)
+
+
+if __name__ == "__main__":
+    unittest.main()
