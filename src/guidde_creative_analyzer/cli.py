@@ -115,6 +115,8 @@ def validate_config(args: argparse.Namespace) -> int:
     print(f"provider: {run_input.provider.value}")
     print(f"text_model: {config.openai_text_model}")
     print(f"langsmith_tracing: {tracing}")
+    if config.langsmith_tracing:
+        print(f"langsmith_endpoint: {config.langsmith_endpoint}")
     return 0
 
 

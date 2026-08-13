@@ -35,6 +35,7 @@ Open `.env` in your editor and populate the required values. The application rea
 | `LANGSMITH_TRACING` | Optional | `false` by default; set to `true` to enable tracing. |
 | `LANGSMITH_API_KEY` | Required only when tracing is `true` | LangSmith API key. |
 | `LANGSMITH_PROJECT` | Optional | Trace project name; the example uses `guidde-creative-analyzer`. |
+| `LANGSMITH_ENDPOINT` | Required for non-US LangSmith regions | LangSmith API URL. Defaults to the GCP US endpoint. |
 
 Provider credentials stay outside graph state, artifacts, and trace metadata. Public ad content and model inputs/outputs are sent to OpenAI; when tracing is enabled, graph and model activity plus that public content may also be sent to LangSmith.
 
@@ -162,7 +163,10 @@ To trace one run, set:
 LANGSMITH_TRACING=true
 LANGSMITH_API_KEY=your-langsmith-api-key
 LANGSMITH_PROJECT=guidde-creative-analyzer
+LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com
 ```
+
+The endpoint above is for GCP EU accounts. US accounts may omit it and use the default `https://api.smith.langchain.com`. Do not add a trailing slash.
 
 After saving `.env`, verify that tracing is recognized without making a provider call:
 
@@ -172,7 +176,7 @@ uv run guidde-creative-analyzer validate-config \
   --lookback-days 180
 ```
 
-The output must contain `langsmith_tracing: enabled`. Then run the same complete-workflow command. The LangSmith project should contain one `guidde-creative-analyzer` trace with the fixed graph and nested model activity. Public ad content and model inputs/outputs are traceable; provider credentials are not included in graph state or trace metadata.
+The output must contain `langsmith_tracing: enabled` and `langsmith_endpoint: https://eu.api.smith.langchain.com`. Then run the same complete-workflow command. The LangSmith project should contain one `guidde-creative-analyzer` trace with the fixed graph and nested model activity. Public ad content and model inputs/outputs are traceable; provider credentials are not included in graph state or trace metadata.
 
 Tracing is scoped to workflow execution and does not change canonical local artifacts. `retrieve-ads` does not create a LangSmith workflow trace. To recover from a LangSmith credential or service problem, set `LANGSMITH_TRACING=false`, validate again, and rerun without tracing.
 
@@ -180,6 +184,7 @@ Tracing is scoped to workflow execution and does not change canonical local arti
 
 - `Configuration invalid:`: populate the credential for the selected provider, keep `OPENAI_TEXT_MODEL=gpt-5.6-terra`, and add `LANGSMITH_API_KEY` only when tracing is enabled. Rerun `validate-config`; rejected values and secrets are not printed.
 - Firecrawl failure: verify `FIRECRAWL_API_KEY`, account credits, and that Meta did not return a login/challenge surface. A missing structured-ad connection is reported as possible Meta page-shape drift.
+- LangSmith `403 Forbidden`: verify that `LANGSMITH_ENDPOINT` matches the API key's region. EU accounts use `https://eu.api.smith.langchain.com` with no trailing slash.
 - Meta HTTP/API failure: verify token validity and Ad Library API access. API code `190` commonly indicates an invalid token. Provider selection is explicit; the workflow never switches providers automatically.
 - No eligible ads: retry with a wider lookback or omit the window. Treat an empty result as an evidence gap, not proof that a competitor has no ads or does not use an angle.
 - OpenAI failure: verify API key and model access, then rerun. There is no alternate text or image model and no resume point for a failed pre-artifact run.

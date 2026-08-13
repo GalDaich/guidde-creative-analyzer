@@ -106,6 +106,9 @@ class AppConfig(RetrievalConfig):
     langsmith_tracing: bool = False
     langsmith_api_key: Annotated[SecretStr, Field(min_length=1)] | None = None
     langsmith_project: Annotated[str, Field(min_length=1)] | None = None
+    langsmith_endpoint: Annotated[str, Field(min_length=1)] = (
+        "https://api.smith.langchain.com"
+    )
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -120,6 +123,10 @@ class AppConfig(RetrievalConfig):
             raise ValueError(
                 "LANGSMITH_API_KEY is required when LANGSMITH_TRACING is enabled"
             )
+        endpoint = self.langsmith_endpoint.rstrip("/")
+        if not endpoint.startswith(("https://", "http://")):
+            raise ValueError("LANGSMITH_ENDPOINT must be an HTTP(S) URL")
+        self.langsmith_endpoint = endpoint
         return self
 
 

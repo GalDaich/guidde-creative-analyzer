@@ -21,6 +21,7 @@ def langsmith_tracing_context(config: AppConfig) -> Iterator[None]:
         raise ValueError("LANGSMITH_API_KEY is required when tracing is enabled")
 
     client = langsmith.Client(
+        api_url=config.langsmith_endpoint,
         api_key=config.langsmith_api_key.get_secret_value(),
     )
     try:

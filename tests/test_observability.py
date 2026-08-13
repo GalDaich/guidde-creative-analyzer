@@ -18,6 +18,7 @@ def app_config(
     tracing: bool,
     langsmith_api_key: str | None = None,
     langsmith_project: str | None = None,
+    langsmith_endpoint: str = "https://api.smith.langchain.com",
 ) -> AppConfig:
     return AppConfig(
         _env_file=None,
@@ -27,6 +28,7 @@ def app_config(
         langsmith_tracing=tracing,
         langsmith_api_key=langsmith_api_key,
         langsmith_project=langsmith_project,
+        langsmith_endpoint=langsmith_endpoint,
     )
 
 
@@ -71,6 +73,7 @@ class LangSmithConfigurationTests(unittest.TestCase):
             tracing=True,
             langsmith_api_key="fake-langsmith-key",
             langsmith_project="guidde-test",
+            langsmith_endpoint="https://eu.api.smith.langchain.com/",
         )
 
         with (
@@ -86,7 +89,10 @@ class LangSmithConfigurationTests(unittest.TestCase):
                 pass
 
         client = client_class.return_value
-        client_class.assert_called_once_with(api_key="fake-langsmith-key")
+        client_class.assert_called_once_with(
+            api_url="https://eu.api.smith.langchain.com",
+            api_key="fake-langsmith-key",
+        )
         tracing_context.assert_called_once_with(
             enabled=True,
             client=client,
