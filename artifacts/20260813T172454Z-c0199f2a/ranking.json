@@ -1,0 +1,1816 @@
+{
+  "selection_claim": "Highest-scoring observed proxy within the configured competitors, country, and lookback window.",
+  "retrieved_at": "2026-08-13T17:24:54.581319+00:00",
+  "country": "US",
+  "lookback_days": 90,
+  "annotation_model_id": "gpt-5.6-terra",
+  "winner_ad_id": "1364911222183708",
+  "applied_weights": {
+    "longevity": 0.55,
+    "angle_recurrence": 0.25,
+    "creative_strength": 0.2
+  },
+  "confidence": "standard",
+  "confidence_limitations": [],
+  "tie_break_outcome": "Final-score and days_running tie resolved by smaller ad ID.",
+  "candidates": [
+    {
+      "ad_id": "1364911222183708",
+      "competitor": "WalkMe",
+      "page_id": "180728395378883",
+      "source_url": "https://www.facebook.com/ads/library/?id=1364911222183708",
+      "days_running": 64,
+      "annotation": {
+        "ad_id": "1364911222183708",
+        "primary_angle": "onboarding_or_product_adoption",
+        "primary_angle_rationale": "The report focuses on “where AI adoption breaks down” and how to fix adoption friction.",
+        "hook_clarity": {
+          "score": 80,
+          "rationale": "“Organizations getting execution right are pulling away” creates a clear competitive tension, reinforced by “Fix What You Can’t See.”"
+        },
+        "problem_promise_clarity": {
+          "score": 78,
+          "rationale": "It connects execution and AI-adoption friction to a report that explains breakdowns and what it takes to fix them."
+        },
+        "proof_credibility": {
+          "score": 78,
+          "rationale": "The description provides concrete figures: “51 days a year” and “94% of the apps,” though the copy does not show methodology."
+        },
+        "cta_clarity": {
+          "score": 88,
+          "rationale": "“Download” is an explicit action and is clearly connected to getting the named 2026 report."
+        }
+      },
+      "longevity_score": 0.7111111111111111,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.81,
+      "final_score": 0.7197777777777777,
+      "creative_format": "image",
+      "ad_delivery_start_time": "2026-06-10T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1364911222183708",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Download"
+      ],
+      "destination_urls": [
+        "https://www.walkme.com/report-download-state-of-digital-adoption-2026/"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lga3-1.xx.fbcdn.net/v/t39.35426-6/722934913_999025352832450_1919202912597772389_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=jdr3XXXEsGMQ7kNvwGJHW-V&_nc_oc=AdqOTPUGbwUIuyvG0EeOr07cLM5TArhPmjk6oeRaG1zV301DL-Ang3X7lxjIckrZsJw&_nc_zt=14&_nc_ht=scontent-lga3-1.xx&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&oh=00_AQEV3rRyMFiJuXlgEeDOMH5X6Mm8qQvMaqbWdt-Nhk2tsg&oe=6A83C4DC",
+          "preview_url": null,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ad_id": "1496330565296453",
+      "competitor": "WalkMe",
+      "page_id": "180728395378883",
+      "source_url": "https://www.facebook.com/ads/library/?id=1496330565296453",
+      "days_running": 64,
+      "annotation": {
+        "ad_id": "1496330565296453",
+        "primary_angle": "onboarding_or_product_adoption",
+        "primary_angle_rationale": "The report focuses on “where AI adoption breaks down” and how to fix adoption friction.",
+        "hook_clarity": {
+          "score": 80,
+          "rationale": "“Organizations getting execution right are pulling away” creates a clear competitive tension, reinforced by “Fix What You Can’t See.”"
+        },
+        "problem_promise_clarity": {
+          "score": 78,
+          "rationale": "It connects execution and AI-adoption friction to a report that explains breakdowns and what it takes to fix them."
+        },
+        "proof_credibility": {
+          "score": 78,
+          "rationale": "The description provides concrete figures: “51 days a year” and “94% of the apps,” though the copy does not show methodology."
+        },
+        "cta_clarity": {
+          "score": 88,
+          "rationale": "“Download” is an explicit action and is clearly connected to getting the named 2026 report."
+        }
+      },
+      "longevity_score": 0.7111111111111111,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.81,
+      "final_score": 0.7197777777777777,
+      "creative_format": "image",
+      "ad_delivery_start_time": "2026-06-10T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1496330565296453",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Download"
+      ],
+      "destination_urls": [
+        "https://www.walkme.com/report-download-state-of-digital-adoption-2026/"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/720445181_1278154814102002_6168980964044696365_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=FrHxcAafjvsQ7kNvwFV10_s&_nc_oc=AdqZFi1LedRFTZgQQSCV6_1MvD7NqBapFpQ75bBUP-X4S0BdjWyp3iwJEBaxmApZlK4&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&oh=00_AQE1i6q6EDy9l7-e2rSJ1QqjgqRmJUQYaT3iUkwHRCW_XQ&oe=6A83CA75",
+          "preview_url": null,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ad_id": "1762440595135113",
+      "competitor": "WalkMe",
+      "page_id": "180728395378883",
+      "source_url": "https://www.facebook.com/ads/library/?id=1762440595135113",
+      "days_running": 64,
+      "annotation": {
+        "ad_id": "1762440595135113",
+        "primary_angle": "onboarding_or_product_adoption",
+        "primary_angle_rationale": "The report focuses on “where AI adoption breaks down” and how to fix adoption friction.",
+        "hook_clarity": {
+          "score": 80,
+          "rationale": "“Organizations getting execution right are pulling away” creates a clear competitive tension, reinforced by “Fix What You Can’t See.”"
+        },
+        "problem_promise_clarity": {
+          "score": 78,
+          "rationale": "It connects execution and AI-adoption friction to a report that explains breakdowns and what it takes to fix them."
+        },
+        "proof_credibility": {
+          "score": 78,
+          "rationale": "The description provides concrete figures: “51 days a year” and “94% of the apps,” though the copy does not show methodology."
+        },
+        "cta_clarity": {
+          "score": 88,
+          "rationale": "“Download” is an explicit action and is clearly connected to getting the named 2026 report."
+        }
+      },
+      "longevity_score": 0.7111111111111111,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.81,
+      "final_score": 0.7197777777777777,
+      "creative_format": "image",
+      "ad_delivery_start_time": "2026-06-10T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1762440595135113",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Download"
+      ],
+      "destination_urls": [
+        "https://www.walkme.com/report-download-state-of-digital-adoption-2026/"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/720445181_1278154814102002_6168980964044696365_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=FrHxcAafjvsQ7kNvwFV10_s&_nc_oc=AdqZFi1LedRFTZgQQSCV6_1MvD7NqBapFpQ75bBUP-X4S0BdjWyp3iwJEBaxmApZlK4&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&oh=00_AQE1i6q6EDy9l7-e2rSJ1QqjgqRmJUQYaT3iUkwHRCW_XQ&oe=6A83CA75",
+          "preview_url": null,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ad_id": "2297433717730698",
+      "competitor": "WalkMe",
+      "page_id": "180728395378883",
+      "source_url": "https://www.facebook.com/ads/library/?id=2297433717730698",
+      "days_running": 64,
+      "annotation": {
+        "ad_id": "2297433717730698",
+        "primary_angle": "onboarding_or_product_adoption",
+        "primary_angle_rationale": "The report focuses on “where AI adoption breaks down” and how to fix adoption friction.",
+        "hook_clarity": {
+          "score": 80,
+          "rationale": "“Organizations getting execution right are pulling away” creates a clear competitive tension, reinforced by “Fix What You Can’t See.”"
+        },
+        "problem_promise_clarity": {
+          "score": 78,
+          "rationale": "It connects execution and AI-adoption friction to a report that explains breakdowns and what it takes to fix them."
+        },
+        "proof_credibility": {
+          "score": 78,
+          "rationale": "The description provides concrete figures: “51 days a year” and “94% of the apps,” though the copy does not show methodology."
+        },
+        "cta_clarity": {
+          "score": 88,
+          "rationale": "“Download” is an explicit action and is clearly connected to getting the named 2026 report."
+        }
+      },
+      "longevity_score": 0.7111111111111111,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.81,
+      "final_score": 0.7197777777777777,
+      "creative_format": "image",
+      "ad_delivery_start_time": "2026-06-10T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=2297433717730698",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Download"
+      ],
+      "destination_urls": [
+        "https://www.walkme.com/report-download-state-of-digital-adoption-2026/"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/718227047_1529335288579984_2391523309493240895_n.jpg?_nc_cat=108&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=niS2YoAGN0YQ7kNvwF1hYGG&_nc_oc=AdpMXjQg38rrGjbnWd0THSfB7cRHjA4md1F2xYZxwTTstaTFhgVInV1HnG6hq_zSiKw&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&oh=00_AQHfIbvG54QCdBfAsePHTDErqxviTbwYDDK0BdQyomtWPw&oe=6A83DB58",
+          "preview_url": null,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ad_id": "965731213000767",
+      "competitor": "WalkMe",
+      "page_id": "180728395378883",
+      "source_url": "https://www.facebook.com/ads/library/?id=965731213000767",
+      "days_running": 64,
+      "annotation": {
+        "ad_id": "965731213000767",
+        "primary_angle": "onboarding_or_product_adoption",
+        "primary_angle_rationale": "The report focuses on “where AI adoption breaks down” and how to fix adoption friction.",
+        "hook_clarity": {
+          "score": 80,
+          "rationale": "“Organizations getting execution right are pulling away” creates a clear competitive tension, reinforced by “Fix What You Can’t See.”"
+        },
+        "problem_promise_clarity": {
+          "score": 78,
+          "rationale": "It connects execution and AI-adoption friction to a report that explains breakdowns and what it takes to fix them."
+        },
+        "proof_credibility": {
+          "score": 78,
+          "rationale": "The description provides concrete figures: “51 days a year” and “94% of the apps,” though the copy does not show methodology."
+        },
+        "cta_clarity": {
+          "score": 88,
+          "rationale": "“Download” is an explicit action and is clearly connected to getting the named 2026 report."
+        }
+      },
+      "longevity_score": 0.7111111111111111,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.81,
+      "final_score": 0.7197777777777777,
+      "creative_format": "image",
+      "ad_delivery_start_time": "2026-06-10T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=965731213000767",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Download"
+      ],
+      "destination_urls": [
+        "https://www.walkme.com/report-download-state-of-digital-adoption-2026/"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/719351359_998160786189779_3401502303641363452_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=WIYegSRm9F8Q7kNvwF60wS3&_nc_oc=AdqSwYKMbOpemmLJiZQlz-8gxzmFGkao4ccj4JnT05bc_0mrzfmrGgj8qMYICCILa6Y&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&oh=00_AQEC49fb0eXSSNbO-oVNnq57arSyTK20xNxK0suDRboQGA&oe=6A83D371",
+          "preview_url": null,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ad_id": "979625201581148",
+      "competitor": "WalkMe",
+      "page_id": "180728395378883",
+      "source_url": "https://www.facebook.com/ads/library/?id=979625201581148",
+      "days_running": 64,
+      "annotation": {
+        "ad_id": "979625201581148",
+        "primary_angle": "onboarding_or_product_adoption",
+        "primary_angle_rationale": "The report focuses on “where AI adoption breaks down” and how to fix adoption friction.",
+        "hook_clarity": {
+          "score": 80,
+          "rationale": "“Organizations getting execution right are pulling away” creates a clear competitive tension, reinforced by “Fix What You Can’t See.”"
+        },
+        "problem_promise_clarity": {
+          "score": 78,
+          "rationale": "It connects execution and AI-adoption friction to a report that explains breakdowns and what it takes to fix them."
+        },
+        "proof_credibility": {
+          "score": 78,
+          "rationale": "The description provides concrete figures: “51 days a year” and “94% of the apps,” though the copy does not show methodology."
+        },
+        "cta_clarity": {
+          "score": 88,
+          "rationale": "“Download” is an explicit action and is clearly connected to getting the named 2026 report."
+        }
+      },
+      "longevity_score": 0.7111111111111111,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.81,
+      "final_score": 0.7197777777777777,
+      "creative_format": "image",
+      "ad_delivery_start_time": "2026-06-10T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=979625201581148",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Download"
+      ],
+      "destination_urls": [
+        "https://www.walkme.com/report-download-state-of-digital-adoption-2026/"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/720445181_1278154814102002_6168980964044696365_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=FrHxcAafjvsQ7kNvwFV10_s&_nc_oc=AdqZFi1LedRFTZgQQSCV6_1MvD7NqBapFpQ75bBUP-X4S0BdjWyp3iwJEBaxmApZlK4&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&oh=00_AQE1i6q6EDy9l7-e2rSJ1QqjgqRmJUQYaT3iUkwHRCW_XQ&oe=6A83CA75",
+          "preview_url": null,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ad_id": "1323439673253335",
+      "competitor": "WalkMe",
+      "page_id": "180728395378883",
+      "source_url": "https://www.facebook.com/ads/library/?id=1323439673253335",
+      "days_running": 64,
+      "annotation": {
+        "ad_id": "1323439673253335",
+        "primary_angle": "onboarding_or_product_adoption",
+        "primary_angle_rationale": "It explicitly identifies what is stopping “AI adoption” at an organization.",
+        "hook_clarity": {
+          "score": 85,
+          "rationale": "“37% of workers skip AI entirely” is a specific, immediate statement of the adoption issue."
+        },
+        "problem_promise_clarity": {
+          "score": 76,
+          "rationale": "It connects workers skipping AI to workflow disruption and offers a report on what is stopping adoption, though it does not state a remedy."
+        },
+        "proof_credibility": {
+          "score": 63,
+          "rationale": "The “37%” statistic is concrete support for the problem, but no survey source or methodology appears in this supplied ad text."
+        },
+        "cta_clarity": {
+          "score": 65,
+          "rationale": "The supplied button is “Learn more,” while the title says “Download the Report,” making the next step understandable but not fully aligned."
+        }
+      },
+      "longevity_score": 0.7111111111111111,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.7225,
+      "final_score": 0.7022777777777778,
+      "creative_format": "video",
+      "ad_delivery_start_time": "2026-06-10T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1323439673253335",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more"
+      ],
+      "destination_urls": [
+        "https://www.walkme.com/report-download-state-of-digital-adoption-2026/"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lga3-3.xx.fbcdn.net/o1/v/t2/f2/m366/AQPPyi5T_Tpbd3disQyn-C09g-9gTjd19LPWqUtteKt4MZzT7CsvGqrI3u0KahIKCZW8Wh144ksplH8tBSjDcro---pRH5iJGuzFm9UBuEZCEQ.mp4?_nc_cat=108&_nc_sid=b66105&_nc_ht=video-lga3-3.xx.fbcdn.net&_nc_ohc=SBEWceJbt1wQ7kNvwGNsNAu&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjk3NjcyNjI1ODM3NzQ0MiwiYXNzZXRfYWdlX2RheXMiOjExMiwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjE2LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=58676f570ae45c9f&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC83NTQ1NUYxMTc4NENCRjQwRTg4MjNEQTFCODEwM0RBOF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzlFNDY4NkNDNTMxRTlBRjY3MzhFMTAxQTMxNTFENEJBX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbEi-Pa-ZS8AxUCKAJDMywXQDDu2RaHKwIYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&_nc_zt=28&oh=00_AQFiWA94Tb_L_GD_GTSgC2MJlN18IYqpsNb1jomjzIdYuQ&oe=6A83E598",
+          "preview_url": "https://scontent-lga3-2.xx.fbcdn.net/v/t39.35426-6/720434584_999317176023219_8578646770165801795_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=8phRhKLpXn8Q7kNvwFAiz60&_nc_oc=Adp53uHjD3BJI0sSBkf6WJ3VmjwwYbR1V4m9J6zeXqtfZQd0ZQRemqHyv1UqdXiAiRg&_nc_zt=14&_nc_ht=scontent-lga3-2.xx&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&oh=00_AQEKq9arN9oSTosNIBvA6Lt1E6EMZQdlAnBSBSnlVGjXxw&oe=6A83E94A",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ad_id": "1010992941641076",
+      "competitor": "Camtasia",
+      "page_id": "14531695471",
+      "source_url": "https://www.facebook.com/ads/library/?id=1010992941641076",
+      "days_running": 66,
+      "annotation": {
+        "ad_id": "1010992941641076",
+        "primary_angle": "education_or_support",
+        "primary_angle_rationale": "“Designed for comprehension” makes improved learner understanding the emphasized outcome.",
+        "hook_clarity": {
+          "score": 76,
+          "rationale": "“Add quizzing & interactivity to your training videos” is a direct, understandable opening."
+        },
+        "problem_promise_clarity": {
+          "score": 68,
+          "rationale": "Quizzing and interactivity are connected to comprehension, though no specific learner problem is named."
+        },
+        "proof_credibility": {
+          "score": 45,
+          "rationale": "Quizzing and interactivity are concrete capabilities, but no evidence supports the claim that they improve comprehension."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only the generic “Learn more” CTA is supplied."
+        }
+      },
+      "longevity_score": 0.7333333333333333,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.585,
+      "final_score": 0.6869999999999999,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-06-08T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1010992941641076",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://www.techsmith.com/compare/camtasia-vs-veed/"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lax7-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQPnjGQ8L9v3_J457oEDMYLNqIqwXUWh9inXqBFKYe-jpD5oZJwNSW5FDz_ri2h5f19DF03RM-2fmQGlZgQI1OzgaHQ2kVPo0f9YVuq45TyXog.mp4?_nc_cat=101&_nc_sid=b66105&_nc_ht=video-lax7-1.xx.fbcdn.net&_nc_ohc=cj1Cf83RJoQQ7kNvwGByawz&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjgxMTU5NjYwODY1NTcxOSwiYXNzZXRfYWdlX2RheXMiOjEyOCwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjE1LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=4f2b042314dbacd0&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC80MDQwNkQ5NUFDMDU1MUY1NUUyMDlBM0I0MUU3NTFCNV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzlCNERBRTU2MENENTY0NjIzM0U0QTJCNzJGRjc2M0IxX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbOxfr4kYnxAhUCKAJDMywXQC4AAAAAAAAYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQFnHEO1VvvRZn-OoLM2bzRYOTKPjzVaWpvcX0FtJUWKPA&oe=6A83D3CB",
+          "preview_url": "https://scontent-lax7-1.xx.fbcdn.net/v/t39.35426-6/698536826_1620319199053058_5409367781932458865_n.jpg?_nc_cat=101&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=cIqbIHKhHEcQ7kNvwFGL2uE&_nc_oc=AdqnLat1GkSVMA3mU_cCLj2L7VZVsFrn6KXuX4ZGh07QQFxketrYLGC0oo8HOWf535s&_nc_zt=14&_nc_ht=scontent-lax7-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQHOjaAA7aOjBniXe4viK1Py55gjISnV6H6qpFdo8Nhrmw&oe=6A83B95C",
+          "position": 1
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQM92F2lcIBvRsekz5aXHY1qQDLHJlrx5SfjebQXOg9MFgBilZP8WPNJknCcqPz8r97-semjtIEQEyTlhdTU6ahbXQHtykGrvS1zbTpHz6omYg.mp4?_nc_cat=104&_nc_sid=b66105&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=FhlleMoHtZoQ7kNvwEv86GK&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuMTI4MC5kYXNoX2gyNjQtYmFzaWMtZ2VuMl83MjBwIiwieHB2X2Fzc2V0X2lkIjoxNjE4Mzg5MjIyODE1ODAwLCJhc3NldF9hZ2VfZGF5cyI6MTI4LCJ2aV91c2VjYXNlX2lkIjoxMDc5OSwiZHVyYXRpb25fcyI6MTUsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&vs=5cedf9653a16f75a&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC82MTRDQUU1NUNCQjY5Q0EwRjU5QjlFRUE4OEZGRTNBOF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzkyNDFFNTMzNEI1QUE1Q0RGRDVGNTVGNDM0NkQ0NjlEX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbw4N-r0_rfBRUCKAJDMywXQC4AAAAAAAAYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQGKe0o6JrYuFzG5e1yEw0287KE0sVOuj4j6FqEKICcXaw&oe=6A83BC18",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/699132707_2023047998559675_9099409130127980390_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=vcUAaFTpA78Q7kNvwHInlAs&_nc_oc=Adq4ex2JvMrHXgZpkFUTmV-zi94S6bfaWuDmm7JaXaobEyqftlpG7rdQykjFqFpovp0&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQGEXXrdv_s-yKVzGE62snjzRzawWQJK3Pbj-5GcrUYKxQ&oe=6A83D2E7",
+          "position": 2
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQMQYvG56Iw1Go4g9M3vJ0zNIGxDvq1Kphkiwn-eDkwoEeM9xZaDeNo0qDsMJ0_im77k21XfYumWOQgAxXdhqQbnauGt_3S9Zg4eGlEBEbs-NA.mp4?_nc_cat=111&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=3RGenKMwUsAQ7kNvwFO5xxD&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjIxNzk3MDcxMzk0NDM5MDAsImFzc2V0X2FnZV9kYXlzIjoxMjgsInZpX3VzZWNhc2VfaWQiOjEwNzk5LCJkdXJhdGlvbl9zIjoxNSwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=2c24b68faa258566&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC83MjREMzgwODVFMUZDMjJGQjU0N0IxQUM1REQyNEJBOF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzJBNDE3MUY0RUJBRjY1ODVBMjFCNThCQUYxMEI4QTk2X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACb4spbc05vfBxUCKAJDMywXQC4AAAAAAAAYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQEVlbZxC1vdiiQFmwXRTmDTVeO-NLrKJcvSC_0EIJ2Umg&oe=6A83B70D",
+          "preview_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/700035682_979316758403863_9570796693390882_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=UjHlFmIoGR0Q7kNvwFe0hQw&_nc_oc=AdqgO-XIXBZWUnqh6qyLMsmHQfs2E1kC8CRYFcCiUwB0-xkIG5GPwY2k-nOdOb9hDl8&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQEP_cedcuvEV_nSUWdh94tT1-8TMBDrxmRcrQfJ3wTmRQ&oe=6A83CB3E",
+          "position": 3
+        }
+      ]
+    },
+    {
+      "ad_id": "1555644152851009",
+      "competitor": "Camtasia",
+      "page_id": "14531695471",
+      "source_url": "https://www.facebook.com/ads/library/?id=1555644152851009",
+      "days_running": 65,
+      "annotation": {
+        "ad_id": "1555644152851009",
+        "primary_angle": "education_or_support",
+        "primary_angle_rationale": "“Designed for comprehension” makes improved learner understanding the emphasized outcome.",
+        "hook_clarity": {
+          "score": 76,
+          "rationale": "“Add quizzing & interactivity to your training videos” is a direct, understandable opening."
+        },
+        "problem_promise_clarity": {
+          "score": 68,
+          "rationale": "Quizzing and interactivity are connected to comprehension, though no specific learner problem is named."
+        },
+        "proof_credibility": {
+          "score": 45,
+          "rationale": "Quizzing and interactivity are concrete capabilities, but no evidence supports the claim that they improve comprehension."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only the generic “Learn more” CTA is supplied."
+        }
+      },
+      "longevity_score": 0.7222222222222222,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.585,
+      "final_score": 0.6808888888888889,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-06-09T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1555644152851009",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://www.techsmith.com/compare/camtasia-vs-veed/"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lax7-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQPnjGQ8L9v3_J457oEDMYLNqIqwXUWh9inXqBFKYe-jpD5oZJwNSW5FDz_ri2h5f19DF03RM-2fmQGlZgQI1OzgaHQ2kVPo0f9YVuq45TyXog.mp4?_nc_cat=101&_nc_sid=b66105&_nc_ht=video-lax7-1.xx.fbcdn.net&_nc_ohc=cj1Cf83RJoQQ7kNvwGByawz&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjgxMTU5NjYwODY1NTcxOSwiYXNzZXRfYWdlX2RheXMiOjEyOCwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjE1LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=4f2b042314dbacd0&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC80MDQwNkQ5NUFDMDU1MUY1NUUyMDlBM0I0MUU3NTFCNV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzlCNERBRTU2MENENTY0NjIzM0U0QTJCNzJGRjc2M0IxX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbOxfr4kYnxAhUCKAJDMywXQC4AAAAAAAAYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQFnHEO1VvvRZn-OoLM2bzRYOTKPjzVaWpvcX0FtJUWKPA&oe=6A83D3CB",
+          "preview_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/697097810_1521377996179338_7246809249996478338_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=3aB2M0AyK58Q7kNvwEdLeGB&_nc_oc=AdrnvlcoC0f3btIPQpZeq17vhZhj-nWgphDri4bRRpKFodG2h3X_4F1I5rSLhxKVX-E&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQHmq5OTyhqYYAWmqHEbp7vkvwJkIxx3mIQVKn1aL4wmqg&oe=6A83B49B",
+          "position": 1
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQM92F2lcIBvRsekz5aXHY1qQDLHJlrx5SfjebQXOg9MFgBilZP8WPNJknCcqPz8r97-semjtIEQEyTlhdTU6ahbXQHtykGrvS1zbTpHz6omYg.mp4?_nc_cat=104&_nc_sid=b66105&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=FhlleMoHtZoQ7kNvwEv86GK&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuMTI4MC5kYXNoX2gyNjQtYmFzaWMtZ2VuMl83MjBwIiwieHB2X2Fzc2V0X2lkIjoxNjE4Mzg5MjIyODE1ODAwLCJhc3NldF9hZ2VfZGF5cyI6MTI4LCJ2aV91c2VjYXNlX2lkIjoxMDc5OSwiZHVyYXRpb25fcyI6MTUsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&vs=5cedf9653a16f75a&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC82MTRDQUU1NUNCQjY5Q0EwRjU5QjlFRUE4OEZGRTNBOF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzkyNDFFNTMzNEI1QUE1Q0RGRDVGNTVGNDM0NkQ0NjlEX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbw4N-r0_rfBRUCKAJDMywXQC4AAAAAAAAYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQGKe0o6JrYuFzG5e1yEw0287KE0sVOuj4j6FqEKICcXaw&oe=6A83BC18",
+          "preview_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/696133141_1720473389400615_4882614638390914024_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=GcMnKKyssbIQ7kNvwH6JIPj&_nc_oc=AdrSgIT822NkC6hoB78y6lsmSursO0HtiuOZolp2j-JYaOlS0rrlpbLw0r_DgD29tp8&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQHoR7eXFSMaZMucv5jcRV0ObahV5gC5g1Dn93_DsvZpYQ&oe=6A83EBAA",
+          "position": 2
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQMQYvG56Iw1Go4g9M3vJ0zNIGxDvq1Kphkiwn-eDkwoEeM9xZaDeNo0qDsMJ0_im77k21XfYumWOQgAxXdhqQbnauGt_3S9Zg4eGlEBEbs-NA.mp4?_nc_cat=111&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=3RGenKMwUsAQ7kNvwFO5xxD&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjIxNzk3MDcxMzk0NDM5MDAsImFzc2V0X2FnZV9kYXlzIjoxMjgsInZpX3VzZWNhc2VfaWQiOjEwNzk5LCJkdXJhdGlvbl9zIjoxNSwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=2c24b68faa258566&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC83MjREMzgwODVFMUZDMjJGQjU0N0IxQUM1REQyNEJBOF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzJBNDE3MUY0RUJBRjY1ODVBMjFCNThCQUYxMEI4QTk2X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACb4spbc05vfBxUCKAJDMywXQC4AAAAAAAAYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQEVlbZxC1vdiiQFmwXRTmDTVeO-NLrKJcvSC_0EIJ2Umg&oe=6A83B70D",
+          "preview_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/697792441_1521541402719288_84343509393351172_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=Zu9Q1gAZyigQ7kNvwFRSi4K&_nc_oc=Adqa0ORr7GPd1e2LKp-9S2c1QKJlu1z-C2klPooxlYOjyJvacSY8VeQInKsyJZmh1QU&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQHsa4Y0bzfJcPnCjKHjAvHokACDJ49Fxc0Vw-oIsK7WjA&oe=6A83E336",
+          "position": 3
+        }
+      ]
+    },
+    {
+      "ad_id": "1489872755665299",
+      "competitor": "WalkMe",
+      "page_id": "180728395378883",
+      "source_url": "https://www.facebook.com/ads/library/?id=1489872755665299",
+      "days_running": 53,
+      "annotation": {
+        "ad_id": "1489872755665299",
+        "primary_angle": "onboarding_or_product_adoption",
+        "primary_angle_rationale": "The copy asks about approved and unapproved AI use at work and offers findings from an adoption-focused survey.",
+        "hook_clarity": {
+          "score": 80,
+          "rationale": "“How much do you ACTUALLY know about how people use AI at work?” is a direct curiosity-led question."
+        },
+        "problem_promise_clarity": {
+          "score": 66,
+          "rationale": "It poses questions about AI use and hidden tools, then promises answers in a report; it does not promise an operational solution."
+        },
+        "proof_credibility": {
+          "score": 72,
+          "rationale": "“We surveyed 4,000 executives and employees” is a concrete research-method cue, though no findings or methodology details are supplied."
+        },
+        "cta_clarity": {
+          "score": 68,
+          "rationale": "The title says “Read the full report here”; “Learn more” is less specific but still logically connected to the report."
+        }
+      },
+      "longevity_score": 0.5888888888888889,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.715,
+      "final_score": 0.6335555555555555,
+      "creative_format": "video",
+      "ad_delivery_start_time": "2026-06-21T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1489872755665299",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more"
+      ],
+      "destination_urls": [
+        "https://www.walkme.com/report-download-state-of-digital-adoption-2026/"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lga3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQNt5VDPl6jnniJrYClJo4B6l-wvc6gK2lN9IyeDfRsHpy97cbdSyfB_pJXyxtiVDokhJqRYauekzRADFAXPcw8Vj4-HiMTCg-TTpEg5CtUEwg.mp4?_nc_cat=105&_nc_sid=b66105&_nc_ht=video-lga3-2.xx.fbcdn.net&_nc_ohc=tZLvlW3MgVgQ7kNvwGU4XB0&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuMTI4MC5kYXNoX2gyNjQtYmFzaWMtZ2VuMl83MjBwIiwieHB2X2Fzc2V0X2lkIjo5OTYxMzI0OTMxMTk0MDEsImFzc2V0X2FnZV9kYXlzIjo1MywidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjkxLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=f078b73a6e03ae65&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9CNDRFMzU2RUQyMjZCNzI5NDcyQzQ4RDg2OUNEQTBBMF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzMyNDI5MUU3ODk5QjNEMDJDM0UyMEMzODc4QTRBMDk1X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbSvra2xf7EAxUCKAJDMywXQFbKn752yLQYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&_nc_zt=28&oh=00_AQHGdQwggNH6ApAKno8L1VD3CUbEAak9-KfE2FUmiWKScw&oe=6A83B5A7",
+          "preview_url": "https://scontent-lga3-1.xx.fbcdn.net/v/t39.35426-6/727276629_1345940173661905_6601884868004907899_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=mc3Dn8nooB0Q7kNvwE5t-2Q&_nc_oc=AdrjO3_sapwlNnrtUio3pks6-SNiIEUQToIbkcmTuHVadeNh5Uzn1ssJ0-AZ_TSuS4Q&_nc_zt=14&_nc_ht=scontent-lga3-1.xx&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&oh=00_AQFf4nkrdWqWDpnweIOrymxh4DJ_RnXsCLBzrb7WyS4waQ&oe=6A83BF63",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ad_id": "1601809098188224",
+      "competitor": "WalkMe",
+      "page_id": "180728395378883",
+      "source_url": "https://www.facebook.com/ads/library/?id=1601809098188224",
+      "days_running": 53,
+      "annotation": {
+        "ad_id": "1601809098188224",
+        "primary_angle": "onboarding_or_product_adoption",
+        "primary_angle_rationale": "The copy asks about approved and unapproved AI use at work and offers findings from an adoption-focused survey.",
+        "hook_clarity": {
+          "score": 80,
+          "rationale": "“How much do you ACTUALLY know about how people use AI at work?” is a direct curiosity-led question."
+        },
+        "problem_promise_clarity": {
+          "score": 66,
+          "rationale": "It poses questions about AI use and hidden tools, then promises answers in a report; it does not promise an operational solution."
+        },
+        "proof_credibility": {
+          "score": 72,
+          "rationale": "“We surveyed 4,000 executives and employees” is a concrete research-method cue, though no findings or methodology details are supplied."
+        },
+        "cta_clarity": {
+          "score": 68,
+          "rationale": "The title says “Read the full report here”; “Learn more” is less specific but still logically connected to the report."
+        }
+      },
+      "longevity_score": 0.5888888888888889,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.715,
+      "final_score": 0.6335555555555555,
+      "creative_format": "video",
+      "ad_delivery_start_time": "2026-06-21T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1601809098188224",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more"
+      ],
+      "destination_urls": [
+        "https://www.walkme.com/report-download-state-of-digital-adoption-2026/"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lga3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQNt5VDPl6jnniJrYClJo4B6l-wvc6gK2lN9IyeDfRsHpy97cbdSyfB_pJXyxtiVDokhJqRYauekzRADFAXPcw8Vj4-HiMTCg-TTpEg5CtUEwg.mp4?_nc_cat=105&_nc_sid=b66105&_nc_ht=video-lga3-2.xx.fbcdn.net&_nc_ohc=tZLvlW3MgVgQ7kNvwGU4XB0&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuMTI4MC5kYXNoX2gyNjQtYmFzaWMtZ2VuMl83MjBwIiwieHB2X2Fzc2V0X2lkIjo5OTYxMzI0OTMxMTk0MDEsImFzc2V0X2FnZV9kYXlzIjo1MywidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjkxLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=f078b73a6e03ae65&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9CNDRFMzU2RUQyMjZCNzI5NDcyQzQ4RDg2OUNEQTBBMF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzMyNDI5MUU3ODk5QjNEMDJDM0UyMEMzODc4QTRBMDk1X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbSvra2xf7EAxUCKAJDMywXQFbKn752yLQYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&_nc_zt=28&oh=00_AQHGdQwggNH6ApAKno8L1VD3CUbEAak9-KfE2FUmiWKScw&oe=6A83B5A7",
+          "preview_url": "https://scontent-lga3-1.xx.fbcdn.net/v/t39.35426-6/727276629_1345940173661905_6601884868004907899_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=mc3Dn8nooB0Q7kNvwE5t-2Q&_nc_oc=AdrjO3_sapwlNnrtUio3pks6-SNiIEUQToIbkcmTuHVadeNh5Uzn1ssJ0-AZ_TSuS4Q&_nc_zt=14&_nc_ht=scontent-lga3-1.xx&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&oh=00_AQFf4nkrdWqWDpnweIOrymxh4DJ_RnXsCLBzrb7WyS4waQ&oe=6A83BF63",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ad_id": "2142891819617580",
+      "competitor": "WalkMe",
+      "page_id": "180728395378883",
+      "source_url": "https://www.facebook.com/ads/library/?id=2142891819617580",
+      "days_running": 53,
+      "annotation": {
+        "ad_id": "2142891819617580",
+        "primary_angle": "onboarding_or_product_adoption",
+        "primary_angle_rationale": "The copy asks about approved and unapproved AI use at work and offers findings from an adoption-focused survey.",
+        "hook_clarity": {
+          "score": 80,
+          "rationale": "“How much do you ACTUALLY know about how people use AI at work?” is a direct curiosity-led question."
+        },
+        "problem_promise_clarity": {
+          "score": 66,
+          "rationale": "It poses questions about AI use and hidden tools, then promises answers in a report; it does not promise an operational solution."
+        },
+        "proof_credibility": {
+          "score": 72,
+          "rationale": "“We surveyed 4,000 executives and employees” is a concrete research-method cue, though no findings or methodology details are supplied."
+        },
+        "cta_clarity": {
+          "score": 68,
+          "rationale": "The title says “Read the full report here”; “Learn more” is less specific but still logically connected to the report."
+        }
+      },
+      "longevity_score": 0.5888888888888889,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.715,
+      "final_score": 0.6335555555555555,
+      "creative_format": "video",
+      "ad_delivery_start_time": "2026-06-21T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=2142891819617580",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more"
+      ],
+      "destination_urls": [
+        "https://www.walkme.com/report-download-state-of-digital-adoption-2026/"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lga3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQNt5VDPl6jnniJrYClJo4B6l-wvc6gK2lN9IyeDfRsHpy97cbdSyfB_pJXyxtiVDokhJqRYauekzRADFAXPcw8Vj4-HiMTCg-TTpEg5CtUEwg.mp4?_nc_cat=105&_nc_sid=b66105&_nc_ht=video-lga3-2.xx.fbcdn.net&_nc_ohc=tZLvlW3MgVgQ7kNvwGU4XB0&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuMTI4MC5kYXNoX2gyNjQtYmFzaWMtZ2VuMl83MjBwIiwieHB2X2Fzc2V0X2lkIjo5OTYxMzI0OTMxMTk0MDEsImFzc2V0X2FnZV9kYXlzIjo1MywidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjkxLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=f078b73a6e03ae65&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9CNDRFMzU2RUQyMjZCNzI5NDcyQzQ4RDg2OUNEQTBBMF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzMyNDI5MUU3ODk5QjNEMDJDM0UyMEMzODc4QTRBMDk1X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbSvra2xf7EAxUCKAJDMywXQFbKn752yLQYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&_nc_zt=28&oh=00_AQHGdQwggNH6ApAKno8L1VD3CUbEAak9-KfE2FUmiWKScw&oe=6A83B5A7",
+          "preview_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/727125288_3894058304233335_1031592170968737813_n.jpg?_nc_cat=106&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=4Ftudhteez0Q7kNvwGv61sb&_nc_oc=AdoX97iWo7DtIHuLIEowHtLKFx_XpDWZyukQbjwh7aF2sDEm1--O0KbHS38PzZoHwHQ&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&oh=00_AQH-fwRI_MmDRjGKOIzvkz3-G8c1herQBkq1JXo7sMF95A&oe=6A83CD71",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ad_id": "1897484997604957",
+      "competitor": "Camtasia",
+      "page_id": "14531695471",
+      "source_url": "https://www.facebook.com/ads/library/?id=1897484997604957",
+      "days_running": 66,
+      "annotation": {
+        "ad_id": "1897484997604957",
+        "primary_angle": "other",
+        "primary_angle_rationale": "The lead message is the capability “AI avatars” plus screen recording and editing, rather than a defined buyer outcome.",
+        "hook_clarity": {
+          "score": 62,
+          "rationale": "“Unlimited AI Avatars for Training” and the body clearly identify the product capability, but not a user tension."
+        },
+        "problem_promise_clarity": {
+          "score": 42,
+          "rationale": "The text lists “AI avatars,” recording, and editing precision but does not connect them to a specific training problem or outcome."
+        },
+        "proof_credibility": {
+          "score": 58,
+          "rationale": "“Trusted by 100% of the Fortune 500” is a concrete claim, but the supplied copy gives no support for it or for the product promise."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only “Learn more” is supplied, without a more specific requested action."
+        }
+      },
+      "longevity_score": 0.7333333333333333,
+      "angle_recurrence_score": 0.3333333333333333,
+      "creative_strength_score": 0.5175,
+      "final_score": 0.5901666666666667,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-06-08T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1897484997604957",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://www.techsmith.com/camtasia/"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQPnbPfGa-oy-DUJHL_rwMFTwwI7MXV2FQKYu2SQ23JH1vKzKbiV2EulYk-rgoP52pwWTk6fXmWn4RKC4kkzsjd2KPTOh0hSLi4GfOqUqTr08Q.mp4?_nc_cat=100&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=1B55WSWjVqAQ7kNvwFNjtWf&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE1MzM5MzM4NTE0MzM4MDMsImFzc2V0X2FnZV9kYXlzIjoxMjgsInZpX3VzZWNhc2VfaWQiOjEwNzk5LCJkdXJhdGlvbl9zIjoxNSwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=2706d08fdaa8f21d&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC84QjRERkNEMjgwMURBMkQ2RkRCMTcwQkE4OEIyMTM5RF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzRBNERERTMxNDVFRjAxOEMxRUZBRUFGODZDMDE1Qzk2X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACaW7Zbl2ca5BRUCKAJDMywXQC_MzMzMzM0YGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQGrbKRk0LKdFpL7A1y9BjBDpTPTtBWTHQfnF_AsvhX65w&oe=6A83C3A4",
+          "preview_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/688052527_1352656816692570_1231617606265331024_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=27n5Z1IyPyYQ7kNvwEwP2mC&_nc_oc=Adrn7A9gFenCvwzJ709Q3VzSZkq5KNS9eF-PQTc4yx-AWDDxqfWKnb2T-wcyzh765FU&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQGxLjwlXxgX21UqJMKCNpyVasSoVd7GWSXntrfzSsrpTw&oe=6A83CAF0",
+          "position": 1
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQOcEuCU7rPZEzBUk6Zbt6IlOm_HMhVWlFhfgHU_RvqLq5drI4c4K8RvZQIv4nZc3ShHC_-AAV2wN2FUCeUztZG7gkEJrD608t8pj5_sSm_f9Q.mp4?_nc_cat=110&_nc_sid=b66105&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=lA2B1zItGYUQ7kNvwFZjRyC&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE2MTE1OTQzMjY3OTI1MDksImFzc2V0X2FnZV9kYXlzIjoxMjgsInZpX3VzZWNhc2VfaWQiOjEwNzk5LCJkdXJhdGlvbl9zIjoxNSwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=c8076f2450b2466&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC81NjQyRTRBM0RBN0I2MjA4QTk3QkYxMEM4MTQ2Nzk5OF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0JBNDY5QTAyMTFCQzlDRTVDMTA3NDlGRjBERjA2Q0I0X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACb65Pa1ke_cBRUCKAJDMywXQC-qfvnbItEYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQFoX83CRKUJd3hpBsQm4EY20pSlKS78rMl2Iqi6uKfqQA&oe=6A83E12E",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/687038661_975525795164760_7738166060376654283_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=iP80I5lBSioQ7kNvwElNxtE&_nc_oc=Adqreny0i_APhHYo11uMpAtq7bWx11TWz8Q_gHNqRWmt82kVfZ8HVrBrzIK0BnqZAR4&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQHphx1kba8lV7B1A72HDdA8D9oO5R_JNh1xxKz39ejcVQ&oe=6A83DF44",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "1976119363075771",
+      "competitor": "Camtasia",
+      "page_id": "14531695471",
+      "source_url": "https://www.facebook.com/ads/library/?id=1976119363075771",
+      "days_running": 66,
+      "annotation": {
+        "ad_id": "1976119363075771",
+        "primary_angle": "other",
+        "primary_angle_rationale": "The lead message is the capability “AI avatars” plus screen recording and editing, rather than a defined buyer outcome.",
+        "hook_clarity": {
+          "score": 62,
+          "rationale": "“Unlimited AI Avatars for Training” and the body clearly identify the product capability, but not a user tension."
+        },
+        "problem_promise_clarity": {
+          "score": 42,
+          "rationale": "The text lists “AI avatars,” recording, and editing precision but does not connect them to a specific training problem or outcome."
+        },
+        "proof_credibility": {
+          "score": 58,
+          "rationale": "“Trusted by 100% of the Fortune 500” is a concrete claim, but the supplied copy gives no support for it or for the product promise."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only “Learn more” is supplied, without a more specific requested action."
+        }
+      },
+      "longevity_score": 0.7333333333333333,
+      "angle_recurrence_score": 0.3333333333333333,
+      "creative_strength_score": 0.5175,
+      "final_score": 0.5901666666666667,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-06-08T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1976119363075771",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://www.techsmith.com/camtasia/"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQPnbPfGa-oy-DUJHL_rwMFTwwI7MXV2FQKYu2SQ23JH1vKzKbiV2EulYk-rgoP52pwWTk6fXmWn4RKC4kkzsjd2KPTOh0hSLi4GfOqUqTr08Q.mp4?_nc_cat=100&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=1B55WSWjVqAQ7kNvwFNjtWf&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE1MzM5MzM4NTE0MzM4MDMsImFzc2V0X2FnZV9kYXlzIjoxMjgsInZpX3VzZWNhc2VfaWQiOjEwNzk5LCJkdXJhdGlvbl9zIjoxNSwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=2706d08fdaa8f21d&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC84QjRERkNEMjgwMURBMkQ2RkRCMTcwQkE4OEIyMTM5RF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzRBNERERTMxNDVFRjAxOEMxRUZBRUFGODZDMDE1Qzk2X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACaW7Zbl2ca5BRUCKAJDMywXQC_MzMzMzM0YGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQGrbKRk0LKdFpL7A1y9BjBDpTPTtBWTHQfnF_AsvhX65w&oe=6A83C3A4",
+          "preview_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/700379621_1642540243649321_2954743612495226128_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=j93c1KFAP8YQ7kNvwErq2H3&_nc_oc=AdrRfF63Q2a_TSbegi7quCqkc-uSp2tXant5fdVSY4tqzTig8oJwOsNr3msy5UeDioc&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQGNuXtTQNUFCm6SSV-wTGeRhERuEhJadDKQVNS4ynhkiw&oe=6A83BFA9",
+          "position": 1
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQOcEuCU7rPZEzBUk6Zbt6IlOm_HMhVWlFhfgHU_RvqLq5drI4c4K8RvZQIv4nZc3ShHC_-AAV2wN2FUCeUztZG7gkEJrD608t8pj5_sSm_f9Q.mp4?_nc_cat=110&_nc_sid=b66105&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=lA2B1zItGYUQ7kNvwFZjRyC&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE2MTE1OTQzMjY3OTI1MDksImFzc2V0X2FnZV9kYXlzIjoxMjgsInZpX3VzZWNhc2VfaWQiOjEwNzk5LCJkdXJhdGlvbl9zIjoxNSwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=c8076f2450b2466&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC81NjQyRTRBM0RBN0I2MjA4QTk3QkYxMEM4MTQ2Nzk5OF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0JBNDY5QTAyMTFCQzlDRTVDMTA3NDlGRjBERjA2Q0I0X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACb65Pa1ke_cBRUCKAJDMywXQC-qfvnbItEYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQFoX83CRKUJd3hpBsQm4EY20pSlKS78rMl2Iqi6uKfqQA&oe=6A83E12E",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/700453791_1594322691664450_6748208720326909685_n.jpg?_nc_cat=106&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=CRCe3ztdskgQ7kNvwFa1Mhe&_nc_oc=AdoyJBmXWi5uPx7tFZwfG0VYK7yMUx8dhZtPqPpWRvvPb0jEKRnONI7mTakZokhHGPQ&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQEbs5e2cNa01TQF1oH4MF-_7K8wl9Ul8M-osjijpZG65w&oe=6A83D270",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "1544439747226245",
+      "competitor": "Camtasia",
+      "page_id": "14531695471",
+      "source_url": "https://www.facebook.com/ads/library/?id=1544439747226245",
+      "days_running": 66,
+      "annotation": {
+        "ad_id": "1544439747226245",
+        "primary_angle": "other",
+        "primary_angle_rationale": "The copy focuses on producing professional avatar videos and custom brand styling, not a defined outcome category.",
+        "hook_clarity": {
+          "score": 72,
+          "rationale": "“Create professional videos with hyper-realistic avatars” is immediately understandable."
+        },
+        "problem_promise_clarity": {
+          "score": 48,
+          "rationale": "It promises professional videos and brand consistency but names no user problem or job-to-outcome connection."
+        },
+        "proof_credibility": {
+          "score": 35,
+          "rationale": "“Choose diverse styles” and “design a custom avatar” are product details, but no demonstration, evidence, or reason to believe “hyper-realistic” is supplied."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only the generic “Learn more” CTA is supplied."
+        }
+      },
+      "longevity_score": 0.7333333333333333,
+      "angle_recurrence_score": 0.3333333333333333,
+      "creative_strength_score": 0.5,
+      "final_score": 0.5866666666666667,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-06-08T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1544439747226245",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://www.techsmith.com/camtasia/"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/699241690_1311606237724430_5225162027046126685_n.jpg?_nc_cat=108&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=pPw9jjOakMcQ7kNvwGiMbmy&_nc_oc=AdrbjLfXqTMDw0X_34qpmqQxNrbm7HOc2Of9OiVx_9coJl6J_RcVtaQ8gU4ZQalDgBs&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQGOMJFDtk2v_uQVPXUZP62f10t8Wc-qIwo5JmJJWeK3SQ&oe=6A83D5E2",
+          "preview_url": null,
+          "position": 1
+        },
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/696428149_1286518729766055_8698911109640880440_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=fZk8Bj7KkxwQ7kNvwFGIsgV&_nc_oc=AdqGCOvfpvlrJpTwoZfoALdmMX5kvumsSer5epOYg-MIqguz1_4ad1J4nkK-RXyNXY0&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQHK6O4I7JhMEFcupaXo_stVtEIFrWoXJ6HqwFcfeGHo6g&oe=6A83DB60",
+          "preview_url": null,
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "1753910706021538",
+      "competitor": "Camtasia",
+      "page_id": "14531695471",
+      "source_url": "https://www.facebook.com/ads/library/?id=1753910706021538",
+      "days_running": 66,
+      "annotation": {
+        "ad_id": "1753910706021538",
+        "primary_angle": "other",
+        "primary_angle_rationale": "The copy focuses on producing professional avatar videos and custom brand styling, not a defined outcome category.",
+        "hook_clarity": {
+          "score": 72,
+          "rationale": "“Create professional videos with hyper-realistic avatars” is immediately understandable."
+        },
+        "problem_promise_clarity": {
+          "score": 48,
+          "rationale": "It promises professional videos and brand consistency but names no user problem or job-to-outcome connection."
+        },
+        "proof_credibility": {
+          "score": 35,
+          "rationale": "“Choose diverse styles” and “design a custom avatar” are product details, but no demonstration, evidence, or reason to believe “hyper-realistic” is supplied."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only the generic “Learn more” CTA is supplied."
+        }
+      },
+      "longevity_score": 0.7333333333333333,
+      "angle_recurrence_score": 0.3333333333333333,
+      "creative_strength_score": 0.5,
+      "final_score": 0.5866666666666667,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-06-08T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1753910706021538",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://www.techsmith.com/camtasia/"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/697151172_2431192200677078_7352837130628775668_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=kuhbsFjlElYQ7kNvwEp8L3f&_nc_oc=AdpEu5bpfPB3wkff7so--mACrNWwo2Goed9ar3OrOrW-0HWsYXBeADgmjXJNSdB_td4&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQF4S1JOC5VhmeU4-i9FI_mfOsEtztDTcrYv1d796jVvhA&oe=6A83DB33",
+          "preview_url": null,
+          "position": 1
+        },
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/697061725_953108057533245_4591723024742698360_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=kfGtmOc4tiYQ7kNvwE8AYhC&_nc_oc=AdrhqYw0JuNU4SQvck7FcfYFYkZc4SppU8ZDcGY0jDhrxx8T6D-P3PKMuBRlrVjTc5w&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQErSziwcRIlenptkyhJYGnbAgjpJM5tgKBfa-CqxpMvLA&oe=6A83E6D0",
+          "preview_url": null,
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "2036644103593202",
+      "competitor": "Camtasia",
+      "page_id": "14531695471",
+      "source_url": "https://www.facebook.com/ads/library/?id=2036644103593202",
+      "days_running": 65,
+      "annotation": {
+        "ad_id": "2036644103593202",
+        "primary_angle": "other",
+        "primary_angle_rationale": "The copy focuses on producing professional avatar videos and custom brand styling, not a defined outcome category.",
+        "hook_clarity": {
+          "score": 72,
+          "rationale": "“Create professional videos with hyper-realistic avatars” is immediately understandable."
+        },
+        "problem_promise_clarity": {
+          "score": 48,
+          "rationale": "It promises professional videos and brand consistency but names no user problem or job-to-outcome connection."
+        },
+        "proof_credibility": {
+          "score": 35,
+          "rationale": "“Choose diverse styles” and “design a custom avatar” are product details, but no demonstration, evidence, or reason to believe “hyper-realistic” is supplied."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only the generic “Learn more” CTA is supplied."
+        }
+      },
+      "longevity_score": 0.7222222222222222,
+      "angle_recurrence_score": 0.3333333333333333,
+      "creative_strength_score": 0.5,
+      "final_score": 0.5805555555555556,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-06-09T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=2036644103593202",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://www.techsmith.com/camtasia/"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/692640912_1479422130346633_711310875745953006_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=PmlpjMX0er8Q7kNvwHGmlMs&_nc_oc=Ado_nVI3xS-_F5qaY3sFZJFzILtje7m536WUszdRICx7Ge9v-3lMaPxZbNhg8PgoNiE&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQGeH0cY2s1YNGx-kA_md26sTCnV3NBG_ZWBgzfQx-9Vew&oe=6A83C92B",
+          "preview_url": null,
+          "position": 1
+        },
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/698309501_2020210232264283_6453010921123124853_n.jpg?_nc_cat=108&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=pQIChFC5R2IQ7kNvwFP99sM&_nc_oc=Adrk4euta007wfNZ_aMOex4YvqtvdhUcYYk0NLBwNj_8xzZmtJr8Kn1VGFcdAO4MPz8&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQGF-qBGffPrDEmKaUiW1JshQYNPbw32HWDIzCGkvpVtKA&oe=6A83DC43",
+          "preview_url": null,
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "1414396397192524",
+      "competitor": "Camtasia",
+      "page_id": "14531695471",
+      "source_url": "https://www.facebook.com/ads/library/?id=1414396397192524",
+      "days_running": 66,
+      "annotation": {
+        "ad_id": "1414396397192524",
+        "primary_angle": "other",
+        "primary_angle_rationale": "The copy emphasizes combining video-production inputs and “World class voices,” rather than a defined buyer outcome.",
+        "hook_clarity": {
+          "score": 57,
+          "rationale": "The body clearly lists the inputs that can be combined “in one video,” but lacks a user tension or outcome."
+        },
+        "problem_promise_clarity": {
+          "score": 35,
+          "rationale": "It is a feature list—avatars, recordings, camera, annotations, and voices—without a stated problem or resulting job outcome."
+        },
+        "proof_credibility": {
+          "score": 42,
+          "rationale": "“World class voices by ElevenLabs” is a named integration cue, but no evidence supports the broader production value claim."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only the generic “Learn more” CTA is supplied."
+        }
+      },
+      "longevity_score": 0.7333333333333333,
+      "angle_recurrence_score": 0.3333333333333333,
+      "creative_strength_score": 0.4475,
+      "final_score": 0.5761666666666667,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-06-08T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1414396397192524",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://www.techsmith.com/camtasia/"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQP2n5ENquBF9ObnbzHBt1INznt7at1IjHQpxKTs2B5mfcTg7fI-CNW7zUMfHBhgP9vdMZz1HY4ORWp9s96AJYYbR5D0UwLfZFsDdqapDG6ICQ.mp4?_nc_cat=107&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=WtZJJZatQ3MQ7kNvwHJYkTI&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE2MDE2ODAxNTExMzU5MjIsImFzc2V0X2FnZV9kYXlzIjoxMjgsInZpX3VzZWNhc2VfaWQiOjEwNzk5LCJkdXJhdGlvbl9zIjoxMCwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=45f212567104dc82&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC8yQTREMThCM0JBRjA0M0EwNjVFM0I3RjVBNERFQTQ4Nl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzExNDBGNENGOUY5MDQ1OEYzMDg3MUExNTM3NjkwM0EyX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbkmp6Hh67YBRUCKAJDMywXQCQzMzMzMzMYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQEty4AEllW1bcYs9xXze8wPYIzkDC-14N9NFsX1J1-HOg&oe=6A83E459",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/694506132_840848071904921_2972519342456678661_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=KK7S5AN7hzcQ7kNvwFXPJ9m&_nc_oc=Ado7qazzqyS93TQY9A3vJ4n_Fi0VeJueuqfgdICwlmhYzPUgRdgQdBFKqFX1t8wrSDQ&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQGHMMtrM_XPCvdyX8cp_3N9HdWzoo5cKZ9w_p_HUHFDoA&oe=6A83C04B",
+          "position": 1
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQOOd2a2UAr4cW63DPtpevUVHUl_3XfhXVfDI3aWtRMvbl1nt73Vzv0Uvuq_Wb698rftZJ_J5wae-iwMPFun01oVhk50VIuKy6gC59u0r7I6oA.mp4?_nc_cat=100&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=0CKUxdR-BusQ7kNvwET8eMD&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE2MTA1MjgzNzM1NjU3NzMsImFzc2V0X2FnZV9kYXlzIjoxMjgsInZpX3VzZWNhc2VfaWQiOjEwNzk5LCJkdXJhdGlvbl9zIjoxMCwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=ec93a91551fafb47&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC8yNjQ3REVDOUEwMEU3Q0E5NEM3NTcyOTg4M0I0ODc5QV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzlENDVGRTdEMzlBRkVCRjQ4NDJDMjVGMDRCMkVEQUExX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACaapdu5i7HcBRUCKAJDMywXQCQzMzMzMzMYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&_nc_zt=28&oh=00_AQF_tVoOKAAATKCctp9fGW90mp_255YjNl6LhnvUf47TnQ&oe=6A83B8B4",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/697196334_3919384248356050_5699159839226124374_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=G99vcitG3Z4Q7kNvwFO0pkj&_nc_oc=AdoLCKrl4LLqdaq-ad78eMbwF8FPrE7PTzoQ53bPpw8OT_littu65lUAE6-WCZCm1-c&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQFn1WqzAD-mEBqU8G-Stas-IBmWKyXn0t10QPB_d8sy4A&oe=6A83E65F",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "1373501117978409",
+      "competitor": "Camtasia",
+      "page_id": "14531695471",
+      "source_url": "https://www.facebook.com/ads/library/?id=1373501117978409",
+      "days_running": 45,
+      "annotation": {
+        "ad_id": "1373501117978409",
+        "primary_angle": "speed_or_efficiency",
+        "primary_angle_rationale": "“Save time” is the lead outcome, enabled by video-creation tools for training videos.",
+        "hook_clarity": {
+          "score": 78,
+          "rationale": "“Save time and elevate your training videos” clearly states the intended benefit and context."
+        },
+        "problem_promise_clarity": {
+          "score": 73,
+          "rationale": "The time-saving promise is connected to “AI-powered captioning, transcription, and audio cleanup,” though the time problem is broad."
+        },
+        "proof_credibility": {
+          "score": 57,
+          "rationale": "Captioning, transcription, and audio cleanup are concrete mechanisms; “nothing gets lost in translation” is an unsupported broad claim."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only “Learn more” is supplied; it does not specify starting a video or trying the tools."
+        }
+      },
+      "longevity_score": 0.5,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.6325,
+      "final_score": 0.5681666666666667,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-06-29T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1373501117978409",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://www.techsmith.com/camtasia/"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/732763316_1581105980106147_5355548865144764849_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=HwMusQzjBk0Q7kNvwGCLm76&_nc_oc=Adr5midP-65Xop-iG1gX0gMQnjtXTtPF2ZJrCC1cn0-Zb1fs-rlFugA6-XkRRUdN3B0&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQEkYHvwlyEz1YgjlwukJbf7Ln8mePrSlFIJs3Zbvc8XGA&oe=6A83B9C3",
+          "preview_url": null,
+          "position": 1
+        },
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/729186622_4761951840700872_1465435623928023029_n.jpg?_nc_cat=108&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=sKIDiCq7HJEQ7kNvwEWuslI&_nc_oc=Adq8SZUaK8mQrPvggjPreQli0jQK5xyHeEokE17zytTEtR15nWA4kOtLzS8QsLcldhs&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQH3_2qGX0rvBJMFB_Q66SnXHUoVkLWAJt9HVXIPIviflw&oe=6A83E1AD",
+          "preview_url": null,
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "999331043089421",
+      "competitor": "Camtasia",
+      "page_id": "14531695471",
+      "source_url": "https://www.facebook.com/ads/library/?id=999331043089421",
+      "days_running": 45,
+      "annotation": {
+        "ad_id": "999331043089421",
+        "primary_angle": "speed_or_efficiency",
+        "primary_angle_rationale": "“Save time” is the lead outcome, enabled by video-creation tools for training videos.",
+        "hook_clarity": {
+          "score": 78,
+          "rationale": "“Save time and elevate your training videos” clearly states the intended benefit and context."
+        },
+        "problem_promise_clarity": {
+          "score": 73,
+          "rationale": "The time-saving promise is connected to “AI-powered captioning, transcription, and audio cleanup,” though the time problem is broad."
+        },
+        "proof_credibility": {
+          "score": 57,
+          "rationale": "Captioning, transcription, and audio cleanup are concrete mechanisms; “nothing gets lost in translation” is an unsupported broad claim."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only “Learn more” is supplied; it does not specify starting a video or trying the tools."
+        }
+      },
+      "longevity_score": 0.5,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.6325,
+      "final_score": 0.5681666666666667,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-06-29T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=999331043089421",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://www.techsmith.com/camtasia/"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/730373496_1673604897246508_5830507762713878453_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=Ogz86PAQdyUQ7kNvwG51RND&_nc_oc=AdoceLjEcjdP_TTvzgoZFfMycb3n78pCk_HdAgZgA8W_zfasDIL3BEuo1CiIP_ucIVc&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQGqvddrMftIe1BtTB-gRGr1sz0-ztDjggzUsHe9lmo_rw&oe=6A83C3A4",
+          "preview_url": null,
+          "position": 1
+        },
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/730437089_1637512283975779_1737344064590424165_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=cqUVCg07Y10Q7kNvwHapz39&_nc_oc=AdrzoQzKikJ8KVIM1WREpaWfCxN3qed49gzQnOKc2tTa-c4hBAP8sa0fabSP3Qs5yx8&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=URZGKj71adlfCBUNVA43iQ&_nc_ss=7b289&oh=00_AQELBEdc-0qiHv-F4UbrOM3tI94rLe3BrZWOKH3Qr-Kmdg&oe=6A83E8C0",
+          "preview_url": null,
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "2434000060410731",
+      "competitor": "Scribe",
+      "page_id": "110376044484488",
+      "source_url": "https://www.facebook.com/ads/library/?id=2434000060410731",
+      "days_running": 23,
+      "annotation": {
+        "ad_id": "2434000060410731",
+        "primary_angle": "onboarding_or_product_adoption",
+        "primary_angle_rationale": "The copy leads with “training guides” and says teams can follow visual guides “anytime.”",
+        "hook_clarity": {
+          "score": 82,
+          "rationale": "“Still writing training guides manually? You’re doing it the hard way” is clear and directly targeted."
+        },
+        "problem_promise_clarity": {
+          "score": 88,
+          "rationale": "Manual guide creation, screenshots, formatting, and lost hours are tied to captured actions and ready-made training guides."
+        },
+        "proof_credibility": {
+          "score": 74,
+          "rationale": "“Captures every click, every action” is a concrete mechanism; the “75% faster” claim is quantified but not substantiated in the supplied copy."
+        },
+        "cta_clarity": {
+          "score": 85,
+          "rationale": "“Try it free at scribe.com” and “Get started free today” are explicit, relevant actions."
+        }
+      },
+      "longevity_score": 0.25555555555555554,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.8225,
+      "final_score": 0.47172222222222215,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-07-21T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=2434000060410731",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://scribe.com/lp/training-onboarding"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/753288008_2260625581434591_8304884773163013664_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=yTkJQY5QwooQ7kNvwE4oK_q&_nc_oc=AdqKFpHAQBGZS8iSlcIH8xvCqr3aAgfbPo_6Au70LLtodkMDrFGIKOe-NhAgAZVP8CI&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQGVEl-7BMtz0vl_6AdeHT84bunLrJ1_GoHu8KQbheNMtQ&oe=6A83E7D7",
+          "preview_url": null,
+          "position": 1
+        },
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/751549751_1685154606052968_1778466565028657457_n.jpg?_nc_cat=106&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=20zc0Lcm9vUQ7kNvwE6YT_b&_nc_oc=Adrj-DbPHMe5sCi8PX1bF-CU4TDnT1yHtVFfgp31yJOzs25yVnjD9lJy1icqvZAQjjQ&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQFjhCFCiubwYJEUYpV9nf_YVErwVHRAZr6MvlRUIuLHsg&oe=6A83BDB8",
+          "preview_url": null,
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "2238058680274547",
+      "competitor": "Scribe",
+      "page_id": "110376044484488",
+      "source_url": "https://www.facebook.com/ads/library/?id=2238058680274547",
+      "days_running": 23,
+      "annotation": {
+        "ad_id": "2238058680274547",
+        "primary_angle": "speed_or_efficiency",
+        "primary_angle_rationale": "The lead contrast is SOP-writing time versus task time; the promise is an SOP “already written.”",
+        "hook_clarity": {
+          "score": 86,
+          "rationale": "“Writing up an SOP usually takes longer than the task” states an immediately recognizable tension."
+        },
+        "problem_promise_clarity": {
+          "score": 86,
+          "rationale": "It clearly links lengthy SOP writing to doing the task once and receiving an SOP with screenshots."
+        },
+        "proof_credibility": {
+          "score": 73,
+          "rationale": "“Do the task once and the SOP is already written, screenshots and all” supplies a concrete claimed mechanism; 6M-user social proof adds support."
+        },
+        "cta_clarity": {
+          "score": 82,
+          "rationale": "“Try it free at scribe.com” is a direct, product-relevant next action."
+        }
+      },
+      "longevity_score": 0.25555555555555554,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.8175,
+      "final_score": 0.47072222222222215,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-07-21T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=2238058680274547",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://scribe.com/lp/documentation-sops"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQOUUTt3DzGzTBSmJr2TeIcpIrGe9Qok2HYinnO9h-5yi60pvuDZ56b5rRcBka4uL_X8gJn4EV0zE3SpmQZ2LVm2-9hUisbB09TgO95Qx2XhEA.mp4?_nc_cat=104&_nc_sid=b66105&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=pmEykyR4hHsQ7kNvwFfFGXD&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjEzMjcxMTU4OTIzNDk1MzEsImFzc2V0X2FnZV9kYXlzIjo0NSwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjI0LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=f4b30e9af9d0d269&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC8yMjREQUJGQTBENzBGRDg3MzFFRUJBRTk4QjRGMDRCNF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzY4NENEQjQ0RDBCMUExN0U1OTI4RDBFRkJFODMyNDhGX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACa26bb1p8DbBBUCKAJDMywXQDgqfvnbItEYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQFlLC8k8M9inSY1G2z8Lf9uT43ipcPRG2LRS3D6Rh-aVw&oe=6A83DFCC",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/750566650_1490505392831950_3000420863080241895_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=KDK-HncDUjEQ7kNvwFqVmWA&_nc_oc=AdoWa_oD1-KtFD0ib0B1b7L3ROGVTssGwHvkMKzoO61mWGsLD6oA4ukWA4JTzxZ504s&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQF2ozVqTpOFsWA5Xn-ihYmR2MYbhxu7nU2OXPIDsfkULg&oe=6A83C833",
+          "position": 1
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQOfDx0vy1_np6vuGuSY-C2tUkmu-JtpO_jdeyLXVCWGhgiJohbAkBZmCWKD1qTOIlMF2JEoFcBYg90yv3bdQLOcmBdJLKnmb9gU0gSEjPRs4g.mp4?_nc_cat=111&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=3cQXPT_PaNAQ7kNvwH7ZJSO&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE1MDk5ODA5MDcwODI5MDUsImFzc2V0X2FnZV9kYXlzIjo0NSwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjI0LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=51a6ff7aebd42204&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9DQzQwN0JFQzU4N0E2N0I5NEEyNzRDQUJFQUM0QUJCQV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0FDNEJDQTUyNTdDRDIwQjE3Rjg3M0Q4M0EzODVGMDlCX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACay0qy5utSuBRUCKAJDMywXQDgqfvnbItEYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQFVj7Dnh41R4suS_-MnKJcg4A4K9WAH6gRs2wBVlGq_1Q&oe=6A83DBB9",
+          "preview_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/753471233_1697989221491844_7867961847539264925_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=M9dQv00YzJ8Q7kNvwE9RT3L&_nc_oc=AdofObovLhN1s7cYNajg5WNKH330pA2BX56jnbmYKM6hLvDwKmewHyFUabw99LvAlYU&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQGsRgssb-X8yqDq2S_aLm2_5KY5-b6HknMtuskIULKYpw&oe=6A83D87F",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "2021847195104484",
+      "competitor": "Scribe",
+      "page_id": "110376044484488",
+      "source_url": "https://www.facebook.com/ads/library/?id=2021847195104484",
+      "days_running": 23,
+      "annotation": {
+        "ad_id": "2021847195104484",
+        "primary_angle": "speed_or_efficiency",
+        "primary_angle_rationale": "The core promise is a guide “ready before the request becomes another project,” avoiding documentation delay.",
+        "hook_clarity": {
+          "score": 82,
+          "rationale": "“Can you document this?” / “Yes, already done.” creates a concise, recognizable documentation scenario."
+        },
+        "problem_promise_clarity": {
+          "score": 85,
+          "rationale": "The blank-page burden is contrasted with a finished guide created while work is done; the 75%-faster description reinforces the outcome."
+        },
+        "proof_credibility": {
+          "score": 70,
+          "rationale": "“Captures the work while you do it” is a concrete claimed mechanism, and “Cut documentation time by 75%” is quantified but unsupported here."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only “Learn more” is supplied; the body has no explicit reader action beyond a directional emoji."
+        }
+      },
+      "longevity_score": 0.25555555555555554,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.705,
+      "final_score": 0.4482222222222222,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-07-21T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=2021847195104484",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://scribe.com/lp/documentation-sops"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax7-1.xx.fbcdn.net/v/t39.35426-6/751720294_1026588350114700_707438105627744389_n.jpg?_nc_cat=101&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=vv67GPmksXsQ7kNvwH4Tno3&_nc_oc=Adq1X8Ben-37XVy67LGYJDoSr3Xn6vma3hcAHyZxeRsEDVg_BxQ04mSZCjxoGyRTyNM&_nc_zt=14&_nc_ht=scontent-lax7-1.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQGYcPxVaNHk6b3U2IaPNOnjj5WmV2h08V7adjJ8GgbtSQ&oe=6A83BEB3",
+          "preview_url": null,
+          "position": 1
+        },
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/751938859_3196128320574236_7500149683152539844_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=XYRTulpyhtQQ7kNvwFraVyE&_nc_oc=Adph-kmDZuosUoQIhz7Uy-Pjilqzn2v4uCDI46ImcQck7U6m0R0r92cGSQIXqRjaLUo&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQEu0MOITbnaIqOx0k4G78SstI63kYk-3_e6fRsVpZE4gQ&oe=6A83D87B",
+          "preview_url": null,
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "850752774639847",
+      "competitor": "Scribe",
+      "page_id": "110376044484488",
+      "source_url": "https://www.facebook.com/ads/library/?id=850752774639847",
+      "days_running": 10,
+      "annotation": {
+        "ad_id": "850752774639847",
+        "primary_angle": "speed_or_efficiency",
+        "primary_angle_rationale": "“Ready to cut documentation time by 75%?” makes time reduction the lead buyer outcome.",
+        "hook_clarity": {
+          "score": 74,
+          "rationale": "“Writing documentation eats your time and drains your energy” is direct, though broad."
+        },
+        "problem_promise_clarity": {
+          "score": 86,
+          "rationale": "It names manual-documentation costs and follow-up questions, then promises automatic step-by-step guides teams can follow."
+        },
+        "proof_credibility": {
+          "score": 72,
+          "rationale": "“Automatically creates...step-by-step guides” provides a mechanism and “cut documentation time by 75%” is quantified, though unsupported within the text."
+        },
+        "cta_clarity": {
+          "score": 84,
+          "rationale": "“Get started with Scribe today!” is explicit and tied to the stated documentation-time benefit."
+        }
+      },
+      "longevity_score": 0.1111111111111111,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.79,
+      "final_score": 0.3857777777777778,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-08-03T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=850752774639847",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://scribe.com/lp/documentation-sops"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQOmJync5crmWPFEuu8NmrO7_SX3sn1AGBAnbykUkwIIbywRwuO3vVLgF2bxlGK4voRxu4QU3Ds-YRFhRqeAY_LNYe0s1vqFwYFvGOhUCNSPWQ.mp4?_nc_cat=100&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=hBPqy5qFj5cQ7kNvwH9PUiy&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjI0NjIxNzUwMjA3NDczOTIwLCJhc3NldF9hZ2VfZGF5cyI6MzE1LCJ2aV91c2VjYXNlX2lkIjoxMDc5OSwiZHVyYXRpb25fcyI6NTUsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&vs=8324308721f536e2&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9CQzRFMDI0QUQxRTdBNDM1RTI2QUQ1M0M3ODMxRjE4N19tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzlDNEY3ODcxN0I2QTkwQ0Y0NEYxNzI3QjhEMUQyMkFGX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACaApOutvta8VxUCKAJDMywXQEuVP3ztkWgYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQGksrez3nodwjBfvP0y_1w3Bfx3TWzYBHznTDLDCU6snQ&oe=6A83E58C",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/763098351_1964770084229711_3152424042818332077_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=tWx6k7rqso4Q7kNvwGFiP8a&_nc_oc=AdrWD4NK5ppzH-gFqT4YFcduE_4hZlWT-OqgSrZ4sBC4huWY2uQtnmNK2bbjyD5goNU&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQHpk4ymERgdbtVWB_uhJrC4fuV0dITuzN6th5vXKFKDDQ&oe=6A83D18F",
+          "position": 1
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax7-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQN64nH9__g2KZVXuW6FtfshStdeRetBn0Q9Tsp0e406gKqbtvlZ60iJ_50JNXfVNvexhp4RpKmzvZN1VyClPz9cdUpxpmJdfJ-LG5KovrEuRA.mp4?_nc_cat=101&_nc_sid=b66105&_nc_ht=video-lax7-1.xx.fbcdn.net&_nc_ohc=TFbRQdPQh-wQ7kNvwHx3OSr&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE1MzU5MjYyOTc0MzEwNjUsImFzc2V0X2FnZV9kYXlzIjozMTUsInZpX3VzZWNhc2VfaWQiOjEwNzk5LCJkdXJhdGlvbl9zIjo1NSwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=f142afcddf3b69a3&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9DQjQ2Q0MxMzMyNzhEMDkxRTQxNkJDRUUzQ0MyOUNBRl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzlDNDQ2OTYwMDY4RjFEQzFDRjE4MDE5MzIzM0I4NkI0X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACaysODV1rq6BRUCKAJDMywXQEuVP3ztkWgYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQE85R1U900ajk_SHRneiFRKVzZV_6-9ev9l9Ayr5Kqbkg&oe=6A83C047",
+          "preview_url": "https://scontent-lax7-1.xx.fbcdn.net/v/t39.35426-6/763204995_1059615636422115_89731761493410138_n.jpg?_nc_cat=105&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=kG_hWx2TUg0Q7kNvwGUyUDq&_nc_oc=AdruWLcsZlbuwltL_uRZSKHT-ohC3hlasOL1pYvkaN5qf6EX3pCupx3Ub_QMvpViDnk&_nc_zt=14&_nc_ht=scontent-lax7-1.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQFCY3TyPoGXjXoq7njW2ooE0y8FEgaJiuNYVsn3Kz18nA&oe=6A83EA12",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "2444582976025169",
+      "competitor": "Scribe",
+      "page_id": "110376044484488",
+      "source_url": "https://www.facebook.com/ads/library/?id=2444582976025169",
+      "days_running": 23,
+      "annotation": {
+        "ad_id": "2444582976025169",
+        "primary_angle": "documentation_or_knowledge_sharing",
+        "primary_angle_rationale": "It emphasizes turning a workflow into a shareable “step-by-step guide with screenshots.”",
+        "hook_clarity": {
+          "score": 80,
+          "rationale": "“If someone keeps asking how to do the same task” identifies a familiar support burden clearly."
+        },
+        "problem_promise_clarity": {
+          "score": 84,
+          "rationale": "Repeated questions are connected directly to a guide that lets the team repeat the task without another walkthrough."
+        },
+        "proof_credibility": {
+          "score": 72,
+          "rationale": "The stated workflow-to-guide mechanism is specific, and “Trusted by 6 million users across 600,000 businesses” is concrete social proof."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only the generic “Learn more” CTA is supplied; the body ends with a directional emoji rather than an action request."
+        }
+      },
+      "longevity_score": 0.25555555555555554,
+      "angle_recurrence_score": 0.3333333333333333,
+      "creative_strength_score": 0.7025,
+      "final_score": 0.3643888888888889,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-07-21T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=2444582976025169",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://scribe.com/lp/knowledge-sharing"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQMK-R1fauEX_7EQBE9SKHq8A-HyN7FJCvBevMbSNSS9s3XnfkW5zWkcBbnInmdOm591jqRTyj9-vEULBL1GHJ0dXsV6PbkzP407vht78qsjDw.mp4?_nc_cat=107&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=z8b5jaqCHlMQ7kNvwEJ__5W&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE0NjMwMzAxMTIyNTc2MjYsImFzc2V0X2FnZV9kYXlzIjo0NSwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjI3LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=9f6815e6940e2268&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9CQTQ1NjczRUQyMTNEN0M5MkU1NDQ2Nzc0MjY1QkM5Rl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzdCNEI1NUExRjhEN0NFMEJDNEJDOTcwQTFBRkI2MDgwX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACa0mZjix6eZBRUCKAJDMywXQDvVP3ztkWgYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQFAkWiBRNd6wgJwsQdnNG5HYKyPphvId9incS003uV5HQ&oe=6A83C625",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/749846101_1043242198261740_4100271822716036329_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=oG3Dq5DrjlMQ7kNvwGAMScb&_nc_oc=AdqlR_bCVhrKmTusTd89wJfAZUJ5PXtPZTpDFuiV70J7zs013e4a9Y8QmbMjKC9oH24&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQGuVjVzh9gbY5cnaxNQJlZy213DmxnXRglBmp9ujEXk3w&oe=6A83E371",
+          "position": 1
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQMHfFdq4J-Za5wMSno73b8CBH0dlq2RL-K3J4WotLj5IRrLXlh9y6tHNY9ays0a5K2RAZXMk8GqDl3iJaxI-YmOzAvvoAcg-HBEL4pVwV7-Ng.mp4?_nc_cat=111&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=N4fKSo2f834Q7kNvwFS0krD&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjMyNzg2NDUwNzg5ODIyODksImFzc2V0X2FnZV9kYXlzIjo0NSwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjI3LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=ab1329dcb6966981&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9GOTQyNDY4QzAxOUZGQkM4RjZENkRCM0U4RDlGNzNBQl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50Lzc0NEU5NTM0QjVCRjU5MzU1RUYyMEM0N0I2QUE3QkFBX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACai-re0ofrSCxUCKAJDMywXQDvVP3ztkWgYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQEmRvuk6Jsa2dj2HundqRs0iqb1Pew427XD6i4UHQ_RtQ&oe=6A83BF99",
+          "preview_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/751136430_1533098161849266_561205124208231794_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=fyw1zvF7jjMQ7kNvwHHNsHH&_nc_oc=AdpvX01gLOfir2BxG0zgtidMZxA_RmiteW0h19PkKIni7nDvxs3rGN5VKT1KDxyK5jk&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQFmeXn4NQnoIARvONHd4PL3NuwkOr188Os-vGzgJIxfHA&oe=6A83E0D0",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "1035536132425989",
+      "competitor": "Scribe",
+      "page_id": "110376044484488",
+      "source_url": "https://www.facebook.com/ads/library/?id=1035536132425989",
+      "days_running": 3,
+      "annotation": {
+        "ad_id": "1035536132425989",
+        "primary_angle": "speed_or_efficiency",
+        "primary_angle_rationale": "The copy explicitly promises “cutting documentation time by 75%” and contrasts hours with minutes.",
+        "hook_clarity": {
+          "score": 88,
+          "rationale": "“Writing an SOP shouldn’t take longer than doing the process itself” is a sharp, understandable tension."
+        },
+        "problem_promise_clarity": {
+          "score": 89,
+          "rationale": "It connects excessive SOP time to capturing work and turning it into a screenshot-based guide."
+        },
+        "proof_credibility": {
+          "score": 82,
+          "rationale": "The capture-to-guide mechanism and 75% quantified claim support the promise; “Trusted by 94% of the Fortune 500” adds concrete social proof."
+        },
+        "cta_clarity": {
+          "score": 78,
+          "rationale": "“Make your next guide with Scribe” is an explicit, relevant action, despite the button saying “Learn more.”"
+        }
+      },
+      "longevity_score": 0.03333333333333333,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.8425,
+      "final_score": 0.35350000000000004,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-08-10T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1035536132425989",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://scribe.com/lp/documentation-sops"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQNSqXt4ZNgV2Irpvjp0MIdbLtxV_gTYUDqyKty-X-TWxGT5ZnshV_ISl1dLTNt7zMIZ9HiHI50qLg4lFrEkF_tc55BgnXmyW11z9T8xCsFVWQ.mp4?_nc_cat=110&_nc_sid=b66105&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=8o13QkNvzzgQ7kNvwEjMjPa&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE3ODI5NDA3ODI2OTM2MDEsImFzc2V0X2FnZV9kYXlzIjoyOCwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjYxLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=8e98c6f3e5803cfd&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC80NjQ5MDgzQzNGMUExRjA1MEJBQjY1QUQyOUQyQjJBNl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0MzNDI2REZFODQ1RURDRTJDOTU1NTlBODlFQTRDOEE3X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbCs5CA6OSqBhUCKAJDMywXQE7VP3ztkWgYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQHp8K1ouzlIzwkDyfXGIe1za_Hr8hWoKWi-h_4m-enmtw&oe=6A83CB76",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/771468949_2319859618768464_6425368501234656821_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=nQHxHiQqREkQ7kNvwE4_QD7&_nc_oc=AdqNwhfag-jDJjvusCN_JiepwJERL0RfYWGvi9QdEstpNTeK5iQ5HAG547AXpFI_7gc&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQE9XnRll4Dmg3DL-mCU2oS58Sw3cauae0rp4gUkxSxLVw&oe=6A83E312",
+          "position": 1
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax7-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQPrjh9Lkt8qLHHJaqkkjCErjJ-QJOCBOkX2QI3hNweN7pIFfRB_UzU9psbOOuLMXu4tfdotoLijN35Pzfa9rpcIsKK5wYzuS9WW1hZBB2DtrQ.mp4?_nc_cat=101&_nc_sid=b66105&_nc_ht=video-lax7-1.xx.fbcdn.net&_nc_ohc=sGh5oL_TFeoQ7kNvwGhZZQ_&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE0NzcxMjA0MjA3NjczMTEsImFzc2V0X2FnZV9kYXlzIjoyOCwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjYxLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=657d4297d8d3c2a8&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC83ODQ4Q0FFQjdDNDMzN0VCQjcyOUY4RURFMzE2QjQ5Ql9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0E0NEZGNTVFMkM5NEQzQjA4RUY4QjYyQTEzMzYwOEE2X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACaemcPf3NufBRUCKAJDMywXQE7ZmZmZmZoYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQH6UyVdyioNbriLXHBLGqbLDcceRkIfUBfTDN1ZkPRmfg&oe=6A83DBAB",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/767762836_877226318548889_1898794240428203729_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=wXkG-q6zdEYQ7kNvwHWUYdG&_nc_oc=Adq4e-izlVY_-1pZnAEmYJI7fUUR_DjkMCZb_NZCjbvDN5Id1cqGjRrY5FdLXcZtij0&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQEzE2v2dQgMnmfwWx0Fx7CSTdTwgulTM0NtOR-nzUVQwg&oe=6A83E593",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "1924272761575868",
+      "competitor": "Scribe",
+      "page_id": "110376044484488",
+      "source_url": "https://www.facebook.com/ads/library/?id=1924272761575868",
+      "days_running": 23,
+      "annotation": {
+        "ad_id": "1924272761575868",
+        "primary_angle": "documentation_or_knowledge_sharing",
+        "primary_angle_rationale": "“Get the screenshots...instructions...Share the link” centers on creating and distributing process documentation.",
+        "hook_clarity": {
+          "score": 75,
+          "rationale": "Title asks “Still writing documentation by hand?” and the body gives a simple record-to-share sequence."
+        },
+        "problem_promise_clarity": {
+          "score": 68,
+          "rationale": "Manual documentation is named in the title; “Record the process once” promises screenshots and instructions, though the time benefit is implied."
+        },
+        "proof_credibility": {
+          "score": 62,
+          "rationale": "“Loved by 6 million users across 600,000 organizations” is concrete social-proof support, but no mechanism beyond the asserted output is given."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "CTA is generic “Learn more”; body says “Share the link” but does not ask the reader to take that action."
+        }
+      },
+      "longevity_score": 0.25555555555555554,
+      "angle_recurrence_score": 0.3333333333333333,
+      "creative_strength_score": 0.625,
+      "final_score": 0.34888888888888886,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-07-21T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1924272761575868",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://scribe.com/lp/documentation-sops"
+      ],
+      "media_assets": [
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/751870876_2016666065649179_6035128659468539269_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=IusTfDob3aEQ7kNvwHUPpTN&_nc_oc=AdoRBh-SDT0R-MpTBKh34dLh38klzW99Kp5rjlRUyfKC4ITv815eFFObQfSzCFiTvJk&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQGgAo6ParaM55T4AkV_yJsM0l-i3k-UyVYg0MQHK3q2eg&oe=6A83BB87",
+          "preview_url": null,
+          "position": 1
+        },
+        {
+          "kind": "image",
+          "source_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/752488793_883145651528028_2227541641861723063_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=YsdQVkjmzCkQ7kNvwGJbfS7&_nc_oc=AdoetGvHL0Ex_CVlI-ysspjCyxTDMo6ZxObA3y2ohL5HCmItOD0ZmRpf-ENz1thG_dw&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQFDRF3F-HbsNVcqsWyHFoZGsVsBWUSMxCd5TwtNHFvWcQ&oe=6A83C498",
+          "preview_url": null,
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "1155616497059211",
+      "competitor": "Scribe",
+      "page_id": "110376044484488",
+      "source_url": "https://www.facebook.com/ads/library/?id=1155616497059211",
+      "days_running": 10,
+      "annotation": {
+        "ad_id": "1155616497059211",
+        "primary_angle": "education_or_support",
+        "primary_angle_rationale": "The stated outcome is guidance to complete a task “without waiting for someone else to explain it.”",
+        "hook_clarity": {
+          "score": 70,
+          "rationale": "The testimonial opening and “guidance they need” make the learner-independence idea understandable."
+        },
+        "problem_promise_clarity": {
+          "score": 70,
+          "rationale": "It links waiting for explanations to guidance that enables task completion, but does not explain how the guidance is created."
+        },
+        "proof_credibility": {
+          "score": 52,
+          "rationale": "The attributed quote from “Eva B.” is customer evidence, but it lacks role, organization, or measurable detail."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only “Learn more” is supplied; it is understandable but nonspecific."
+        }
+      },
+      "longevity_score": 0.1111111111111111,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.5925,
+      "final_score": 0.3462777777777778,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-08-03T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1155616497059211",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://scribe.com/lp/knowledge-sharing"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQO96inV_rocvAirQpUuyiv-UiXhDIM_39rmD1WWWV9grctFjCTK_CQONyLulPcZNV2RFk6xS-8xn5EMILMgNP4UjqzRhBZ_lio3Ybka74zatA.mp4?_nc_cat=110&_nc_sid=b66105&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=y60ZfvZNh5MQ7kNvwHadZPM&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjI0OTAyMTQ3MjgwODQwNzYsImFzc2V0X2FnZV9kYXlzIjo2NSwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjQyLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=11ad5216e311c1f2&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC81MTQ3RDdFMjk2MkZERTdEMDZFRjYxMTBENTU3Nzc5Ml9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0NFNDQ4MkJFMUNCM0QzQ0I3REI2MEMwQ0M5MTQzMkJFX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbYqcHEybXsCBUCKAJDMywXQEVmZmZmZmYYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQG5Lt7k687AxCthSPlZMPdyfiIVfJNu58aA2LmZjS0GvA&oe=6A83D312",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/762943997_4353646651631877_5837617407456987578_n.jpg?_nc_cat=106&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=KJRv7IfQLKMQ7kNvwFI4Tku&_nc_oc=AdrTASdsKVpEr4jAFTemUvFprc9AYP8DZPaV48abcRDEhtCZ3sMpl2zbbDWQ5wydr60&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQEsf6g6pHxIaKkRsJB5Yg8leuF3YuqpdtWH_Ecp1s9WvA&oe=6A83E6E0",
+          "position": 1
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQNeRE4LhF_xarGGsW4w2Ugc-nwTTCfqI-ckbpixAfQZZp1aY0dNf4_G7M8JwNrgFZobvRCq8PM96A1JNgokxy9MLxq6PFLGiIiupkWOk_QdIw.mp4?_nc_cat=107&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=Qh4VdvpMpVIQ7kNvwFe9mS2&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE2MTc5MTA0NDkyNzUxNjgsImFzc2V0X2FnZV9kYXlzIjo2NSwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjQyLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=c8deb8b63e723667&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9DNTQ1MEZCQzI5NDQyRERDQjc5N0Q1NDQ0RUEyQjdCQ19tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzY5NDBFQUQ1NUQxMkI0NkVFOTQ2Nzg1Q0REODA1NDg4X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbAhNyZ5N7fBRUCKAJDMywXQEVmZmZmZmYYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQGgIRWmgXmryBkdBWt_XI1A_qat4PZkJzHmo7PwGIKHLA&oe=6A83B8AD",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/763646684_2060988821184428_5216374790183320090_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=GP5zKH2KHjUQ7kNvwGaDFNn&_nc_oc=AdqDulBKq0XDf3H_c-xWZHEEMThtfKilByO8C0xAbbAXr_DWHvvbZkexFejqblt5CgI&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQE5vBaVR-zdV2OgxRexzD83ZZtJ4mzgl28u-_7_NoxAYg&oe=6A83B688",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "ad_id": "1745802179788679",
+      "competitor": "Scribe",
+      "page_id": "110376044484488",
+      "source_url": "https://www.facebook.com/ads/library/?id=1745802179788679",
+      "days_running": 3,
+      "annotation": {
+        "ad_id": "1745802179788679",
+        "primary_angle": "education_or_support",
+        "primary_angle_rationale": "The stated outcome is guidance to complete a task “without waiting for someone else to explain it.”",
+        "hook_clarity": {
+          "score": 70,
+          "rationale": "The testimonial opening and “guidance they need” make the learner-independence idea understandable."
+        },
+        "problem_promise_clarity": {
+          "score": 70,
+          "rationale": "It links waiting for explanations to guidance that enables task completion, but does not explain how the guidance is created."
+        },
+        "proof_credibility": {
+          "score": 52,
+          "rationale": "The attributed quote from “Eva B.” is customer evidence, but it lacks role, organization, or measurable detail."
+        },
+        "cta_clarity": {
+          "score": 45,
+          "rationale": "Only “Learn more” is supplied; it is understandable but nonspecific."
+        }
+      },
+      "longevity_score": 0.03333333333333333,
+      "angle_recurrence_score": 0.6666666666666666,
+      "creative_strength_score": 0.5925,
+      "final_score": 0.3035,
+      "creative_format": "carousel",
+      "ad_delivery_start_time": "2026-08-10T07:00:00+00:00",
+      "ad_delivery_stop_time": "2026-08-13T07:00:00+00:00",
+      "provenance": {
+        "provider": "firecrawl",
+        "api_version": "v2",
+        "source_url": "https://www.facebook.com/ads/library/?id=1745802179788679",
+        "retrieved_at": "2026-08-13T17:24:54.581319Z",
+        "country": "US",
+        "lookback_days": 90
+      },
+      "cta_texts": [
+        "Learn more",
+        "Learn More"
+      ],
+      "destination_urls": [
+        "https://scribe.com/lp/knowledge-sharing"
+      ],
+      "media_assets": [
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQO96inV_rocvAirQpUuyiv-UiXhDIM_39rmD1WWWV9grctFjCTK_CQONyLulPcZNV2RFk6xS-8xn5EMILMgNP4UjqzRhBZ_lio3Ybka74zatA.mp4?_nc_cat=110&_nc_sid=b66105&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=y60ZfvZNh5MQ7kNvwHadZPM&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjI0OTAyMTQ3MjgwODQwNzYsImFzc2V0X2FnZV9kYXlzIjo2NSwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjQyLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=11ad5216e311c1f2&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC81MTQ3RDdFMjk2MkZERTdEMDZFRjYxMTBENTU3Nzc5Ml9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0NFNDQ4MkJFMUNCM0QzQ0I3REI2MEMwQ0M5MTQzMkJFX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbYqcHEybXsCBUCKAJDMywXQEVmZmZmZmYYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQG5Lt7k687AxCthSPlZMPdyfiIVfJNu58aA2LmZjS0GvA&oe=6A83D312",
+          "preview_url": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.35426-6/767334198_2581155755664781_2368132011828718512_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=Wa2ubPKb5eMQ7kNvwGQ7Eom&_nc_oc=Adoy5qLzRxObRXwl0p_j_kpGeJYy2NJSZGA4eoof9GxLPkDCouvauJDEo7qd71iJSaA&_nc_zt=14&_nc_ht=scontent-lax3-1.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQHPW5o7jwMvBNcI3gUCK9uTeMAu3WmB6h06cv0AmwlOIw&oe=6A83D8E8",
+          "position": 1
+        },
+        {
+          "kind": "video",
+          "source_url": "https://video-lax3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQNeRE4LhF_xarGGsW4w2Ugc-nwTTCfqI-ckbpixAfQZZp1aY0dNf4_G7M8JwNrgFZobvRCq8PM96A1JNgokxy9MLxq6PFLGiIiupkWOk_QdIw.mp4?_nc_cat=107&_nc_sid=b66105&_nc_ht=video-lax3-2.xx.fbcdn.net&_nc_ohc=Qh4VdvpMpVIQ7kNvwFe9mS2&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE2MTc5MTA0NDkyNzUxNjgsImFzc2V0X2FnZV9kYXlzIjo2NSwidmlfdXNlY2FzZV9pZCI6MTA3OTksImR1cmF0aW9uX3MiOjQyLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=c8deb8b63e723667&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9DNTQ1MEZCQzI5NDQyRERDQjc5N0Q1NDQ0RUEyQjdCQ19tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzY5NDBFQUQ1NUQxMkI0NkVFOTQ2Nzg1Q0REODA1NDg4X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbAhNyZ5N7fBRUCKAJDMywXQEVmZmZmZmYYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZd6oAQA&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&_nc_zt=28&oh=00_AQGgIRWmgXmryBkdBWt_XI1A_qat4PZkJzHmo7PwGIKHLA&oe=6A83B8AD",
+          "preview_url": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.35426-6/768306564_2044520736155130_8042519031099026804_n.jpg?_nc_cat=106&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=n6C7ZupEmD4Q7kNvwGbdZvS&_nc_oc=AdqoDlUQ3IwkV4Si1yWh7E0S4itKvt3KeV02u2S9Hc7f5XqWpHfu3zHam7dtinUF7eA&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=PXBFv5iNk319telXJYI_rg&_nc_ss=7b289&oh=00_AQFtZB30Kfsz6sGa29xW-RO0MSxd3sx3W5XTpv09R51XIw&oe=6A83E695",
+          "position": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,694 @@
+{
+  "run_id": "20260813T172454Z-c0199f2a",
+  "status": "complete",
+  "storyboard_complete": true,
+  "storyboard_image_summary": "complete: 5 of 5 frames rendered",
+  "selection_claim": "Highest-scoring observed proxy within the configured competitors, country, and lookback window.",
+  "input": {
+    "competitors": [
+      "Scribe",
+      "Loom",
+      "Camtasia",
+      "WalkMe"
+    ],
+    "lookback_days": 90,
+    "country": "US",
+    "max_ads_per_competitor": 10,
+    "provider": "firecrawl"
+  },
+  "retrieval": {
+    "provider": "firecrawl",
+    "retrieved_at": "2026-08-13T17:24:54.581319+00:00",
+    "country": "US",
+    "lookback_days": 90,
+    "max_ads_per_competitor": 10,
+    "page_resolutions": [
+      {
+        "competitor": "Scribe",
+        "page_id": "110376044484488",
+        "public_url": "https://www.facebook.com/ScribeHow",
+        "accepted_page_ids": [
+          "110376044484488"
+        ]
+      },
+      {
+        "competitor": "Loom",
+        "page_id": "115407078489594",
+        "public_url": "https://www.facebook.com/Atlassian",
+        "accepted_page_ids": [
+          "115407078489594"
+        ]
+      },
+      {
+        "competitor": "Camtasia",
+        "page_id": "14531695471",
+        "public_url": "https://www.facebook.com/TechSmithCamtasia",
+        "accepted_page_ids": [
+          "14531695471"
+        ]
+      },
+      {
+        "competitor": "WalkMe",
+        "page_id": "180728395378883",
+        "public_url": "https://www.facebook.com/WalkMe",
+        "accepted_page_ids": [
+          "180728395378883",
+          "652803181257722"
+        ]
+      }
+    ],
+    "requests": [
+      {
+        "competitor": "Scribe",
+        "page_id": "110376044484488",
+        "endpoint": "https://api.firecrawl.dev/v2/scrape",
+        "country": "US",
+        "platform": "FACEBOOK",
+        "requested_limit": 10,
+        "pages_fetched": 1,
+        "raw_items_received": 30,
+        "provider": "firecrawl",
+        "search_url": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&q=Scribe&search_type=keyword_exact_phrase",
+        "scrape_id": "019ffc27-cf03-726f-a151-3b4714f9ef70",
+        "credits_used": 1
+      },
+      {
+        "competitor": "Loom",
+        "page_id": "115407078489594",
+        "endpoint": "https://api.firecrawl.dev/v2/scrape",
+        "country": "US",
+        "platform": "FACEBOOK",
+        "requested_limit": 10,
+        "pages_fetched": 1,
+        "raw_items_received": 30,
+        "provider": "firecrawl",
+        "search_url": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&q=Loom&search_type=keyword_exact_phrase",
+        "scrape_id": "019ffc27-ced0-732d-ba11-48c2575f65b5",
+        "credits_used": 1
+      },
+      {
+        "competitor": "Camtasia",
+        "page_id": "14531695471",
+        "endpoint": "https://api.firecrawl.dev/v2/scrape",
+        "country": "US",
+        "platform": "FACEBOOK",
+        "requested_limit": 10,
+        "pages_fetched": 1,
+        "raw_items_received": 30,
+        "provider": "firecrawl",
+        "search_url": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&q=Camtasia&search_type=keyword_exact_phrase",
+        "scrape_id": "019ffc27-cf14-714d-b34e-9ad1a4381aab",
+        "credits_used": 1
+      },
+      {
+        "competitor": "WalkMe",
+        "page_id": "180728395378883",
+        "endpoint": "https://api.firecrawl.dev/v2/scrape",
+        "country": "US",
+        "platform": "FACEBOOK",
+        "requested_limit": 10,
+        "pages_fetched": 1,
+        "raw_items_received": 30,
+        "provider": "firecrawl",
+        "search_url": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&q=WalkMe&search_type=keyword_exact_phrase",
+        "scrape_id": "019ffc27-cf08-70ad-b8e5-26c7b089afce",
+        "credits_used": 1
+      }
+    ],
+    "candidate_count": 29,
+    "exclusions": [
+      {
+        "competitor": "Scribe",
+        "ad_id": "1358467153012075",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "828442756343878",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "2032977153968638",
+        "reason": "ad was not delivered on Facebook"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "955435200797043",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "1341149961487449",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "980319234639837",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "2156427221963298",
+        "reason": "ad was not delivered on Facebook"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "26768865352740628",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "1067149619128836",
+        "reason": "ad was not delivered on Facebook"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "4456852017893030",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "1604419377420502",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "1314113637223274",
+        "reason": "ad was not delivered on Facebook"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "2679719599088443",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "2117764945467968",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "2445190129288258",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "2191532248313896",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "1834047677568092",
+        "reason": "ad was not delivered on Facebook"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "2191322694949356",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "1784298616316839",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "1516636373222694",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Scribe",
+        "ad_id": "2079934112799222",
+        "reason": "advertiser page ID is not in the configured allowlist: 110376044484488"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1537858748128096",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1250379423112976",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1592334671859757",
+        "reason": "ad_delivery_start_time is outside the configured lookback window"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1254289353255858",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "835885472933505",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "2661141507612765",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "925696387011243",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "2154803328673606",
+        "reason": "ad_delivery_start_time is outside the configured lookback window"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "951093063978629",
+        "reason": "ad_delivery_start_time is outside the configured lookback window"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1859336618018801",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1543721660497198",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "941243545582412",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1080411747671915",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "27496355833328357",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "2500939933612497",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1305573958304623",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1581055933728833",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1584928029729347",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "2026834761265350",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1373253928058035",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "25180988071597815",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1514191080185244",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "25731409443201655",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "36556825290598512",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "792477816607840",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1319127286736150",
+        "reason": "ad_delivery_start_time is outside the configured lookback window"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "4514715218748690",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1663579791557860",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1987379228554724",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "Loom",
+        "ad_id": "1419890313283783",
+        "reason": "advertiser page ID is not in the configured allowlist: 115407078489594"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "1408417684482043",
+        "reason": "advertiser page ID is not in the configured allowlist: 180728395378883, 652803181257722"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "1282683117217893",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "1016658470744731",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "1323471603185086",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "1325890966303155",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "2053545088574505",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "1525147615956932",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "2687619391632166",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "1512826043626109",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "1710870500100502",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "2576669752783892",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "999071659382997",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "1353237916728386",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "4297516230483226",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "1560492759125308",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "4356925691215241",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "1909017593117955",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "842294668568061",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "969567182581018",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "1319631106266556",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "Camtasia",
+        "ad_id": "4468456750103872",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "1016987837704054",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "2236761583804621",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "1311404944499262",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "985516594117647",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "1489017412552319",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "1485315262781094",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "2137114610410875",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "1484772506784046",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "1021752713839547",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "833406746231391",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "2120683008828376",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "2060820101275027",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "2239884887410265",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "1300789718796670",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "1322715496278524",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "2481356175711798",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "2270868807060255",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "1857607075408797",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      },
+      {
+        "competitor": "WalkMe",
+        "ad_id": "873476218853270",
+        "reason": "candidate exceeds the per-competitor limit of 10"
+      }
+    ]
+  },
+  "models": {
+    "candidate_annotation": "gpt-5.6-terra",
+    "winner_analysis": "gpt-5.6-terra",
+    "storyboard_images": "gpt-image-2"
+  },
+  "guidde_brand_context": {
+    "context_id": "guidde-website-2026-08-13",
+    "reviewed_at": "2026-08-13",
+    "sources": [
+      {
+        "name": "Guidde homepage",
+        "url": "https://www.guidde.com/"
+      },
+      {
+        "name": "Guidde public Webflow stylesheet",
+        "url": "https://cdn.prod.website-files.com/610004329b339defd1cf0578/css/guidde.webflow.shared.9940f78d2.min.css"
+      },
+      {
+        "name": "Guidde Create",
+        "url": "https://www.guidde.com/guidde-create"
+      },
+      {
+        "name": "Guidde pricing",
+        "url": "https://www.guidde.com/pricing-v1"
+      },
+      {
+        "name": "Guidde Broadcast for employees",
+        "url": "https://www.guidde.com/broadcast-for-employees"
+      },
+      {
+        "name": "Guidde Broadcast for customers",
+        "url": "https://www.guidde.com/broadcast-for-your-customers"
+      },
+      {
+        "name": "Guidde media kit",
+        "url": "https://www.guidde.com/media-kit"
+      }
+    ]
+  },
+  "winner_visual_evidence": {
+    "status": "available",
+    "attempted_asset_count": 1,
+    "limitations": [],
+    "images": [
+      {
+        "evidence_id": "visual-01",
+        "source_media_kind": "image",
+        "source_url": "https://scontent-lga3-1.xx.fbcdn.net/v/t39.35426-6/722934913_999025352832450_1919202912597772389_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=jdr3XXXEsGMQ7kNvwGJHW-V&_nc_oc=AdqOTPUGbwUIuyvG0EeOr07cLM5TArhPmjk6oeRaG1zV301DL-Ang3X7lxjIckrZsJw&_nc_zt=14&_nc_ht=scontent-lga3-1.xx&_nc_gid=2VXy_3tV1MlPT8i7E-cU4g&_nc_ss=7b2cf&oh=00_AQEV3rRyMFiJuXlgEeDOMH5X6Mm8qQvMaqbWdt-Nhk2tsg&oe=6A83C4DC",
+        "source_position": 1,
+        "frame_time_seconds": null,
+        "mime_type": "image/png",
+        "extension": "png",
+        "byte_size": 1739601,
+        "sha256": "0aafc0f21eca391b15bcb04d87103f7371defb2f21685460bc7d3a72cdd03363",
+        "filename": "source-media/visual-01.png"
+      }
+    ]
+  },
+  "winner": {
+    "ad_id": "1364911222183708",
+    "page_id": "180728395378883",
+    "competitor": "WalkMe",
+    "source_url": "https://www.facebook.com/ads/library/?id=1364911222183708",
+    "final_score": 0.7197777777777777
+  },
+  "image_results": [
+    {
+      "shot_number": 1,
+      "model_id": "gpt-image-2",
+      "status": "rendered",
+      "filename": "images/shot-01.png",
+      "error": null
+    },
+    {
+      "shot_number": 2,
+      "model_id": "gpt-image-2",
+      "status": "rendered",
+      "filename": "images/shot-02.png",
+      "error": null
+    },
+    {
+      "shot_number": 3,
+      "model_id": "gpt-image-2",
+      "status": "rendered",
+      "filename": "images/shot-03.png",
+      "error": null
+    },
+    {
+      "shot_number": 4,
+      "model_id": "gpt-image-2",
+      "status": "rendered",
+      "filename": "images/shot-04.png",
+      "error": null
+    },
+    {
+      "shot_number": 5,
+      "model_id": "gpt-image-2",
+      "status": "rendered",
+      "filename": "images/shot-05.png",
+      "error": null
+    }
+  ],
+  "workflow_nodes": [
+    "validate_input",
+    "fetch_ads",
+    "annotate_and_rank",
+    "analyze_winner",
+    "render_and_write"
+  ],
+  "artifacts": {
+    "ranking": "ranking.json",
+    "winning_ad": "winning-ad.md",
+    "creative_brief": "creative-brief.md",
+    "storyboard": "storyboard.md",
+    "images_directory": "images",
+    "source_media_directory": "source-media"
+  }
+}
