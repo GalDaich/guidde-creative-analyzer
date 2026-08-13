@@ -23,7 +23,7 @@ uv run guidde-creative-analyzer validate-config --provider firecrawl --lookback-
 uv run guidde-creative-analyzer run --provider firecrawl --lookback-days <days>
 ```
 
-Show the `Artifacts written: artifacts/<run-id>` message and the final image status. If the run is partial or failed, describe it honestly and do not use it as the completed submission run.
+Point out that the minimal CLI progress lines come from real LangGraph task events, including the longer five-image rendering step. Show the `Artifacts written: artifacts/<run-id>` message and the final image status. If the run is partial or failed, describe it honestly and do not use it as the completed submission run.
 
 ## 5. Inspect artifacts — 90–150 seconds
 

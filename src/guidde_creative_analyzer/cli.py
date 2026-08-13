@@ -23,6 +23,14 @@ from guidde_creative_analyzer.ranking import annotate_candidates_with_openai
 from guidde_creative_analyzer.retrieval import AdRetrievalError, fetch_ads
 from guidde_creative_analyzer.workflow import WorkflowDependencies, run_workflow
 
+PROGRESS_STEPS = {
+    "validate_input": (1, "Validate input"),
+    "fetch_ads": (2, "Fetch and normalize ads"),
+    "annotate_and_rank": (3, "Annotate and rank candidates"),
+    "analyze_winner": (4, "Analyze winner and plan creative"),
+    "render_and_write": (5, "Render five storyboard images and write artifacts"),
+}
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -93,6 +101,16 @@ def _provider_argument(value: str) -> RetrievalProvider:
 
 def _configuration_error(error: ValidationError | ValueError) -> str:
     return validation_messages(error) if isinstance(error, ValidationError) else str(error)
+
+
+def _print_progress(node: str, status: str) -> None:
+    step, label = PROGRESS_STEPS.get(
+        node,
+        ("?", node.replace("_", " ").capitalize()),
+    )
+    symbol = {"started": "→", "completed": "✓", "failed": "✗"}[status]
+    suffix = "..." if status == "started" else ""
+    print(f"{symbol} [{step}/5] {label}{suffix}", file=sys.stderr, flush=True)
 
 
 def validate_config(args: argparse.Namespace) -> int:
@@ -174,7 +192,7 @@ def run(args: argparse.Namespace) -> int:
     )
     try:
         with langsmith_tracing_context(config):
-            result = run_workflow(run_input, dependencies)
+            result = run_workflow(run_input, dependencies, progress=_print_progress)
     except Exception as error:
         print(f"Workflow failed: {error}", file=sys.stderr)
         return 1

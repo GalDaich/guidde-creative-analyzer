@@ -30,6 +30,7 @@ from guidde_creative_analyzer.retrieval import AdCandidate, RetrievalResult
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 AdFetcher = Callable[[RunInput], RetrievalResult]
+ProgressReporter = Callable[[str, Literal["started", "completed", "failed"]], None]
 
 
 class StoryboardImageResult(BaseModel):
@@ -192,29 +193,55 @@ def run_workflow(
     dependencies: WorkflowDependencies,
     *,
     run_id: str | None = None,
+    progress: ProgressReporter | None = None,
 ) -> WorkflowState:
     resolved_run_id = run_id or _new_run_id()
     workflow = build_workflow(dependencies)
-    return workflow.invoke(
-        {
+    initial_state: WorkflowState = {
+        "run_id": resolved_run_id,
+        "run_input": run_input,
+        "node_history": [],
+    }
+    graph_config = {
+        "run_name": "guidde-creative-analyzer",
+        "tags": ["guidde-creative-analyzer", "fixed-workflow"],
+        "metadata": {
             "run_id": resolved_run_id,
-            "run_input": run_input,
-            "node_history": [],
+            "competitors": [item.value for item in run_input.competitors],
+            "country": run_input.country,
+            "lookback_days": run_input.lookback_days,
+            "provider": run_input.provider.value,
+            "text_model": dependencies.text_model,
+            "image_model": dependencies.image_model,
         },
-        {
-            "run_name": "guidde-creative-analyzer",
-            "tags": ["guidde-creative-analyzer", "fixed-workflow"],
-            "metadata": {
-                "run_id": resolved_run_id,
-                "competitors": [item.value for item in run_input.competitors],
-                "country": run_input.country,
-                "lookback_days": run_input.lookback_days,
-                "provider": run_input.provider.value,
-                "text_model": dependencies.text_model,
-                "image_model": dependencies.image_model,
-            },
-        },
-    )
+    }
+    if progress is None:
+        return workflow.invoke(initial_state, graph_config)
+
+    final_state: WorkflowState | None = None
+    for event in workflow.stream(
+        initial_state,
+        graph_config,
+        stream_mode=("tasks", "values"),
+        version="v2",
+    ):
+        if event["type"] == "values":
+            final_state = event["data"]
+            continue
+        if event["type"] != "tasks":
+            continue
+
+        task = event["data"]
+        if "result" not in task:
+            progress(task["name"], "started")
+        elif task["error"] is None:
+            progress(task["name"], "completed")
+        else:
+            progress(task["name"], "failed")
+
+    if final_state is None:
+        raise RuntimeError("workflow finished without returning state")
+    return final_state
 
 
 def _validate_retrieval_scope(

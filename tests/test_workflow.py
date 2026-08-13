@@ -170,6 +170,7 @@ def winner_analysis() -> WinnerAnalysis:
 class WorkflowTests(unittest.TestCase):
     def test_graph_order_state_and_exactly_five_render_calls(self) -> None:
         events: list[str] = []
+        progress_events: list[tuple[str, str]] = []
 
         def fetcher(run_input: RunInput) -> RetrievalResult:
             events.append("fetch")
@@ -205,6 +206,7 @@ class WorkflowTests(unittest.TestCase):
                     text_model="gpt-5.6-terra",
                 ),
                 run_id="graph-order",
+                progress=lambda node, status: progress_events.append((node, status)),
             )
 
         self.assertEqual(
@@ -233,6 +235,21 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(result["storyboard_complete"])
         self.assertEqual(len(result["analysis"].shot_plans), 5)
         self.assertEqual(len(result["image_results"]), 5)
+        self.assertEqual(
+            progress_events,
+            [
+                ("validate_input", "started"),
+                ("validate_input", "completed"),
+                ("fetch_ads", "started"),
+                ("fetch_ads", "completed"),
+                ("annotate_and_rank", "started"),
+                ("annotate_and_rank", "completed"),
+                ("analyze_winner", "started"),
+                ("analyze_winner", "completed"),
+                ("render_and_write", "started"),
+                ("render_and_write", "completed"),
+            ],
+        )
 
     def test_exact_five_shot_schema_rejects_four(self) -> None:
         payload = winner_analysis().model_dump()

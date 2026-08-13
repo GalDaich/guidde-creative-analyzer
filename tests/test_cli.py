@@ -1,8 +1,12 @@
 import contextlib
 import io
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
-from guidde_creative_analyzer.cli import build_parser, main
+from pydantic import SecretStr
+
+from guidde_creative_analyzer.cli import _print_progress, build_parser, main
 
 
 class CliTests(unittest.TestCase):
@@ -44,6 +48,60 @@ class CliTests(unittest.TestCase):
         self.assertEqual(exit_context.exception.code, 0)
         self.assertIn("--competitor NAME", stdout.getvalue())
         self.assertIn("--lookback-days LOOKBACK_DAYS", stdout.getvalue())
+
+    def test_progress_output_is_minimal_and_identifies_graph_step(self) -> None:
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            _print_progress("fetch_ads", "started")
+            _print_progress("fetch_ads", "completed")
+
+        self.assertEqual(
+            stderr.getvalue().splitlines(),
+            [
+                "→ [2/5] Fetch and normalize ads...",
+                "✓ [2/5] Fetch and normalize ads",
+            ],
+        )
+
+    def test_run_wires_graph_progress_to_the_cli(self) -> None:
+        config = SimpleNamespace(
+            openai_api_key=SecretStr("fake-openai-key"),
+            openai_text_model="gpt-5.6-terra",
+            credential_for=lambda provider: "fake-provider-key",
+        )
+
+        def fake_workflow(run_input, dependencies, *, progress):
+            progress("validate_input", "started")
+            progress("validate_input", "completed")
+            return {
+                "artifact_directory": "artifacts/test-run",
+                "storyboard_complete": True,
+            }
+
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with (
+            patch(
+                "guidde_creative_analyzer.cli.AppConfig",
+                return_value=config,
+            ),
+            patch(
+                "guidde_creative_analyzer.cli.langsmith_tracing_context",
+                return_value=contextlib.nullcontext(),
+            ),
+            patch(
+                "guidde_creative_analyzer.cli.run_workflow",
+                side_effect=fake_workflow,
+            ),
+            contextlib.redirect_stdout(stdout),
+            contextlib.redirect_stderr(stderr),
+        ):
+            exit_code = main(["run", "--competitor", "Scribe"])
+
+        self.assertEqual(exit_code, 0)
+        self.assertIn("→ [1/5] Validate input...", stderr.getvalue())
+        self.assertIn("✓ [1/5] Validate input", stderr.getvalue())
+        self.assertIn("Artifacts written: artifacts/test-run", stdout.getvalue())
 
 
 if __name__ == "__main__":
