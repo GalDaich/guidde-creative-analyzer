@@ -1,3 +1,4 @@
+from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -18,6 +19,23 @@ from guidde_creative_analyzer.registry import (
 )
 
 
+class RetrievalProvider(StrEnum):
+    FIRECRAWL = "firecrawl"
+    META_AD_LIBRARY = "meta_ad_library"
+
+
+def resolve_retrieval_provider(value: str) -> RetrievalProvider:
+    normalized = value.strip().casefold()
+    if normalized == "meta_add_library":
+        normalized = RetrievalProvider.META_AD_LIBRARY.value
+    try:
+        return RetrievalProvider(normalized)
+    except ValueError as error:
+        raise ValueError(
+            "unsupported provider; choose firecrawl or meta_ad_library"
+        ) from error
+
+
 class RunInput(BaseModel):
     """User-controlled inputs plus the fixed comparison scope."""
 
@@ -27,6 +45,7 @@ class RunInput(BaseModel):
     lookback_days: Annotated[int, Field(gt=0)] | None = None
     country: Literal["US"] = "US"
     max_ads_per_competitor: Literal[10] = 10
+    provider: RetrievalProvider = RetrievalProvider.FIRECRAWL
 
     model_config = ConfigDict(extra="forbid")
 
@@ -50,10 +69,40 @@ class RunInput(BaseModel):
         return tuple(normalized)
 
 
-class AppConfig(BaseSettings):
-    """Environment-backed provider configuration; secrets remain redacted."""
+class RetrievalConfig(BaseSettings):
+    """Retrieval credentials; only the explicitly selected key is required."""
 
-    meta_access_token: Annotated[SecretStr, Field(min_length=1)]
+    firecrawl_api_key: Annotated[SecretStr, Field(min_length=1)] | None = None
+    meta_access_token: Annotated[SecretStr, Field(min_length=1)] | None = None
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        env_ignore_empty=True,
+        extra="ignore",
+    )
+
+    def credential_for(self, provider: RetrievalProvider) -> str:
+        credential = (
+            self.firecrawl_api_key
+            if provider is RetrievalProvider.FIRECRAWL
+            else self.meta_access_token
+        )
+        if credential is None:
+            variable = (
+                "FIRECRAWL_API_KEY"
+                if provider is RetrievalProvider.FIRECRAWL
+                else "META_ACCESS_TOKEN"
+            )
+            raise ValueError(
+                f"{variable} is required when provider={provider.value}"
+            )
+        return credential.get_secret_value()
+
+
+class AppConfig(RetrievalConfig):
+    """Environment-backed workflow configuration; secrets remain redacted."""
+
     openai_api_key: Annotated[SecretStr, Field(min_length=1)]
     openai_text_model: Annotated[str, Field(min_length=1)]
     langsmith_tracing: bool = False
@@ -74,19 +123,6 @@ class AppConfig(BaseSettings):
                 "LANGSMITH_API_KEY is required when LANGSMITH_TRACING is enabled"
             )
         return self
-
-
-class MetaConfig(BaseSettings):
-    """The only credential needed by the Phase 2 retrieval command."""
-
-    meta_access_token: Annotated[SecretStr, Field(min_length=1)]
-
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        env_ignore_empty=True,
-        extra="ignore",
-    )
 
 
 def validation_messages(error: ValidationError) -> str:

@@ -153,6 +153,8 @@ def annotate_candidates_with_openai(
                 "link_captions": candidate.link_captions,
                 "link_descriptions": candidate.link_descriptions,
                 "link_titles": candidate.link_titles,
+                "cta_texts": candidate.cta_texts,
+                "destination_urls": candidate.destination_urls,
             }
             for candidate in candidate_batch
         ]

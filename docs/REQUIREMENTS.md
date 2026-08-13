@@ -8,9 +8,9 @@ This document translates the Guidde AI Builder take-home brief into a small impl
 | --- | --- | --- |
 | R1 | Accept one or more competitor names as input. | CLI input schema and a documented example. |
 | R2 | Support Scribe, Loom, Camtasia, and WalkMe. | Deterministic page registry and a run covering the configured competitors. |
-| R3 | Resolve page IDs internally. | Registry lookup, alias handling, and returned-page verification. |
+| R3 | Resolve advertiser page IDs internally. | Provider-specific registry lookup, alias handling, and returned-page verification. |
 | R4 | Support an optional `lookback_days` value. | Input metadata and deterministic filtering by `ad_delivery_start_time`. |
-| R5 | Search the Meta Ad Library API. | Source metadata, request scope, ad IDs, page IDs, and source URLs in the run output. |
+| R5 | Search public Meta Ad Library evidence using an allowed retrieval service. | Explicit provider input plus source metadata, request scope, ad IDs, page IDs, and source URLs in the run output. |
 | R6 | Restrict the default research market to the US. | `country=US` in configuration and run metadata, with rationale in the design documentation. |
 | R7 | Retrieve up to ten ads per competitor. | Per-competitor cap, total candidate count, and pagination stop condition. |
 | R8 | Include image, video, and carousel ads. | Format normalization and format visible in ranking output. |
@@ -43,7 +43,7 @@ The following are intentionally excluded because the brief does not evaluate the
 - database persistence or multi-user state;
 - deployment, CI/CD, or production infrastructure;
 - an autonomous agent, tool-using loop, or multi-agent system;
-- scraping or a second ad-data provider;
+- automatic provider fallback or a generalized scraping platform;
 - actual ad-performance attribution;
 - actual video generation or video editing;
 - production-grade retries, queues, caching, and rate-limit management;
@@ -53,5 +53,4 @@ Lightweight validation and one real end-to-end run are still required to establi
 
 ## Definition of done
 
-The requirements are satisfied when a clean clone can be configured with the documented credentials, execute the fixed graph for the supported competitors, produce traceable ranking and creative artifacts from a real Meta run, optionally emit LangSmith traces, and reproduce the selected output used in the demo.
-
+The requirements are satisfied when a clean clone can be configured with the documented credentials, explicitly select a retrieval provider, execute the fixed graph for the supported competitors, produce traceable ranking and creative artifacts from real Meta Ad Library evidence, optionally emit LangSmith traces, and reproduce the selected output used in the demo.

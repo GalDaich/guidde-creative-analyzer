@@ -31,6 +31,8 @@ class WinnerEvidenceField(StrEnum):
     LINK_CAPTION = "link_caption"
     LINK_DESCRIPTION = "link_description"
     LINK_TITLE = "link_title"
+    CTA_TEXT = "cta_text"
+    DESTINATION_URL = "destination_url"
     CREATIVE_FORMAT = "creative_format"
     DELIVERY_DATES = "delivery_dates"
     DAYS_RUNNING = "days_running"
@@ -182,6 +184,8 @@ def analyze_winner_with_openai(
             "link_captions": candidate.link_captions,
             "link_descriptions": candidate.link_descriptions,
             "link_titles": candidate.link_titles,
+            "cta_texts": candidate.cta_texts,
+            "destination_urls": candidate.destination_urls,
             "visual_evidence_available": False,
         },
         "model_annotation": ranked_candidate.annotation.model_dump(mode="json"),

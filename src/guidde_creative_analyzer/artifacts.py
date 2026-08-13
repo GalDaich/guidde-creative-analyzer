@@ -65,6 +65,7 @@ def write_run_artifacts(
         "selection_claim": PROXY_STATEMENT,
         "input": run_input.model_dump(mode="json"),
         "retrieval": {
+            "provider": retrieval.provider.value,
             "retrieved_at": retrieval.retrieved_at.isoformat(),
             "country": retrieval.country,
             "lookback_days": retrieval.lookback_days,
@@ -163,6 +164,8 @@ def _ranking_candidates_with_provenance(
                     else None
                 ),
                 "provenance": source.provenance.model_dump(mode="json"),
+                "cta_texts": list(source.cta_texts),
+                "destination_urls": list(source.destination_urls),
             }
         )
     return output
@@ -199,6 +202,7 @@ def _winning_ad_markdown(
         f"- Country: {winner.provenance.country}",
         f"- Lookback days: {winner.provenance.lookback_days or 'unbounded'}",
         f"- Creative format field: {winner.creative_format.value}",
+        f"- Retrieval provider: {winner.provenance.provider.value}",
         f"- Delivery start: {winner.ad_delivery_start_time.isoformat()}",
         f"- Observed days running: {winner.days_running}",
         f"- Deterministic final score: {ranked.final_score:.6f}",

@@ -24,7 +24,7 @@ Accepted decisions for the Guidde take-home. New design changes should be added 
 
 ## D-003 — Use only the Meta Ad Library API
 
-**Status:** Accepted
+**Status:** Superseded by D-012
 
 **Decision:** Use the Meta Ad Library API as the only live ad source.
 
@@ -112,3 +112,12 @@ Accepted decisions for the Guidde take-home. New design changes should be added 
 
 **Consequence:** Generated runs are local by default. A reviewed real-run output can be committed intentionally for the final submission.
 
+## D-012 — Select Firecrawl or Meta explicitly at the retrieval boundary
+
+**Status:** Accepted
+
+**Decision:** Add a CLI provider selector for `firecrawl` and `meta_ad_library`. Firecrawl scrapes the public Meta Ad Library UI and is the default while direct Meta API access is pending. The selected provider must return the same normalized retrieval contract; there is no automatic fallback.
+
+**Rationale:** The brief explicitly permits external services and scrapers. Firecrawl currently provides reproducible access to the underlying public Meta evidence, while direct Meta API access is blocked by account review. Explicit selection keeps failures and provenance honest without changing the fixed graph or adding a generalized provider framework.
+
+**Consequence:** Firecrawl parses structured Meta records embedded in rendered HTML and applies a deterministic advertiser-identity allowlist. Meta retains its direct API adapter. Each run records its provider, requires only that provider's credential, and fails visibly rather than switching sources.

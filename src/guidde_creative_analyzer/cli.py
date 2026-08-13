@@ -8,8 +8,10 @@ from pydantic import ValidationError
 from guidde_creative_analyzer.config import (
     AppConfig,
     DEFAULT_COMPETITORS,
-    MetaConfig,
+    RetrievalConfig,
+    RetrievalProvider,
     RunInput,
+    resolve_retrieval_provider,
     validation_messages,
 )
 from guidde_creative_analyzer.creative import (
@@ -18,7 +20,7 @@ from guidde_creative_analyzer.creative import (
 )
 from guidde_creative_analyzer.observability import langsmith_tracing_context
 from guidde_creative_analyzer.ranking import annotate_candidates_with_openai
-from guidde_creative_analyzer.retrieval import MetaRetrievalError, fetch_meta_ads
+from guidde_creative_analyzer.retrieval import AdRetrievalError, fetch_ads
 from guidde_creative_analyzer.workflow import WorkflowDependencies, run_workflow
 
 
@@ -40,7 +42,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     retrieve = subparsers.add_parser(
         "retrieve-ads",
-        help="retrieve and normalize Meta ads; requires META_ACCESS_TOKEN",
+        help="retrieve and normalize Meta ads with the selected provider",
     )
     _add_retrieval_inputs(retrieve)
 
@@ -53,6 +55,16 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _add_retrieval_inputs(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--provider",
+        type=_provider_argument,
+        default=RetrievalProvider.FIRECRAWL,
+        metavar="{firecrawl,meta_ad_library}",
+        help=(
+            "retrieval provider (default: firecrawl); meta_add_library is "
+            "accepted as an alias"
+        ),
+    )
     parser.add_argument(
         "--competitor",
         dest="competitors",
@@ -71,15 +83,28 @@ def _run_input(args: argparse.Namespace) -> RunInput:
     return RunInput(
         competitors=args.competitors or DEFAULT_COMPETITORS,
         lookback_days=args.lookback_days,
+        provider=args.provider,
     )
+
+
+def _provider_argument(value: str) -> RetrievalProvider:
+    try:
+        return resolve_retrieval_provider(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+
+
+def _configuration_error(error: ValidationError | ValueError) -> str:
+    return validation_messages(error) if isinstance(error, ValidationError) else str(error)
 
 
 def validate_config(args: argparse.Namespace) -> int:
     try:
         run_input = _run_input(args)
         config = AppConfig()
-    except ValidationError as error:
-        print(f"Configuration invalid: {validation_messages(error)}", file=sys.stderr)
+        config.credential_for(run_input.provider)
+    except (ValidationError, ValueError) as error:
+        print(f"Configuration invalid: {_configuration_error(error)}", file=sys.stderr)
         return 2
 
     competitor_names = ", ".join(item.value for item in run_input.competitors)
@@ -90,6 +115,7 @@ def validate_config(args: argparse.Namespace) -> int:
     print(f"country: {run_input.country}")
     print(f"max_ads_per_competitor: {run_input.max_ads_per_competitor}")
     print(f"lookback_days: {lookback}")
+    print(f"provider: {run_input.provider.value}")
     print(f"text_model: {config.openai_text_model}")
     print(f"langsmith_tracing: {tracing}")
     return 0
@@ -98,17 +124,18 @@ def validate_config(args: argparse.Namespace) -> int:
 def retrieve_ads(args: argparse.Namespace) -> int:
     try:
         run_input = _run_input(args)
-        config = MetaConfig()
-    except ValidationError as error:
-        print(f"Configuration invalid: {validation_messages(error)}", file=sys.stderr)
+        config = RetrievalConfig()
+        provider_credential = config.credential_for(run_input.provider)
+    except (ValidationError, ValueError) as error:
+        print(f"Configuration invalid: {_configuration_error(error)}", file=sys.stderr)
         return 2
 
     try:
-        result = fetch_meta_ads(
+        result = fetch_ads(
             run_input,
-            config.meta_access_token.get_secret_value(),
+            provider_credential,
         )
-    except MetaRetrievalError as error:
+    except AdRetrievalError as error:
         print(f"Retrieval failed: {error}", file=sys.stderr)
         return 1
 
@@ -120,14 +147,14 @@ def run(args: argparse.Namespace) -> int:
     try:
         run_input = _run_input(args)
         config = AppConfig()
-    except ValidationError as error:
-        print(f"Configuration invalid: {validation_messages(error)}", file=sys.stderr)
+        provider_credential = config.credential_for(run_input.provider)
+    except (ValidationError, ValueError) as error:
+        print(f"Configuration invalid: {_configuration_error(error)}", file=sys.stderr)
         return 2
 
-    meta_access_token = config.meta_access_token.get_secret_value()
     openai_api_key = config.openai_api_key.get_secret_value()
     dependencies = WorkflowDependencies(
-        fetcher=lambda value: fetch_meta_ads(value, meta_access_token),
+        fetcher=lambda value: fetch_ads(value, provider_credential),
         annotator=lambda candidates: annotate_candidates_with_openai(
             candidates,
             text_model=config.openai_text_model,

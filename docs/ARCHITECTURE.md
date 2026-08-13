@@ -8,7 +8,7 @@ The application is a single local CLI backed by one fixed LangGraph. The graph i
 flowchart LR
     A[CLI input] --> B[Validate config]
     B --> C[Resolve page registry]
-    C --> D[Fetch Meta Ad Library]
+    C --> D[Fetch from selected provider]
     D --> E[Normalize, filter, deduplicate]
     E --> F[Text model: annotate candidates]
     F --> G[Deterministic scoring and winner selection]
@@ -28,11 +28,11 @@ Validates competitor names, `lookback_days`, country, limit, required environmen
 
 ### `resolve_pages`
 
-Maps canonical competitor names and aliases to the static public page registry. It verifies that the requested page ID is the page returned by Meta for each candidate result.
+Maps canonical competitor names and aliases to the static advertiser-identity registry. It verifies that every returned candidate belongs to an accepted advertiser identity for that competitor.
 
-### `fetch_meta_ads`
+### `fetch_ads`
 
-Requests up to ten ads per competitor from the Meta Ad Library API, following pagination only until the per-competitor cap is reached. It records raw response metadata needed for provenance.
+Routes to the explicitly selected retrieval adapter. The direct Meta adapter follows pagination only until the per-competitor cap is reached. The Firecrawl adapter performs one bounded exact-phrase scrape per competitor, parses Meta's embedded structured records, filters advertiser identity, and keeps at most ten eligible ads. Both record request metadata needed for provenance.
 
 ### `normalize_candidates`
 
@@ -81,12 +81,12 @@ No checkpointer, database, queue, or server is needed for the take-home.
 
 | Boundary | Responsibility | Failure behavior |
 | --- | --- | --- |
-| Meta Ad Library API | Public ad retrieval | Fail visibly; preserve the error and scope. |
+| Firecrawl / Meta Ad Library UI | Default public ad retrieval while direct API access is pending | Fail visibly; never switch to Meta automatically. |
+| Meta Ad Library API | Optional direct public ad retrieval | Fail visibly; never switch to Firecrawl automatically. |
 | OpenAI text model | Qualitative annotation and synthesis | Fail on missing/invalid structured output; no fallback model. |
 | GPT Image 2 | Storyboard frame rendering | Record per-shot failure; do not claim complete images. |
 | LangSmith | Optional tracing and diagnostics | Disabled tracing must not affect execution. |
 
 ## Provenance
 
-Every candidate and output run records the source ad ID, page ID/name, source URL when available, delivery dates, retrieval timestamp, country, lookback value, and model IDs. Model-derived fields are labeled as analysis rather than source facts.
-
+Every candidate and output run records the selected provider, source ad ID, page ID/name, source URL when available, delivery dates, retrieval timestamp, country, lookback value, and model IDs. Model-derived fields are labeled as analysis rather than source facts.

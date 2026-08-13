@@ -38,6 +38,14 @@ Implement:
 
 **Acceptance:** A live preflight retrieves real ads for the configured competitors or produces a clear, actionable API failure. The response is never silently replaced with fixture data.
 
+## Phase 2B — Explicit provider routing and Firecrawl retrieval
+
+**Status:** Complete
+
+Add an explicit CLI provider selector while preserving one normalized retrieval result. Implement a bounded Firecrawl adapter that parses structured Meta Ad Library records, verifies configured advertiser identities, applies shared lookback and deduplication rules, and records provider provenance. Keep the direct Meta adapter available without automatic fallback.
+
+**Acceptance:** Both provider routes are covered by focused tests. A credentialed Firecrawl retrieval returns normalized real ads for the supported cohort, enforces the ten-ad cap after identity filtering, and writes no credentials. The direct Meta failure remains actionable while account access is pending.
+
 ## Phase 3 — Candidate annotation and ranking
 
 **Status:** Complete
@@ -73,7 +81,7 @@ Enable LangSmith tracing when its environment variables are present. Add useful 
 
 **Status:** Pending
 
-Run the workflow against the live Meta API, inspect the generated outputs, select a reviewed real-run artifact directory, update the README with exact setup/run/recovery instructions, and record the demo walkthrough.
+Run the workflow against live Meta Ad Library evidence through the selected provider, inspect the generated outputs, select a reviewed real-run artifact directory, update the README with exact setup/run/recovery instructions, and record the demo walkthrough.
 
 **Acceptance:** A clean-clone reviewer can understand the scope, configure credentials, execute the workflow, inspect the output, and see the limitations without needing undocumented context.
 

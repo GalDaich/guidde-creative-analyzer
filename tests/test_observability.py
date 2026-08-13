@@ -108,6 +108,7 @@ class TraceMetadataTests(unittest.TestCase):
                 RunInput(
                     competitors=["Scribe", "Loom"],
                     lookback_days=30,
+                    provider="meta_ad_library",
                 ),
                 workflow_dependencies(),
                 run_id="safe-trace-metadata",
@@ -126,6 +127,7 @@ class TraceMetadataTests(unittest.TestCase):
                     "competitors": ["Scribe", "Loom"],
                     "country": "US",
                     "lookback_days": 30,
+                    "provider": "meta_ad_library",
                     "text_model": "gpt-5.6-terra",
                     "image_model": "gpt-image-2",
                 },

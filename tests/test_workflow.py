@@ -191,7 +191,11 @@ class WorkflowTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temporary_directory:
             result = run_workflow(
-                RunInput(competitors=["Scribe"], lookback_days=30),
+                RunInput(
+                    competitors=["Scribe"],
+                    lookback_days=30,
+                    provider="meta_ad_library",
+                ),
                 WorkflowDependencies(
                     fetcher=fetcher,
                     annotator=annotator,
@@ -207,7 +211,7 @@ class WorkflowTests(unittest.TestCase):
             result["node_history"],
             [
                 "validate_input",
-                "fetch_meta_ads",
+                "fetch_ads",
                 "annotate_and_rank",
                 "analyze_winner",
                 "render_and_write",
@@ -241,7 +245,11 @@ class WorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
             result = run_workflow(
-                RunInput(competitors=["Scribe"], lookback_days=30),
+                RunInput(
+                    competitors=["Scribe"],
+                    lookback_days=30,
+                    provider="meta_ad_library",
+                ),
                 WorkflowDependencies(
                     fetcher=lambda run_input: retrieval_result(),
                     annotator=lambda candidates: annotations(),
@@ -322,7 +330,11 @@ class WorkflowTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temporary_directory:
             result = run_workflow(
-                RunInput(competitors=["Scribe"], lookback_days=30),
+                RunInput(
+                    competitors=["Scribe"],
+                    lookback_days=30,
+                    provider="meta_ad_library",
+                ),
                 WorkflowDependencies(
                     fetcher=lambda run_input: retrieval_result(),
                     annotator=lambda candidates: annotations(),
@@ -382,7 +394,11 @@ class WorkflowTests(unittest.TestCase):
             )
             with langsmith_tracing_context(config):
                 return run_workflow(
-                    RunInput(competitors=["Scribe"], lookback_days=30),
+                    RunInput(
+                        competitors=["Scribe"],
+                        lookback_days=30,
+                        provider="meta_ad_library",
+                    ),
                     dependencies,
                     run_id="trace-parity",
                 )

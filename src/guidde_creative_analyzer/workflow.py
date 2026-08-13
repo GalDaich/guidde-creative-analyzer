@@ -29,7 +29,7 @@ from guidde_creative_analyzer.retrieval import AdCandidate, RetrievalResult
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
-MetaFetcher = Callable[[RunInput], RetrievalResult]
+AdFetcher = Callable[[RunInput], RetrievalResult]
 
 
 class StoryboardImageResult(BaseModel):
@@ -59,7 +59,7 @@ class WorkflowState(TypedDict, total=False):
 
 @dataclass(frozen=True)
 class WorkflowDependencies:
-    fetcher: MetaFetcher
+    fetcher: AdFetcher
     annotator: CandidateAnnotator
     analyst: WinnerAnalyst
     image_renderer: ImageRenderer
@@ -80,11 +80,11 @@ def build_workflow(dependencies: WorkflowDependencies):
             raise ValueError(f"image model must be {IMAGE_MODEL}")
         return {"run_input": run_input, "node_history": ["validate_input"]}
 
-    def fetch_meta_ads_node(state: WorkflowState) -> dict[str, object]:
+    def fetch_ads_node(state: WorkflowState) -> dict[str, object]:
         run_input = state["run_input"]
         retrieval = dependencies.fetcher(run_input)
         _validate_retrieval_scope(run_input, retrieval)
-        return {"retrieval": retrieval, "node_history": ["fetch_meta_ads"]}
+        return {"retrieval": retrieval, "node_history": ["fetch_ads"]}
 
     def annotate_and_rank_node(state: WorkflowState) -> dict[str, object]:
         retrieval = state["retrieval"]
@@ -98,7 +98,7 @@ def build_workflow(dependencies: WorkflowDependencies):
     def analyze_winner_node(state: WorkflowState) -> dict[str, object]:
         winner_ad_id = state["ranking"].winner_ad_id
         if winner_ad_id is None:
-            raise ValueError("No eligible Meta ads were available for winner analysis")
+            raise ValueError("No eligible ads were available for winner analysis")
         winner = next(
             item for item in state["retrieval"].candidates if item.ad_id == winner_ad_id
         )
@@ -174,13 +174,13 @@ def build_workflow(dependencies: WorkflowDependencies):
 
     graph = StateGraph(WorkflowState)
     graph.add_node("validate_input", validate_input_node)
-    graph.add_node("fetch_meta_ads", fetch_meta_ads_node)
+    graph.add_node("fetch_ads", fetch_ads_node)
     graph.add_node("annotate_and_rank", annotate_and_rank_node)
     graph.add_node("analyze_winner", analyze_winner_node)
     graph.add_node("render_and_write", render_and_write_node)
     graph.add_edge(START, "validate_input")
-    graph.add_edge("validate_input", "fetch_meta_ads")
-    graph.add_edge("fetch_meta_ads", "annotate_and_rank")
+    graph.add_edge("validate_input", "fetch_ads")
+    graph.add_edge("fetch_ads", "annotate_and_rank")
     graph.add_edge("annotate_and_rank", "analyze_winner")
     graph.add_edge("analyze_winner", "render_and_write")
     graph.add_edge("render_and_write", END)
@@ -209,6 +209,7 @@ def run_workflow(
                 "competitors": [item.value for item in run_input.competitors],
                 "country": run_input.country,
                 "lookback_days": run_input.lookback_days,
+                "provider": run_input.provider.value,
                 "text_model": dependencies.text_model,
                 "image_model": dependencies.image_model,
             },
@@ -220,6 +221,8 @@ def _validate_retrieval_scope(
     run_input: RunInput,
     retrieval: RetrievalResult,
 ) -> None:
+    if retrieval.provider != run_input.provider:
+        raise ValueError("retrieval provider does not match run input")
     if retrieval.country != run_input.country:
         raise ValueError("retrieval country does not match run input")
     if retrieval.lookback_days != run_input.lookback_days:

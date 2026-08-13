@@ -18,6 +18,7 @@ The user provides:
 ```text
 competitors: one or more names from the supported registry
 lookback_days: optional positive integer
+provider: firecrawl or meta_ad_library
 ```
 
 The application applies these fixed scope values:
@@ -32,11 +33,13 @@ The default run should use all four supported competitors. The implementation ma
 
 ## Retrieval semantics
 
-The Meta Ad Library API is the only live source. Page IDs are resolved by a small static registry mapping canonical names and aliases to public page IDs. Unknown names fail with a useful error; the model is not asked to guess a page.
+The CLI requires an explicit retrieval provider. `firecrawl` renders the public Meta Ad Library UI and reads its embedded structured ad records; `meta_ad_library` calls the direct Meta API. Firecrawl is the default while direct API permission is pending. A run never falls back from one provider to the other.
+
+Advertiser identities are resolved by a small static registry. The Firecrawl route uses exact-phrase product search, accepts only configured advertiser page IDs, and requires explicit Loom product evidence for ads published by parent company Atlassian. Unknown competitor names and unapproved advertiser identities fail or are excluded deterministically; the model is never asked to resolve identity.
 
 If `lookback_days` is provided, an ad is eligible when its delivery start time is within the last N days. The local date filter is authoritative even if an upstream API parameter is also used. If the value is omitted, no start-date restriction is applied.
 
-The result is a snapshot of what the public library returns at retrieval time. A lookback window does not imply that the public API contains a complete archive of every inactive commercial ad that ran during that period.
+The result is a snapshot of what the public library returns at retrieval time. The Firecrawl route currently searches active ads, so its lookback means active ads that started within the requested period. A lookback window does not imply that either route contains a complete archive of every inactive commercial ad that ran during that period.
 
 ## What “best” means here
 
@@ -149,6 +152,5 @@ GPT Image 2 renders one frame per shot. Exact copy remains in the Markdown story
 - Ranking is one batched text-model call, not one call per ad.
 - Winner analysis and storyboard planning are one text-model call.
 - Image generation occurs only after selection, for five shots.
-- There is no automatic model fallback or silent provider substitution.
+- There is no automatic model fallback or silent retrieval-provider substitution.
 - LangSmith is diagnostic and optional, not a runtime dependency.
-

@@ -4,16 +4,23 @@ import json
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
+from html.parser import HTMLParser
 from typing import Any, Literal
+from urllib.parse import urlencode
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
-from guidde_creative_analyzer.config import RunInput
+from guidde_creative_analyzer.config import RetrievalProvider, RunInput
 from guidde_creative_analyzer.registry import Competitor, CompetitorPage, resolve_page
 
 META_API_VERSION = "v25.0"
 META_ADS_ENDPOINT = f"https://graph.facebook.com/{META_API_VERSION}/ads_archive"
+FIRECRAWL_API_VERSION = "v2"
+FIRECRAWL_SCRAPE_ENDPOINT = (
+    f"https://api.firecrawl.dev/{FIRECRAWL_API_VERSION}/scrape"
+)
+META_AD_LIBRARY_URL = "https://www.facebook.com/ads/library/"
 META_FIELDS = (
     "id",
     "page_id",
@@ -43,6 +50,7 @@ class PageResolution(BaseModel):
     competitor: Competitor
     page_id: str
     public_url: str
+    accepted_page_ids: tuple[str, ...] = ()
 
 
 class RequestProvenance(BaseModel):
@@ -56,12 +64,16 @@ class RequestProvenance(BaseModel):
     requested_limit: Literal[10]
     pages_fetched: int
     raw_items_received: int
+    provider: RetrievalProvider = RetrievalProvider.META_AD_LIBRARY
+    search_url: str | None = None
+    scrape_id: str | None = None
+    credits_used: int | None = None
 
 
 class CandidateProvenance(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    provider: Literal["Meta Ad Library API"] = "Meta Ad Library API"
+    provider: RetrievalProvider = RetrievalProvider.META_AD_LIBRARY
     api_version: str = META_API_VERSION
     source_url: str
     retrieved_at: datetime
@@ -85,6 +97,8 @@ class AdCandidate(BaseModel):
     link_descriptions: tuple[str, ...]
     link_titles: tuple[str, ...]
     publisher_platforms: tuple[str, ...]
+    cta_texts: tuple[str, ...] = ()
+    destination_urls: tuple[str, ...] = ()
     provenance: CandidateProvenance
 
 
@@ -107,10 +121,464 @@ class RetrievalResult(BaseModel):
     requests: tuple[RequestProvenance, ...]
     candidates: tuple[AdCandidate, ...]
     exclusions: tuple[ExcludedItem, ...]
+    provider: RetrievalProvider = RetrievalProvider.META_AD_LIBRARY
 
 
-class MetaRetrievalError(RuntimeError):
+class AdRetrievalError(RuntimeError):
+    """A safe provider failure that never contains a credential."""
+
+
+class MetaRetrievalError(AdRetrievalError):
     """A safe, actionable provider failure that never contains the access token."""
+
+
+class FirecrawlRetrievalError(AdRetrievalError):
+    """A safe Firecrawl or rendered-Meta failure without the API key."""
+
+
+def fetch_ads(
+    run_input: RunInput,
+    provider_credential: str,
+    *,
+    client: httpx.Client | None = None,
+    retrieved_at: datetime | None = None,
+) -> RetrievalResult:
+    """Route one explicit provider to the shared normalized retrieval contract."""
+
+    if run_input.provider is RetrievalProvider.FIRECRAWL:
+        return fetch_firecrawl_ads(
+            run_input,
+            provider_credential,
+            client=client,
+            retrieved_at=retrieved_at,
+        )
+    return fetch_meta_ads(
+        run_input,
+        provider_credential,
+        client=client,
+        retrieved_at=retrieved_at,
+    )
+
+
+def build_firecrawl_search_url(
+    competitor: Competitor,
+    *,
+    country: str = "US",
+) -> str:
+    query = urlencode(
+        {
+            "active_status": "active",
+            "ad_type": "all",
+            "country": country,
+            "is_targeted_country": "false",
+            "media_type": "all",
+            "q": competitor.value,
+            "search_type": "keyword_exact_phrase",
+        }
+    )
+    return f"{META_AD_LIBRARY_URL}?{query}"
+
+
+def build_firecrawl_payload(search_url: str) -> dict[str, object]:
+    """Build one bounded browser-rendered scrape with no generated extraction."""
+
+    return {
+        "url": search_url,
+        "formats": ["markdown", "rawHtml"],
+        "onlyMainContent": False,
+        "maxAge": 0,
+        "waitFor": 4_000,
+        "timeout": 90_000,
+        "actions": [
+            {"type": "wait", "milliseconds": 2_000},
+            {"type": "scroll", "direction": "down"},
+            {"type": "wait", "milliseconds": 1_500},
+            {"type": "scroll", "direction": "down"},
+            {"type": "wait", "milliseconds": 1_500},
+            {"type": "scroll", "direction": "down"},
+            {"type": "wait", "milliseconds": 1_500},
+        ],
+        "location": {"country": "US", "languages": ["en-US"]},
+        "removeBase64Images": True,
+        "blockAds": False,
+        "proxy": "auto",
+        "storeInCache": False,
+    }
+
+
+def fetch_firecrawl_ads(
+    run_input: RunInput,
+    api_key: str,
+    *,
+    client: httpx.Client | None = None,
+    retrieved_at: datetime | None = None,
+) -> RetrievalResult:
+    timestamp = _as_utc(retrieved_at or datetime.now(UTC))
+    owns_client = client is None
+    http_client = client or httpx.Client(timeout=100.0)
+    raw_by_competitor: list[tuple[Competitor, list[Mapping[str, Any]]]] = []
+    requests: list[RequestProvenance] = []
+    resolutions: list[PageResolution] = []
+    identity_exclusions: list[ExcludedItem] = []
+    expected_page_ids: dict[Competitor, tuple[str, ...]] = {}
+
+    try:
+        for competitor in run_input.competitors:
+            page = resolve_page(competitor)
+            expected_page_ids[competitor] = page.firecrawl_page_ids
+            resolutions.append(
+                PageResolution(
+                    competitor=competitor,
+                    page_id=page.firecrawl_page_ids[0],
+                    public_url=page.firecrawl_public_url,
+                    accepted_page_ids=page.firecrawl_page_ids,
+                )
+            )
+            search_url = build_firecrawl_search_url(
+                competitor,
+                country=run_input.country,
+            )
+            payload = _fetch_firecrawl_response(
+                http_client,
+                competitor,
+                api_key,
+                search_url,
+            )
+            data = payload["data"]
+            assert isinstance(data, Mapping)
+            raw_html = data["rawHtml"]
+            assert isinstance(raw_html, str)
+            records, connection_found = extract_firecrawl_records(raw_html)
+            if not connection_found:
+                raise FirecrawlRetrievalError(
+                    f"Firecrawl rendered Meta for {competitor.value}, but the "
+                    "structured ad connection was missing. Meta's page shape may "
+                    "have changed."
+                )
+
+            accepted: list[Mapping[str, Any]] = []
+            for record in records:
+                reason = _firecrawl_identity_exclusion(competitor, record)
+                if reason is None:
+                    accepted.append(_firecrawl_record_to_raw(record))
+                else:
+                    identity_exclusions.append(
+                        ExcludedItem(
+                            competitor=competitor,
+                            ad_id=_optional_string(record.get("ad_archive_id")),
+                            reason=reason,
+                        )
+                    )
+            raw_by_competitor.append((competitor, accepted))
+            metadata = data.get("metadata")
+            metadata = metadata if isinstance(metadata, Mapping) else {}
+            requests.append(
+                RequestProvenance(
+                    competitor=competitor,
+                    page_id=page.firecrawl_page_ids[0],
+                    endpoint=FIRECRAWL_SCRAPE_ENDPOINT,
+                    country=run_input.country,
+                    platform="FACEBOOK",
+                    requested_limit=run_input.max_ads_per_competitor,
+                    pages_fetched=1,
+                    raw_items_received=len(records),
+                    provider=RetrievalProvider.FIRECRAWL,
+                    search_url=search_url,
+                    scrape_id=_optional_string(metadata.get("scrapeId")),
+                    credits_used=_optional_int(metadata.get("creditsUsed")),
+                )
+            )
+    finally:
+        if owns_client:
+            http_client.close()
+
+    candidates, exclusions = normalize_candidates(
+        raw_by_competitor,
+        retrieved_at=timestamp,
+        country=run_input.country,
+        lookback_days=run_input.lookback_days,
+        expected_page_ids=expected_page_ids,
+        provider=RetrievalProvider.FIRECRAWL,
+        api_version=FIRECRAWL_API_VERSION,
+    )
+    candidates, cap_exclusions = _cap_candidates(
+        candidates,
+        run_input.max_ads_per_competitor,
+    )
+    return RetrievalResult(
+        retrieved_at=timestamp,
+        country=run_input.country,
+        lookback_days=run_input.lookback_days,
+        max_ads_per_competitor=run_input.max_ads_per_competitor,
+        page_resolutions=tuple(resolutions),
+        requests=tuple(requests),
+        candidates=tuple(candidates),
+        exclusions=tuple((*identity_exclusions, *exclusions, *cap_exclusions)),
+        provider=RetrievalProvider.FIRECRAWL,
+    )
+
+
+def _fetch_firecrawl_response(
+    client: httpx.Client,
+    competitor: Competitor,
+    api_key: str,
+    search_url: str,
+) -> Mapping[str, Any]:
+    try:
+        response = client.post(
+            FIRECRAWL_SCRAPE_ENDPOINT,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json=build_firecrawl_payload(search_url),
+        )
+    except httpx.HTTPError as error:
+        raise FirecrawlRetrievalError(
+            f"Firecrawl request failed for {competitor.value}: "
+            f"{error.__class__.__name__}. Check network access and retry."
+        ) from error
+
+    try:
+        payload = response.json()
+    except ValueError as error:
+        raise FirecrawlRetrievalError(
+            f"Firecrawl returned invalid JSON for {competitor.value} "
+            f"(HTTP {response.status_code})."
+        ) from error
+    if not isinstance(payload, Mapping):
+        raise FirecrawlRetrievalError(
+            f"Firecrawl returned an invalid response for {competitor.value}."
+        )
+    if response.is_error or payload.get("success") is not True:
+        provider_message = _optional_string(payload.get("error")) or "unknown error"
+        provider_message = provider_message.replace(api_key, "[REDACTED]")
+        raise FirecrawlRetrievalError(
+            f"Firecrawl request failed for {competitor.value} "
+            f"(HTTP {response.status_code}): {provider_message}. "
+            "Verify FIRECRAWL_API_KEY and account credits."
+        )
+    data = payload.get("data")
+    if not isinstance(data, Mapping) or not isinstance(data.get("rawHtml"), str):
+        raise FirecrawlRetrievalError(
+            f"Firecrawl returned no rendered rawHtml for {competitor.value}."
+        )
+    markdown = data.get("markdown")
+    if isinstance(markdown, str) and any(
+        marker in markdown.casefold()
+        for marker in ("log in to facebook", "security check", "temporarily blocked")
+    ):
+        raise FirecrawlRetrievalError(
+            f"Firecrawl reached a Meta login or challenge surface for "
+            f"{competitor.value}; retry later."
+        )
+    return payload
+
+
+class _JsonScriptParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self.scripts: list[str] = []
+        self._capturing = False
+        self._parts: list[str] = []
+
+    def handle_starttag(
+        self,
+        tag: str,
+        attrs: list[tuple[str, str | None]],
+    ) -> None:
+        attributes = dict(attrs)
+        self._capturing = (
+            tag.casefold() == "script"
+            and attributes.get("type", "").casefold() == "application/json"
+        )
+        if self._capturing:
+            self._parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self._capturing:
+            self._parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.casefold() == "script" and self._capturing:
+            self.scripts.append("".join(self._parts))
+            self._capturing = False
+            self._parts = []
+
+
+def extract_firecrawl_records(
+    raw_html: str,
+) -> tuple[list[Mapping[str, Any]], bool]:
+    """Read Meta records from rendered JSON scripts without model extraction."""
+
+    parser = _JsonScriptParser()
+    parser.feed(raw_html)
+    records: list[Mapping[str, Any]] = []
+    connection_found = False
+    for script in parser.scripts:
+        try:
+            payload = json.loads(script)
+        except (TypeError, ValueError):
+            continue
+        for connection in _find_search_connections(payload):
+            connection_found = True
+            edges = connection.get("edges")
+            if not isinstance(edges, list):
+                continue
+            for edge in edges:
+                if not isinstance(edge, Mapping):
+                    continue
+                node = edge.get("node")
+                if not isinstance(node, Mapping):
+                    continue
+                collated = node.get("collated_results")
+                if not isinstance(collated, list):
+                    continue
+                records.extend(item for item in collated if isinstance(item, Mapping))
+    return records, connection_found
+
+
+def _find_search_connections(value: object):
+    if isinstance(value, Mapping):
+        main = value.get("ad_library_main")
+        if isinstance(main, Mapping):
+            connection = main.get("search_results_connection")
+            if isinstance(connection, Mapping):
+                yield connection
+        for child in value.values():
+            yield from _find_search_connections(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _find_search_connections(child)
+
+
+def _firecrawl_identity_exclusion(
+    competitor: Competitor,
+    record: Mapping[str, Any],
+) -> str | None:
+    page = resolve_page(competitor)
+    page_id = _optional_string(record.get("page_id"))
+    if page_id not in page.firecrawl_page_ids:
+        accepted = ", ".join(page.firecrawl_page_ids)
+        return f"advertiser page ID is not in the configured allowlist: {accepted}"
+    if not page.firecrawl_requires_product_evidence:
+        return None
+
+    snapshot = record.get("snapshot")
+    snapshot = snapshot if isinstance(snapshot, Mapping) else {}
+    body = snapshot.get("body")
+    body_text = body.get("text") if isinstance(body, Mapping) else None
+    product_evidence = " ".join(
+        _snapshot_values(snapshot, body_text, "body")
+        + _snapshot_values(snapshot, snapshot.get("caption"), "caption")
+        + _snapshot_values(
+            snapshot,
+            snapshot.get("link_description"),
+            "link_description",
+        )
+        + _snapshot_values(snapshot, snapshot.get("link_url"), "link_url")
+        + _snapshot_values(snapshot, snapshot.get("title"), "title")
+    ).casefold()
+    if competitor.value.casefold() not in product_evidence:
+        return "parent-company ad has no explicit Loom product evidence"
+    return None
+
+
+def _firecrawl_record_to_raw(record: Mapping[str, Any]) -> Mapping[str, Any]:
+    snapshot = record.get("snapshot")
+    snapshot = snapshot if isinstance(snapshot, Mapping) else {}
+    body = snapshot.get("body")
+    body_text = body.get("text") if isinstance(body, Mapping) else None
+    return {
+        "id": record.get("ad_archive_id"),
+        "page_id": record.get("page_id"),
+        "page_name": snapshot.get("page_name") or record.get("page_name"),
+        "ad_delivery_start_time": _epoch_datetime_string(record.get("start_date")),
+        "ad_delivery_stop_time": _epoch_datetime_string(record.get("end_date")),
+        "ad_creative_bodies": _snapshot_values(snapshot, body_text, "body"),
+        "ad_creative_link_captions": _snapshot_values(
+            snapshot,
+            snapshot.get("caption"),
+            "caption",
+        ),
+        "ad_creative_link_descriptions": _snapshot_values(
+            snapshot,
+            snapshot.get("link_description"),
+            "link_description",
+        ),
+        "ad_creative_link_titles": _snapshot_values(
+            snapshot,
+            snapshot.get("title"),
+            "title",
+        ),
+        "publisher_platforms": record.get("publisher_platform"),
+        "media_type": _firecrawl_media_type(snapshot),
+        "cta_texts": _snapshot_values(
+            snapshot,
+            snapshot.get("cta_text"),
+            "cta_text",
+        ),
+        "destination_urls": _snapshot_values(
+            snapshot,
+            snapshot.get("link_url"),
+            "link_url",
+        ),
+    }
+
+
+def _firecrawl_media_type(snapshot: Mapping[str, Any]) -> object:
+    cards = snapshot.get("cards")
+    if isinstance(cards, list) and cards:
+        return "carousel"
+    if any(
+        isinstance(snapshot.get(field), list) and bool(snapshot.get(field))
+        for field in ("videos", "extra_videos")
+    ):
+        return "video"
+    if any(
+        isinstance(snapshot.get(field), list) and bool(snapshot.get(field))
+        for field in ("images", "extra_images")
+    ):
+        return "image"
+    return snapshot.get("display_format")
+
+
+def _epoch_datetime_string(value: object) -> str | None:
+    if isinstance(value, bool):
+        return None
+    try:
+        epoch = float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    if epoch <= 0:
+        return None
+    try:
+        return datetime.fromtimestamp(epoch, UTC).isoformat()
+    except (OverflowError, OSError, ValueError):
+        return None
+
+
+def _snapshot_values(
+    snapshot: Mapping[str, Any],
+    top_level: object,
+    card_field: str,
+) -> list[str]:
+    values: list[object] = [top_level]
+    cards = snapshot.get("cards")
+    if isinstance(cards, list):
+        values.extend(
+            card.get(card_field)
+            for card in cards
+            if isinstance(card, Mapping)
+        )
+
+    result: list[str] = []
+    for value in values:
+        text = _optional_string(value)
+        if text is None or ("{{" in text and "}}" in text) or text in result:
+            continue
+        result.append(text)
+    return result
 
 
 def build_request_params(
@@ -157,6 +625,7 @@ def fetch_meta_ads(
                     competitor=competitor,
                     page_id=page.page_id,
                     public_url=page.public_url,
+                    accepted_page_ids=(page.page_id,),
                 )
             )
             raw_items, pages_fetched = _fetch_competitor(
@@ -184,6 +653,7 @@ def fetch_meta_ads(
                     requested_limit=run_input.max_ads_per_competitor,
                     pages_fetched=pages_fetched,
                     raw_items_received=len(raw_items),
+                    provider=RetrievalProvider.META_AD_LIBRARY,
                 )
             )
     finally:
@@ -195,6 +665,8 @@ def fetch_meta_ads(
         retrieved_at=timestamp,
         country=run_input.country,
         lookback_days=run_input.lookback_days,
+        provider=RetrievalProvider.META_AD_LIBRARY,
+        api_version=META_API_VERSION,
     )
     return RetrievalResult(
         retrieved_at=timestamp,
@@ -205,6 +677,7 @@ def fetch_meta_ads(
         requests=tuple(requests),
         candidates=tuple(candidates),
         exclusions=tuple(exclusions),
+        provider=RetrievalProvider.META_AD_LIBRARY,
     )
 
 
@@ -319,6 +792,9 @@ def normalize_candidates(
     retrieved_at: datetime,
     country: Literal["US"] = "US",
     lookback_days: int | None = None,
+    expected_page_ids: Mapping[Competitor, tuple[str, ...]] | None = None,
+    provider: RetrievalProvider = RetrievalProvider.META_AD_LIBRARY,
+    api_version: str = META_API_VERSION,
 ) -> tuple[list[AdCandidate], list[ExcludedItem]]:
     timestamp = _as_utc(retrieved_at)
     threshold = (
@@ -332,11 +808,16 @@ def normalize_candidates(
 
     for competitor, raw_items in raw_by_competitor:
         page = resolve_page(competitor)
+        accepted_page_ids = (
+            expected_page_ids[competitor]
+            if expected_page_ids is not None
+            else (page.page_id,)
+        )
         for raw in raw_items:
             ad_id = _optional_string(raw.get("id"))
             reason = _exclusion_reason(
                 raw,
-                expected_page_id=page.page_id,
+                expected_page_ids=accepted_page_ids,
                 ad_id=ad_id,
                 seen_ad_ids=seen_ad_ids,
                 retrieved_at=timestamp,
@@ -351,6 +832,8 @@ def normalize_candidates(
             assert ad_id is not None
             start_time = _parse_datetime(raw.get("ad_delivery_start_time"))
             assert start_time is not None
+            page_id = _optional_string(raw.get("page_id"))
+            assert page_id is not None
             seen_ad_ids.add(ad_id)
             # Meta snapshot URLs can contain a credential-bearing query string.
             # Persist a stable public library URL instead of provider secrets.
@@ -359,7 +842,7 @@ def normalize_candidates(
                 AdCandidate(
                     ad_id=ad_id,
                     competitor=competitor,
-                    page_id=page.page_id,
+                    page_id=page_id,
                     page_name=_optional_string(raw.get("page_name"))
                     or competitor.value,
                     creative_format=normalize_format(raw),
@@ -379,7 +862,11 @@ def normalize_candidates(
                     publisher_platforms=_string_tuple(
                         raw.get("publisher_platforms"), uppercase=True
                     ),
+                    cta_texts=_string_tuple(raw.get("cta_texts")),
+                    destination_urls=_string_tuple(raw.get("destination_urls")),
                     provenance=CandidateProvenance(
+                        provider=provider,
+                        api_version=api_version,
                         source_url=source_url,
                         retrieved_at=timestamp,
                         country=country,
@@ -394,7 +881,7 @@ def normalize_candidates(
 def _exclusion_reason(
     raw: Mapping[str, Any],
     *,
-    expected_page_id: str,
+    expected_page_ids: tuple[str, ...],
     ad_id: str | None,
     seen_ad_ids: set[str],
     retrieved_at: datetime,
@@ -404,8 +891,9 @@ def _exclusion_reason(
         return "provider item is not an object"
     if ad_id is None:
         return "missing ad ID"
-    if _optional_string(raw.get("page_id")) != expected_page_id:
-        return f"returned page ID does not match configured page {expected_page_id}"
+    if _optional_string(raw.get("page_id")) not in expected_page_ids:
+        configured = ", ".join(expected_page_ids)
+        return f"returned page ID does not match configured page IDs: {configured}"
     platforms = _string_tuple(raw.get("publisher_platforms"), uppercase=True)
     if platforms and "FACEBOOK" not in platforms:
         return "ad was not delivered on Facebook"
@@ -467,6 +955,39 @@ def _optional_string(value: object) -> str | None:
         return None
     normalized = str(value).strip()
     return normalized or None
+
+
+def _optional_int(value: object) -> int | None:
+    if isinstance(value, bool):
+        return None
+    try:
+        parsed = int(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed >= 0 else None
+
+
+def _cap_candidates(
+    candidates: list[AdCandidate],
+    limit: int,
+) -> tuple[list[AdCandidate], list[ExcludedItem]]:
+    kept: list[AdCandidate] = []
+    exclusions: list[ExcludedItem] = []
+    counts: dict[Competitor, int] = {}
+    for candidate in candidates:
+        count = counts.get(candidate.competitor, 0)
+        if count >= limit:
+            exclusions.append(
+                ExcludedItem(
+                    competitor=candidate.competitor,
+                    ad_id=candidate.ad_id,
+                    reason=f"candidate exceeds the per-competitor limit of {limit}",
+                )
+            )
+            continue
+        kept.append(candidate)
+        counts[candidate.competitor] = count + 1
+    return kept, exclusions
 
 
 def _string_tuple(value: object, *, uppercase: bool = False) -> tuple[str, ...]:

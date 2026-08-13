@@ -22,8 +22,8 @@ Before changing the project, read:
 
 - Keep the implementation lean and local-first.
 - Use Python, `uv`, LangGraph, OpenAI, and optional LangSmith tracing.
-- Use the Meta Ad Library API as the only live ad source. Do not add a scraper fallback.
-- Support `Scribe`, `Loom`, `Camtasia`, and `WalkMe` through a deterministic page registry.
+- Support explicit `firecrawl` and `meta_ad_library` retrieval providers. Never switch providers silently during a run.
+- Support `Scribe`, `Loom`, `Camtasia`, and `WalkMe` through a deterministic advertiser-identity registry.
 - Accept competitor names, not page IDs, as user-facing input.
 - Use US delivery as the default comparison scope and record it in every run.
 - Keep `lookback_days` optional and user-controlled.
@@ -38,7 +38,7 @@ The graph is a fixed workflow:
 
 ```text
 validate input
-  -> fetch Meta ads
+  -> fetch ads with the selected provider
   -> normalize, filter, deduplicate, and measure
   -> rank candidates
   -> analyze winner and create brief/storyboard plan
@@ -51,16 +51,16 @@ Deterministic code owns input validation, page lookup, date filtering, deduplica
 
 - Never describe the winner as the ad with the best actual performance. Meta Ad Library data does not provide the required performance evidence for this workflow.
 - Use the phrase “highest-scoring observed proxy within the configured competitors, country, and lookback window.”
-- Preserve ad IDs, page IDs, source URLs, retrieval time, country, lookback, and model IDs in run metadata.
+- Preserve the selected provider, ad IDs, page IDs, source URLs, retrieval time, country, lookback, and model IDs in run metadata.
 - Keep model-derived judgments separate from source facts.
 - Do not invent missing copy, media, dates, proof, or performance metrics. Mark unavailable fields as unknown and lower confidence where appropriate.
-- If a live API request fails, report the failure. Do not silently substitute fixture data or another provider.
+- If a live provider request fails, report the failure. Do not silently substitute fixture data or another provider.
 - If an image generation step fails, do not claim that the storyboard is complete. Preserve the text storyboard and record the failed shot.
 
 ## Secrets and observability
 
 - Store secrets only in `.env`; commit `.env.example`, never `.env`.
-- Never log, write, or trace Meta or OpenAI secrets.
+- Never log, write, or trace Firecrawl, Meta, or OpenAI secrets.
 - LangSmith is optional. The workflow must run without LangSmith credentials.
 - Public ad content may be sent to the configured model and, when enabled, LangSmith. Make that boundary clear in the README.
 
@@ -78,9 +78,8 @@ Deterministic code owns input validation, page lookup, date filtering, deduplica
 The project is complete when a clean clone can, with documented credentials:
 
 1. run the workflow for the supported competitors;
-2. retrieve and preserve real Meta Ad Library evidence;
+2. retrieve and preserve real Meta Ad Library evidence through the explicitly selected provider;
 3. rank candidates with the documented deterministic proxy;
 4. produce the winner analysis, brief, storyboard, and images;
 5. run with LangSmith disabled and optionally with tracing enabled; and
 6. reproduce a reviewed real output suitable for the demo video.
-

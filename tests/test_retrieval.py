@@ -5,13 +5,18 @@ from urllib.parse import parse_qs
 
 import httpx
 
-from guidde_creative_analyzer.config import RunInput
+from guidde_creative_analyzer.config import RetrievalProvider, RunInput
 from guidde_creative_analyzer.registry import Competitor, resolve_page
 from guidde_creative_analyzer.retrieval import (
     META_ADS_ENDPOINT,
+    FIRECRAWL_SCRAPE_ENDPOINT,
     CreativeFormat,
+    FirecrawlRetrievalError,
     MetaRetrievalError,
+    build_firecrawl_payload,
+    build_firecrawl_search_url,
     build_request_params,
+    fetch_ads,
     fetch_meta_ads,
     normalize_candidates,
     normalize_format,
@@ -40,6 +45,54 @@ def raw_ad(
     if media_type is not None:
         item["media_type"] = media_type
     return item
+
+
+def firecrawl_record(
+    ad_id: str,
+    *,
+    page_id: str,
+    page_name: str,
+    body: str,
+    start: datetime | None = None,
+    media_field: str = "images",
+    link_url: str = "https://www.atlassian.com/software/loom",
+) -> dict[str, object]:
+    media: dict[str, object] = {"images": [], "videos": [], "cards": []}
+    media[media_field] = [{"url": "https://example.com/media"}]
+    return {
+        "ad_archive_id": ad_id,
+        "page_id": page_id,
+        "page_name": page_name,
+        "start_date": int((start or datetime(2026, 8, 3, 12, tzinfo=UTC)).timestamp()),
+        "end_date": int(RETRIEVED_AT.timestamp()),
+        "publisher_platform": ["FACEBOOK", "INSTAGRAM"],
+        "snapshot": {
+            "page_name": page_name,
+            "body": {"text": body},
+            "caption": "Product caption",
+            "link_description": "Product description",
+            "title": "Product title",
+            "link_url": link_url,
+            "cta_text": "Learn More",
+            **media,
+        },
+    }
+
+
+def firecrawl_html(records: list[dict[str, object]]) -> str:
+    payload = {
+        "ad_library_main": {
+            "search_results_connection": {
+                "count": len(records),
+                "edges": [{"node": {"collated_results": records}}],
+            }
+        }
+    }
+    return (
+        '<html><script type="application/json" data-sjs="">'
+        + json.dumps(payload)
+        + "</script></html>"
+    )
 
 
 class RequestAndPaginationTests(unittest.TestCase):
@@ -92,7 +145,9 @@ class RequestAndPaginationTests(unittest.TestCase):
         self.assertEqual(
             parse_qs(requests[1].url.query.decode())["after"], ["cursor-1"]
         )
-        self.assertEqual(requests[0].url.copy_with(query=None), httpx.URL(META_ADS_ENDPOINT))
+        self.assertEqual(
+            requests[0].url.copy_with(query=None), httpx.URL(META_ADS_ENDPOINT)
+        )
         self.assertNotIn("test-token", str(requests[0].url))
         self.assertEqual(requests[0].headers["Authorization"], "Bearer test-token")
 
@@ -160,6 +215,266 @@ class RequestAndPaginationTests(unittest.TestCase):
                     client=client,
                     retrieved_at=RETRIEVED_AT,
                 )
+
+
+class FirecrawlRetrievalTests(unittest.TestCase):
+    def test_request_is_exact_phrase_bounded_and_credential_safe(self) -> None:
+        search_url = build_firecrawl_search_url(Competitor.LOOM)
+        query = parse_qs(httpx.URL(search_url).query.decode())
+        payload = build_firecrawl_payload(search_url)
+
+        self.assertEqual(query["q"], ["Loom"])
+        self.assertEqual(query["search_type"], ["keyword_exact_phrase"])
+        self.assertEqual(query["country"], ["US"])
+        self.assertEqual(payload["formats"], ["markdown", "rawHtml"])
+        self.assertFalse(payload["blockAds"])
+        self.assertEqual(len(payload["actions"]), 7)
+        self.assertNotIn("api", json.dumps(payload).casefold())
+
+    def test_router_filters_advertiser_identity_and_maps_structured_fields(self) -> None:
+        records = [
+            firecrawl_record(
+                "accepted",
+                page_id="115407078489594",
+                page_name="Atlassian",
+                body="Record a Loom and share it with your team.",
+                media_field="videos",
+            ),
+            firecrawl_record(
+                "jira",
+                page_id="115407078489594",
+                page_name="Atlassian",
+                body="Plan projects in Jira.",
+                link_url="https://www.atlassian.com/software/jira",
+            ),
+            firecrawl_record(
+                "fruit",
+                page_id="999",
+                page_name="Fruit of the Loom",
+                body="Shop Loom products.",
+            ),
+        ]
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return httpx.Response(
+                200,
+                json={
+                    "success": True,
+                    "data": {
+                        "rawHtml": firecrawl_html(records),
+                        "markdown": "Meta Ad Library results",
+                        "metadata": {
+                            "scrapeId": "scrape-123",
+                            "creditsUsed": 1,
+                        },
+                    },
+                },
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            result = fetch_ads(
+                RunInput(
+                    competitors=["Loom"],
+                    lookback_days=30,
+                    provider="firecrawl",
+                ),
+                "firecrawl-secret",
+                client=client,
+                retrieved_at=RETRIEVED_AT,
+            )
+
+        self.assertEqual(len(requests), 1)
+        self.assertEqual(requests[0].url, httpx.URL(FIRECRAWL_SCRAPE_ENDPOINT))
+        self.assertEqual(
+            requests[0].headers["Authorization"], "Bearer firecrawl-secret"
+        )
+        self.assertNotIn("firecrawl-secret", str(requests[0].url))
+        self.assertEqual(result.provider, RetrievalProvider.FIRECRAWL)
+        self.assertEqual([item.ad_id for item in result.candidates], ["accepted"])
+        candidate = result.candidates[0]
+        self.assertEqual(candidate.page_name, "Atlassian")
+        self.assertEqual(candidate.creative_format, CreativeFormat.VIDEO)
+        self.assertEqual(candidate.cta_texts, ("Learn More",))
+        self.assertEqual(
+            candidate.destination_urls,
+            ("https://www.atlassian.com/software/loom",),
+        )
+        self.assertEqual(candidate.provenance.provider, RetrievalProvider.FIRECRAWL)
+        self.assertEqual(result.requests[0].scrape_id, "scrape-123")
+        self.assertEqual(result.requests[0].credits_used, 1)
+        self.assertEqual(len(result.exclusions), 2)
+        self.assertIn("explicit Loom", result.exclusions[0].reason)
+        self.assertIn("allowlist", result.exclusions[1].reason)
+        self.assertNotIn("firecrawl-secret", result.model_dump_json())
+
+    def test_lookback_and_deduplication_run_before_ten_ad_cap(self) -> None:
+        page_id = "110376044484488"
+        records = [
+            firecrawl_record(
+                "old",
+                page_id=page_id,
+                page_name="Scribe",
+                body="Scribe old ad",
+                start=datetime(2026, 6, 1, tzinfo=UTC),
+            ),
+            *[
+                firecrawl_record(
+                    f"current-{index}",
+                    page_id=page_id,
+                    page_name="Scribe",
+                    body=f"Scribe current ad {index}",
+                )
+                for index in range(11)
+            ],
+        ]
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                json={
+                    "success": True,
+                    "data": {
+                        "rawHtml": firecrawl_html(records),
+                        "markdown": "Meta Ad Library results",
+                        "metadata": {},
+                    },
+                },
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            result = fetch_ads(
+                RunInput(
+                    competitors=["Scribe"],
+                    lookback_days=30,
+                    provider="firecrawl",
+                ),
+                "firecrawl-secret",
+                client=client,
+                retrieved_at=RETRIEVED_AT,
+            )
+
+        self.assertEqual(len(result.candidates), 10)
+        reasons = [item.reason for item in result.exclusions]
+        self.assertTrue(any("lookback" in reason for reason in reasons))
+        self.assertTrue(any("limit of 10" in reason for reason in reasons))
+
+    def test_dynamic_carousel_uses_card_copy_instead_of_template_tokens(self) -> None:
+        record = firecrawl_record(
+            "dynamic",
+            page_id="110376044484488",
+            page_name="Scribe",
+            body="{{product.brand}}",
+        )
+        snapshot = record["snapshot"]
+        assert isinstance(snapshot, dict)
+        snapshot["title"] = "{{product.name}}"
+        snapshot["cards"] = [
+            {
+                "body": "Record the process once and share the guide.",
+                "title": "Still writing documentation by hand?",
+                "link_description": "Loved by teams that document workflows.",
+                "link_url": "https://scribe.com/lp/documentation-sops",
+                "cta_text": "Learn More",
+            }
+        ]
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                json={
+                    "success": True,
+                    "data": {
+                        "rawHtml": firecrawl_html([record]),
+                        "markdown": "Meta Ad Library results",
+                        "metadata": {},
+                    },
+                },
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            result = fetch_ads(
+                RunInput(competitors=["Scribe"], provider="firecrawl"),
+                "firecrawl-secret",
+                client=client,
+                retrieved_at=RETRIEVED_AT,
+            )
+
+        candidate = result.candidates[0]
+        self.assertEqual(candidate.creative_format, CreativeFormat.CAROUSEL)
+        self.assertEqual(
+            candidate.bodies,
+            ("Record the process once and share the guide.",),
+        )
+        self.assertEqual(
+            candidate.link_titles,
+            ("Still writing documentation by hand?",),
+        )
+        self.assertNotIn("{{", candidate.model_dump_json())
+
+    def test_schema_drift_fails_instead_of_returning_an_empty_result(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                json={
+                    "success": True,
+                    "data": {
+                        "rawHtml": "<html>changed</html>",
+                        "markdown": "Meta Ad Library",
+                        "metadata": {},
+                    },
+                },
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            with self.assertRaisesRegex(
+                FirecrawlRetrievalError,
+                "structured ad connection was missing",
+            ):
+                fetch_ads(
+                    RunInput(competitors=["Scribe"], provider="firecrawl"),
+                    "secret-not-in-error",
+                    client=client,
+                    retrieved_at=RETRIEVED_AT,
+                )
+
+    def test_provider_error_cannot_echo_the_firecrawl_key(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                401,
+                json={"success": False, "error": "bad secret-key"},
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            with self.assertRaises(FirecrawlRetrievalError) as context:
+                fetch_ads(
+                    RunInput(competitors=["Scribe"], provider="firecrawl"),
+                    "secret-key",
+                    client=client,
+                    retrieved_at=RETRIEVED_AT,
+                )
+
+        self.assertNotIn("secret-key", str(context.exception))
+        self.assertIn("[REDACTED]", str(context.exception))
+
+    def test_router_preserves_direct_meta_adapter(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(200, json={"data": [raw_ad("meta-ad")]})
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            result = fetch_ads(
+                RunInput(
+                    competitors=["Scribe"],
+                    provider="meta_ad_library",
+                ),
+                "meta-token",
+                client=client,
+                retrieved_at=RETRIEVED_AT,
+            )
+
+        self.assertEqual(result.provider, RetrievalProvider.META_AD_LIBRARY)
+        self.assertEqual([item.ad_id for item in result.candidates], ["meta-ad"])
 
 
 class NormalizationTests(unittest.TestCase):
