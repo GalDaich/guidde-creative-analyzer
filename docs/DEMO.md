@@ -36,6 +36,8 @@ Open `artifacts/<run-id>/run.json` first to establish country, lookback, retriev
 
 Keep the evidence chain visible: source ad ID and URL → model annotation → deterministic score → selected ad → Guidde adaptation.
 
+Point out that the model does not rank directly. It applies one fixed angle vocabulary and shared 0/25/50/75/100 anchors to text-only hook, problem/promise, proof, and CTA quality. Deterministic code then calculates the documented score. Explain the creative decision sequence: one audience and job, one human tension, one transferable competitor principle, one Guidde mechanism, one supported promise, one visible proof plan, and one CTA. Show that each frame advances the same causal story and that exact copy remains outside generated images for post-production control.
+
 ## 6. Optional LangSmith trace — 30–60 seconds
 
 If a reviewed traced run exists, open its LangSmith trace and show the fixed graph, node order, model calls, and non-secret run metadata. Expand `render_and_write` and show the five overlapping nested `GPT Image 2` spans with per-shot latency, usage, and cost plus the parent trace's aggregate. Confirm that prompts are visible while credentials and image bytes are absent. For an EU project, confirm that `LANGSMITH_ENDPOINT` is configured as documented without revealing `.env`. Explain that tracing is optional, receives public ad/model content when enabled, and does not replace the local artifacts. If no traced run exists, show the README toggle and say it was not verified live.

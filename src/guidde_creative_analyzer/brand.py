@@ -40,11 +40,26 @@ class GuiddeBrandContext(BaseModel):
     generation_guardrails: tuple[str, ...]
 
     def compact_image_direction(self) -> str:
+        core_color_names = {
+            "Guidde blue",
+            "Black",
+            "White",
+            "Pale blue",
+            "Guidde yellow",
+        }
         colors = ", ".join(
-            f"{color.name} {color.hex} ({color.role})" for color in self.palette
+            f"{color.name} {color.hex}"
+            for color in self.palette
+            if color.name in core_color_names
         )
-        rules = " ".join(self.visual_rules)
-        return f"Brand palette: {colors}. Brand visual rules: {rules}"
+        return (
+            f"Core brand palette: {colors}. Use Guidde blue as the dominant "
+            "action color and one restrained Guidde-yellow accent. Keep black "
+            "for strong contrast only; do not introduce red, purple, pink, peach, "
+            "or unrelated colors. Use a spacious white or pale-blue canvas, "
+            "rounded white cards, thin blue line icons, crisp edges, subtle depth, "
+            "and soft controlled shadows."
+        )
 
 
 GUIDDE_BRAND_CONTEXT = GuiddeBrandContext(

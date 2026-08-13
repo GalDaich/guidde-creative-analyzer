@@ -2,7 +2,9 @@
 
 A local LangGraph workflow for the Guidde AI Builder take-home. It retrieves public Facebook ads for Scribe, Loom, Camtasia, and WalkMe; ranks eligible ads with a documented observed-success proxy; analyzes the selected ad; and creates an original Guidde brief plus a five-shot storyboard with GPT Image 2 frames.
 
-The implementation, focused tests, and live Firecrawl retrieval are verified. A live 180-day run on August 13, 2026 returned 33 eligible ads across all four competitors using four Firecrawl credits and generated a complete five-frame storyboard. That run predates the reviewed Guidde brand context and winner-media analysis added afterward, so a refreshed run still needs to be generated and reviewed before it is selected as the submission sample.
+The model boundaries use three task-specific prompts rather than one generic marketing prompt. Candidate annotation uses a shared absolute rubric; winner synthesis separates observed evidence from strategy and commits to one audience, tension, Guidde mechanism, promise, proof demonstration, and CTA; image generation receives a structured, text-free visual-plate brief. Deterministic code still owns validation, scoring, selection, provenance, and artifact completeness.
+
+The implementation, focused tests, and live Firecrawl retrieval are verified. A traced 90-day run on August 13, 2026 returned 29 eligible ads across all four competitors, reviewed the winner's actual media, and generated a complete five-frame storyboard. The prompt revision added afterward was evaluated against that retained evidence with two text calls and one shot-5 render, without another Firecrawl request. A final full run should be selected only after its prompt-revised outputs are reviewed.
 
 ## Prerequisites
 

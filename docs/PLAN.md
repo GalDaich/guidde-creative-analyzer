@@ -89,6 +89,16 @@ Run the workflow against live Meta Ad Library evidence through the selected prov
 
 **Acceptance:** A clean-clone reviewer can understand the scope, configure credentials, execute the workflow, inspect the output, and see the limitations without needing undocumented context.
 
+## Phase 7 — Prompt quality
+
+**Status:** Complete
+
+Calibrate candidate annotation with explicit angle definitions and score anchors. Refine winner synthesis around evidence-led creative deconstruction, one strategic idea, economical copy, visible proof, and a causal five-shot narrative. Refine the GPT Image 2 prompt into a stable text-free visual-plate specification that prioritizes the core Guidde palette and prevents placeholder typography.
+
+**Acceptance:** Focused tests preserve the evidence boundary, score rubric, strategic decision sequence, storyboard continuity rules, image-prompt structure, copy separation, and image exclusions. The full deterministic test suite remains green before any paid evaluation run.
+
+**Exit evidence:** A controlled replay reused the retained 90-day candidate and winner evidence without another Firecrawl request. The revised annotation restored consistent angle/proof treatment; the revised synthesis selected one L&D onboarding strategy with complementary copy and voiceover across five causal beats; and a single revised shot-5 render produced clean empty copy space without the previous black placeholder bars, generated wording, or stray red accent.
+
 ## Lightweight verification
 
 The brief does not evaluate a comprehensive test suite. We will still perform focused checks:

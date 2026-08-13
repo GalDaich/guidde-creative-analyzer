@@ -171,3 +171,15 @@ GPT Image 2 renders one frame per shot. The five prompts are independent, so the
 - The Guidde website is reviewed out of band and supplied as one fixed context snapshot; a run does not spend calls or credits crawling it.
 - There is no automatic model fallback or silent retrieval-provider substitution.
 - LangSmith is diagnostic and optional, not a runtime dependency.
+
+## Prompt design
+
+The three model boundaries have different jobs and therefore different prompts:
+
+- Candidate annotation is a calibrated evaluator. It classifies the dominant buyer-facing outcome and scores only observable message quality with shared 0/25/50/75/100 anchors. It does not see source media and must not score implied visual execution or actual performance.
+- Winner analysis is a senior performance-creative strategist. It first separates source observations from interpretation, then selects one audience, human tension, Guidde mechanism, supported promise, visible proof demonstration, and CTA before building a coherent five-beat concept.
+- Storyboard rendering creates a text-free visual plate, not a finished ad. Each prompt names the deliverable, intended use, scene, composition, core Guidde palette, series style, and hard exclusions in a stable order.
+
+Exact copy lives in the structured storyboard for post-production. On-screen copy should normally express one idea in three to eight words; voiceover should add meaning rather than repeat it. The five shots should form one causal narrative rather than five interchangeable product illustrations. Image prompts must describe genuinely empty negative space and must not ask the image model to visualize headline or CTA placeholders.
+
+Prompt changes are evaluated against the retained live artifacts and focused contract tests. A paid rerun is useful only after the prompt text and its deterministic contracts have been reviewed locally.

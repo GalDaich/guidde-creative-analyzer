@@ -171,3 +171,13 @@ Accepted decisions for the Guidde take-home. New design changes should be added 
 **Rationale:** The five storyboard prompts are fully determined before rendering and do not depend on one another. Images API latency therefore adds unnecessary wall-clock time when requests are serialized.
 
 **Consequence:** `render_and_write` approaches the latency of the slowest image request rather than the sum of all five. Per-shot validation, failure recording, artifact names, result order, costs, and direct LangSmith parentage remain unchanged; concurrency does not introduce retries or hide provider failures.
+
+## D-018 — Treat prompts as versioned product behavior
+
+**Status:** Accepted
+
+**Decision:** Keep one task-specific prompt at each model boundary: calibrated message annotation, evidence-led creative strategy, and text-free storyboard rendering. Structure each prompt around its goal, evidence hierarchy, decision rubric, output requirements, and a short final quality check. Change prompts deliberately and cover their non-negotiable contracts with focused tests.
+
+**Rationale:** The deterministic harness can validate shape and provenance, but it cannot create strong marketing judgment. Consistent angle definitions, anchored scoring, a single-minded Guidde strategy, economical copy, visual continuity, and explicit image constraints improve the model's useful decision space without adding another model call or autonomous loop.
+
+**Consequence:** Candidate scores remain qualitative inputs to deterministic ranking rather than performance claims. Winner synthesis must select one audience, tension, mechanism, promise, proof demonstration, and CTA. Image prompts use the core Guidde palette, one yellow accent, a clear composition, and genuinely empty negative space; generated typography, placeholder bars, logos, and fabricated UI remain out of scope.

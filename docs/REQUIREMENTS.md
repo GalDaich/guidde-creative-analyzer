@@ -28,6 +28,7 @@ This document translates the Guidde AI Builder take-home brief into a small impl
 | R20 | Keep winner visual evidence bounded and reproducible. | Meta-CDN host validation, byte/count limits, up to five image inputs or three representative video frames, hashes and source URLs in run metadata, and no media retrieval for losing candidates. |
 | R21 | Make GPT Image 2 activity and cost visible in the workflow trace. | Five explicit redacted child `llm` spans under `render_and_write`, Images API usage metadata, dated direct cost calculation, and nesting/secret-safety tests. |
 | R22 | Reduce storyboard-rendering latency without changing output semantics. | Five bounded concurrent GPT Image 2 requests, deterministic shot ordering, independent failure preservation, and worker-thread trace-parent tests. |
+| R23 | Make model judgment calibrated, Guidde-specific, and creatively coherent. | Anchored annotation rubric, explicit evidence hierarchy, single-minded creative strategy, five-beat narrative rules, text-free image prompt template, and focused prompt-contract tests. |
 
 ## Evidence boundaries
 
