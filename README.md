@@ -67,6 +67,8 @@ There is no hardcoded text-model fallback. A missing or invalid model configurat
 
 LangSmith will be optional through its standard environment variables. The workflow must run without them.
 
+When tracing is enabled, LangSmith receives the fixed graph, node/model inputs and outputs, and public ad content used by the workflow. Provider credentials are kept outside graph state and trace metadata.
+
 ## Planned output
 
 Each run will write an addressable directory similar to:
@@ -97,4 +99,3 @@ The final submission will include one reviewed real-run output and a short demo 
 - `docs/DECISIONS.md` — accepted architecture and implementation decisions.
 - `docs/PLAN.md` — dependency-ordered implementation plan and definition of done.
 - `GLOSSARY.md` — learning reference for the marketing terminology in the brief.
-

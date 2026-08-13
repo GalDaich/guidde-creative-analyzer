@@ -16,6 +16,7 @@ from guidde_creative_analyzer.creative import (
     analyze_winner_with_openai,
     render_storyboard_image_with_openai,
 )
+from guidde_creative_analyzer.observability import langsmith_tracing_context
 from guidde_creative_analyzer.ranking import annotate_candidates_with_openai
 from guidde_creative_analyzer.retrieval import MetaRetrievalError, fetch_meta_ads
 from guidde_creative_analyzer.workflow import WorkflowDependencies, run_workflow
@@ -146,7 +147,8 @@ def run(args: argparse.Namespace) -> int:
         text_model=config.openai_text_model,
     )
     try:
-        result = run_workflow(run_input, dependencies)
+        with langsmith_tracing_context(config):
+            result = run_workflow(run_input, dependencies)
     except Exception as error:
         print(f"Workflow failed: {error}", file=sys.stderr)
         return 1

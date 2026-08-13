@@ -63,7 +63,7 @@ Render the five frames with GPT Image 2 and write the run artifacts.
 
 ## Phase 5 — Optional observability
 
-**Status:** Pending
+**Status:** Complete
 
 Enable LangSmith tracing when its environment variables are present. Add useful run metadata such as run ID, competitors, country, lookback, and model ID. Do not add deployment or Studio infrastructure.
 

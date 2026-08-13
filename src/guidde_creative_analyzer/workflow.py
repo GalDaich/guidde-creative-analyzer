@@ -69,7 +69,7 @@ class WorkflowDependencies:
 
 
 def build_workflow(dependencies: WorkflowDependencies):
-    """Build the fixed, in-memory Phase 4 LangGraph."""
+    """Build the fixed, in-memory LangGraph."""
 
     def validate_input_node(state: WorkflowState) -> dict[str, object]:
         run_input = RunInput.model_validate(state["run_input"])
@@ -200,7 +200,19 @@ def run_workflow(
             "run_id": resolved_run_id,
             "run_input": run_input,
             "node_history": [],
-        }
+        },
+        {
+            "run_name": "guidde-creative-analyzer",
+            "tags": ["guidde-creative-analyzer", "fixed-workflow"],
+            "metadata": {
+                "run_id": resolved_run_id,
+                "competitors": [item.value for item in run_input.competitors],
+                "country": run_input.country,
+                "lookback_days": run_input.lookback_days,
+                "text_model": dependencies.text_model,
+                "image_model": dependencies.image_model,
+            },
+        },
     )
 
 

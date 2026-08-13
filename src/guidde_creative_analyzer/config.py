@@ -57,8 +57,8 @@ class AppConfig(BaseSettings):
     openai_api_key: Annotated[SecretStr, Field(min_length=1)]
     openai_text_model: Annotated[str, Field(min_length=1)]
     langsmith_tracing: bool = False
-    langsmith_api_key: SecretStr | None = None
-    langsmith_project: str | None = None
+    langsmith_api_key: Annotated[SecretStr, Field(min_length=1)] | None = None
+    langsmith_project: Annotated[str, Field(min_length=1)] | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

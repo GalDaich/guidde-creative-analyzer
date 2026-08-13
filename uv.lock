@@ -190,6 +190,7 @@ dependencies = [
     { name = "httpx" },
     { name = "langchain-openai" },
     { name = "langgraph" },
+    { name = "langsmith" },
     { name = "pydantic-settings" },
 ]
 
@@ -198,6 +199,7 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.28,<1" },
     { name = "langchain-openai", specifier = ">=1.0,<2" },
     { name = "langgraph", specifier = ">=1.0,<2" },
+    { name = "langsmith", specifier = ">=0.10,<1" },
     { name = "pydantic-settings", specifier = ">=2.10,<3" },
 ]
 

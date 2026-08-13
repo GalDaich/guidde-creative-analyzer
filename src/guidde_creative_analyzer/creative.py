@@ -8,6 +8,7 @@ from enum import StrEnum
 from typing import Annotated, Literal
 
 from langchain_openai import ChatOpenAI
+from langsmith.wrappers import wrap_openai
 from openai import OpenAI
 from pydantic import (
     BaseModel,
@@ -230,7 +231,10 @@ def render_storyboard_image_with_openai(
         f"Shot {shot.shot_number} purpose: {shot.purpose}. "
         f"Visual direction: {shot.image_prompt}"
     )
-    result = OpenAI(api_key=api_key).images.generate(
+    # The wrapper is inert when LangSmith tracing is disabled and creates a
+    # nested model span when the optional scoped tracing context is enabled.
+    client = wrap_openai(OpenAI(api_key=api_key))
+    result = client.images.generate(
         model=image_model,
         prompt=prompt,
     )

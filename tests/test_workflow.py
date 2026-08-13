@@ -1,8 +1,10 @@
+import contextlib
 import json
 import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 from pydantic import ValidationError
 
@@ -29,7 +31,8 @@ from guidde_creative_analyzer.retrieval import (
     RequestProvenance,
     RetrievalResult,
 )
-from guidde_creative_analyzer.config import RunInput
+from guidde_creative_analyzer.config import AppConfig, RunInput
+from guidde_creative_analyzer.observability import langsmith_tracing_context
 from guidde_creative_analyzer.workflow import WorkflowDependencies, run_workflow
 
 RETRIEVED_AT = datetime(2026, 8, 13, 12, tzinfo=UTC)
@@ -348,6 +351,81 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("mock image provider failure", failed["error"])
         self.assertIn("incomplete (4 of 5 frames rendered)", storyboard)
         self.assertNotIn("complete (5 of 5 frames rendered)", storyboard)
+
+    def test_tracing_setting_does_not_change_workflow_state_or_artifacts(self) -> None:
+        disabled_config = AppConfig(
+            _env_file=None,
+            meta_access_token="fake-meta-token",
+            openai_api_key="fake-openai-key",
+            openai_text_model="gpt-5.6-terra",
+            langsmith_tracing=False,
+            langsmith_api_key=None,
+        )
+        enabled_config = AppConfig(
+            _env_file=None,
+            meta_access_token="fake-meta-token",
+            openai_api_key="fake-openai-key",
+            openai_text_model="gpt-5.6-terra",
+            langsmith_tracing=True,
+            langsmith_api_key="fake-langsmith-key",
+            langsmith_project="guidde-test",
+        )
+
+        def execute(root: Path, config: AppConfig):
+            dependencies = WorkflowDependencies(
+                fetcher=lambda run_input: retrieval_result(),
+                annotator=lambda candidates: annotations(),
+                analyst=lambda ad, ranked: winner_analysis(),
+                image_renderer=lambda shot: PNG,
+                artifacts_root=root,
+                text_model="gpt-5.6-terra",
+            )
+            with langsmith_tracing_context(config):
+                return run_workflow(
+                    RunInput(competitors=["Scribe"], lookback_days=30),
+                    dependencies,
+                    run_id="trace-parity",
+                )
+
+        def artifact_snapshot(directory: Path) -> dict[str, bytes]:
+            return {
+                str(path.relative_to(directory)): path.read_bytes()
+                for path in directory.rglob("*")
+                if path.is_file()
+            }
+
+        with (
+            tempfile.TemporaryDirectory() as disabled_directory,
+            tempfile.TemporaryDirectory() as enabled_directory,
+            patch(
+                "guidde_creative_analyzer.observability.langsmith.Client"
+            ),
+            patch(
+                "guidde_creative_analyzer.observability.langsmith.tracing_context",
+                return_value=contextlib.nullcontext(),
+            ),
+        ):
+            disabled_result = execute(Path(disabled_directory), disabled_config)
+            enabled_result = execute(Path(enabled_directory), enabled_config)
+            disabled_artifacts = artifact_snapshot(
+                Path(disabled_result["artifact_directory"])
+            )
+            enabled_artifacts = artifact_snapshot(
+                Path(enabled_result["artifact_directory"])
+            )
+
+        disabled_state = {
+            key: value
+            for key, value in disabled_result.items()
+            if key != "artifact_directory"
+        }
+        enabled_state = {
+            key: value
+            for key, value in enabled_result.items()
+            if key != "artifact_directory"
+        }
+        self.assertEqual(enabled_state, disabled_state)
+        self.assertEqual(enabled_artifacts, disabled_artifacts)
 
 
 if __name__ == "__main__":
