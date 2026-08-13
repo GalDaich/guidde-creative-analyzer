@@ -30,7 +30,7 @@ Point out that the minimal CLI spinner follows real LangGraph task events, inclu
 Open `artifacts/<run-id>/run.json` first to establish country, lookback, retrieval time, page IDs, model IDs, winner, workflow nodes, and complete/partial status. Then show:
 
 1. `ranking.json` for candidate provenance, score components, confidence limits, and the tie-break outcome;
-2. `winning-ad.md` for source facts versus model interpretation;
+2. `winning-ad.md` and `source-media/` for source facts, the exact winner visuals reviewed by the model, hashes, and any media limitations;
 3. `creative-brief.md` for the original Guidde adaptation and guardrails;
 4. `storyboard.md` plus `images/` for the five-shot plan and rendered frame status.
 
@@ -38,8 +38,8 @@ Keep the evidence chain visible: source ad ID and URL → model annotation → d
 
 ## 6. Optional LangSmith trace — 30–60 seconds
 
-If a reviewed traced run exists, open its LangSmith trace and show the fixed graph, node order, model calls, and non-secret run metadata. For an EU project, confirm that `LANGSMITH_ENDPOINT` is configured as documented without revealing `.env`. Explain that tracing is optional, receives public ad/model content when enabled, and does not replace the local artifacts. If no traced run exists, show the README toggle and say it was not verified live.
+If a reviewed traced run exists, open its LangSmith trace and show the fixed graph, node order, model calls, and non-secret run metadata. Expand `render_and_write` and show the five nested `GPT Image 2` spans with per-shot latency, usage, and cost plus the parent trace's aggregate. Confirm that prompts are visible while credentials and image bytes are absent. For an EU project, confirm that `LANGSMITH_ENDPOINT` is configured as documented without revealing `.env`. Explain that tracing is optional, receives public ad/model content when enabled, and does not replace the local artifacts. If no traced run exists, show the README toggle and say it was not verified live.
 
 ## 7. Limitations and close — 45–75 seconds
 
-Close with the boundaries that affect interpretation: US/Facebook scope, explicit provider selection, up to ten eligible ads per competitor, incomplete public inactive-ad history, no spend/impressions/conversions, qualitative model judgments, and no source pixels or video frames in the model input. Creative format may therefore be `unknown`, source visual style is unavailable, and generated frames are concept art rather than competitor evidence or production assets.
+Close with the boundaries that affect interpretation: US/Facebook scope, explicit provider selection, up to ten eligible ads per competitor, incomplete public inactive-ad history, no spend/impressions/conversions, and qualitative model judgments. Winner images or representative video frames are reviewed when Firecrawl exposes valid Meta CDN media, but sampled frames cannot establish audio, pacing, or every transition; missing media remains explicit. Generated frames are concept art rather than competitor evidence or production assets.

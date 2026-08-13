@@ -121,3 +121,43 @@ Accepted decisions for the Guidde take-home. New design changes should be added 
 **Rationale:** The brief explicitly permits external services and scrapers. Firecrawl currently provides reproducible access to the underlying public Meta evidence, while direct Meta API access is blocked by account review. Explicit selection keeps failures and provenance honest without changing the fixed graph or adding a generalized provider framework.
 
 **Consequence:** Firecrawl parses structured Meta records embedded in rendered HTML. Firecrawl and Meta share the same deterministic advertiser-identity allowlist and Loom product-evidence rule. Each run records its provider, requires only that provider's credential, and fails visibly rather than switching sources.
+
+## D-013 — Retrieve Firecrawl competitors concurrently
+
+**Status:** Accepted
+
+**Decision:** Run the one bounded Firecrawl scrape for each requested competitor concurrently, then assemble results in requested-competitor order before normalization.
+
+**Rationale:** Competitor scrapes are independent network requests and dominated the verified run's retrieval time when serialized. Bounded concurrency reduces wall-clock latency without adding a new provider, queue, retry system, or graph node.
+
+**Consequence:** A four-competitor run uses at most four concurrent Firecrawl calls. One failed request still fails the retrieval visibly, no partial cohort is analyzed, and deterministic artifact ordering is preserved.
+
+## D-014 — Supply reviewed Guidde website context to creative generation
+
+**Status:** Accepted
+
+**Decision:** Maintain one versioned, first-party Guidde product and brand snapshot in code and pass it to winner analysis and storyboard image generation. Record its ID, review date, and source URLs in every run.
+
+**Rationale:** A confident Guidde adaptation requires approved product facts, voice, palette, and visual rules. Without this context, the model either stays generic and overly cautious or risks inventing capabilities and brand treatments.
+
+**Consequence:** `docs/GUIDDE-BRAND.md` explains the reviewed evidence, while `GUIDDE_BRAND_CONTEXT` is the executable form. The context is separate from competitor evidence, is treated as a dated snapshot, and does not add a live website-crawl node.
+
+## D-015 — Resolve visual evidence only for the winner
+
+**Status:** Accepted
+
+**Decision:** Preserve Firecrawl media references during normalization, then download and inspect media only after deterministic winner selection. Supply up to five actual images/carousel cards or three locally sampled video frames to the existing winner-analysis model call.
+
+**Rationale:** The assignment requires visual-style analysis, but downloading or analyzing media for every candidate would increase latency, context, and risk without improving deterministic ranking. The configured text model accepts images rather than raw video, so bounded local frame extraction is the smallest honest video-analysis bridge.
+
+**Consequence:** The graph remains five nodes. Only HTTPS Meta CDN media hosts are accepted, downloads and input counts are bounded, visual inputs are hashed and saved under `source-media/`, and partial/unavailable evidence remains visible. Video frames do not support claims about audio or every transition.
+
+## D-016 — Trace Images API calls explicitly
+
+**Status:** Accepted
+
+**Decision:** Wrap each GPT Image 2 request in an explicit LangSmith `llm` span inside `render_and_write` instead of relying on `wrap_openai`. Attach the Images API token usage and a dated calculation of input/output cost to each child span.
+
+**Rationale:** The installed LangSmith OpenAI wrapper instruments Chat Completions, Completions, and Responses, but not `client.images.generate`. Explicit instrumentation makes all five image calls, their latency, failures, token usage, and cost visible within the same graph trace.
+
+**Consequence:** Trace inputs include only the model, shot number, and final prompt. Trace outputs include response metadata, byte size, and SHA-256—not API credentials or base64 image bytes. Cost uses the official GPT Image 2 pricing snapshot recorded in span metadata and must be refreshed deliberately if OpenAI pricing changes.

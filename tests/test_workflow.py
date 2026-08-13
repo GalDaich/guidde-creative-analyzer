@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import json
 import tempfile
 import unittest
@@ -16,6 +17,10 @@ from guidde_creative_analyzer.creative import (
     WinnerAnalysis,
     WinnerEvidenceField,
 )
+from guidde_creative_analyzer.media import (
+    VisualEvidenceImage,
+    WinnerVisualEvidence,
+)
 from guidde_creative_analyzer.ranking import (
     CandidateAnnotation,
     CandidateAnnotationBatch,
@@ -27,6 +32,7 @@ from guidde_creative_analyzer.retrieval import (
     AdCandidate,
     CandidateProvenance,
     CreativeFormat,
+    MediaKind,
     PageResolution,
     RequestProvenance,
     RetrievalResult,
@@ -167,6 +173,44 @@ def winner_analysis() -> WinnerAnalysis:
     )
 
 
+def source_visual_evidence() -> WinnerVisualEvidence:
+    content = b"\x89PNG\r\n\x1a\nsource-creative"
+    return WinnerVisualEvidence(
+        status="available",
+        attempted_asset_count=1,
+        images=(
+            VisualEvidenceImage(
+                evidence_id="visual-01",
+                source_media_kind=MediaKind.IMAGE,
+                source_url="https://scontent-lax3-1.xx.fbcdn.net/source.png",
+                source_position=1,
+                mime_type="image/png",
+                extension="png",
+                byte_size=len(content),
+                sha256=hashlib.sha256(content).hexdigest(),
+                content=content,
+            ),
+        ),
+        limitations=(),
+    )
+
+
+def winner_analysis_with_visual() -> WinnerAnalysis:
+    return winner_analysis().model_copy(
+        update={
+            "visual_style": VisualStyleAnalysis(
+                source_visual_evidence="available",
+                observation="The supplied image uses a centered product window.",
+                evidence_image_ids=("visual-01",),
+                interpretation_limit="This observation is limited to one image.",
+                recommended_guidde_visual_style=(
+                    "Use a Guidde-blue product demo composition."
+                ),
+            )
+        }
+    )
+
+
 class WorkflowTests(unittest.TestCase):
     def test_graph_order_state_and_exactly_five_render_calls(self) -> None:
         events: list[str] = []
@@ -181,9 +225,10 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual([item.ad_id for item in candidates], ["ad-123"])
             return annotations()
 
-        def analyst(ad: AdCandidate, ranked) -> WinnerAnalysis:
+        def analyst(ad: AdCandidate, ranked, visual_evidence) -> WinnerAnalysis:
             events.append("analyze")
             self.assertEqual(ad.ad_id, ranked.ad_id)
+            self.assertEqual(visual_evidence.status, "unavailable")
             return winner_analysis()
 
         def renderer(shot: ShotPlan) -> bytes:
@@ -270,7 +315,7 @@ class WorkflowTests(unittest.TestCase):
                 WorkflowDependencies(
                     fetcher=lambda run_input: retrieval_result(),
                     annotator=lambda candidates: annotations(),
-                    analyst=lambda ad, ranked: winner_analysis(),
+                    analyst=lambda ad, ranked, visual_evidence: winner_analysis(),
                     image_renderer=lambda shot: PNG,
                     artifacts_root=root,
                     text_model="gpt-5.6-terra",
@@ -320,6 +365,15 @@ class WorkflowTests(unittest.TestCase):
                 "storyboard_images": "gpt-image-2",
             },
         )
+        self.assertEqual(
+            run_payload["guidde_brand_context"]["context_id"],
+            "guidde-website-2026-08-13",
+        )
+        self.assertEqual(
+            run_payload["guidde_brand_context"]["reviewed_at"],
+            "2026-08-13",
+        )
+        self.assertEqual(len(run_payload["guidde_brand_context"]["sources"]), 7)
         self.assertEqual(ranking_payload["annotation_model_id"], "gpt-5.6-terra")
         self.assertEqual(ranking_payload["candidates"][0]["creative_format"], "video")
         self.assertEqual(
@@ -336,6 +390,50 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("**Interpretation:**", winning_ad)
         self.assertIn("complete (5 of 5 frames rendered)", storyboard)
         self.assertEqual(storyboard.count("## Shot "), 5)
+
+    def test_source_visual_evidence_is_saved_hashed_and_linked(self) -> None:
+        evidence = source_visual_evidence()
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            result = run_workflow(
+                RunInput(
+                    competitors=["Scribe"],
+                    lookback_days=30,
+                    provider="meta_ad_library",
+                ),
+                WorkflowDependencies(
+                    fetcher=lambda run_input: retrieval_result(),
+                    annotator=lambda candidates: annotations(),
+                    analyst=lambda ad, ranked, visual_evidence: (
+                        winner_analysis_with_visual()
+                    ),
+                    visual_evidence_loader=lambda ad: evidence,
+                    image_renderer=lambda shot: PNG,
+                    artifacts_root=Path(temporary_directory),
+                    text_model="gpt-5.6-terra",
+                ),
+                run_id="source-visual-check",
+            )
+            artifact_directory = Path(result["artifact_directory"])
+            source_path = artifact_directory / "source-media/visual-01.png"
+            run_payload = json.loads((artifact_directory / "run.json").read_text())
+            winning_ad = (artifact_directory / "winning-ad.md").read_text()
+
+            self.assertEqual(source_path.read_bytes(), evidence.images[0].content)
+
+        visual_payload = run_payload["winner_visual_evidence"]
+        self.assertEqual(visual_payload["status"], "available")
+        self.assertEqual(
+            visual_payload["images"][0]["sha256"], evidence.images[0].sha256
+        )
+        self.assertEqual(
+            visual_payload["images"][0]["filename"],
+            "source-media/visual-01.png",
+        )
+        self.assertEqual(
+            run_payload["artifacts"]["source_media_directory"], "source-media"
+        )
+        self.assertIn("source-media/visual-01.png", winning_ad)
+        self.assertIn("Evidence image IDs:** visual-01", winning_ad)
 
     def test_partial_image_failure_is_preserved_and_all_shots_are_attempted(self) -> None:
         attempted: list[int] = []
@@ -356,7 +454,7 @@ class WorkflowTests(unittest.TestCase):
                 WorkflowDependencies(
                     fetcher=lambda run_input: retrieval_result(),
                     annotator=lambda candidates: annotations(),
-                    analyst=lambda ad, ranked: winner_analysis(),
+                    analyst=lambda ad, ranked, visual_evidence: winner_analysis(),
                     image_renderer=renderer,
                     artifacts_root=Path(temporary_directory),
                     text_model="gpt-5.6-terra",
@@ -405,7 +503,7 @@ class WorkflowTests(unittest.TestCase):
             dependencies = WorkflowDependencies(
                 fetcher=lambda run_input: retrieval_result(),
                 annotator=lambda candidates: annotations(),
-                analyst=lambda ad, ranked: winner_analysis(),
+                analyst=lambda ad, ranked, visual_evidence: winner_analysis(),
                 image_renderer=lambda shot: PNG,
                 artifacts_root=root,
                 text_model="gpt-5.6-terra",

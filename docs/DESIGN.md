@@ -41,6 +41,8 @@ If `lookback_days` is provided, an ad is eligible when its delivery start time i
 
 The result is a snapshot of what the public library returns at retrieval time. The Firecrawl route currently searches active ads, so its lookback means active ads that started within the requested period. A lookback window does not imply that either route contains a complete archive of every inactive commercial ad that ran during that period.
 
+Each Firecrawl competitor scrape is independent, so the selected cohort is requested concurrently. Results are assembled in the user's requested competitor order before shared normalization, filtering, deduplication, and capping. One failed competitor still fails the retrieval visibly; concurrency does not create partial or fallback semantics.
+
 ## What “best” means here
 
 Actual performance is unavailable, so “best” is defined as an observed-success proxy built from three signals:
@@ -119,6 +121,18 @@ The winner-analysis model call returns one structured object containing:
 
 The output must distinguish observed facts from model interpretation.
 
+The call also receives the versioned `GUIDDE_BRAND_CONTEXT`, reviewed from Guidde's first-party website. This separate evidence block supplies approved product positioning, capabilities, claims, audiences, voice, palette, visual rules, and generation guardrails. It does not change or supplement competitor-ad facts. The run records the context ID, review date, and source URLs so a reviewer can see which brand snapshot shaped the adaptation.
+
+Before the call, `analyze_winner` resolves media only for the selected ad. Firecrawl image and carousel references are downloaded from validated Meta CDN hosts. Video files are sampled locally into three representative frames because the configured text model accepts image inputs but not raw video. At most five visual inputs enter the model call. The downloaded inputs are hashed, labeled, and written under the run's `source-media/` directory.
+
+Visual evidence has an explicit `available`, `partial`, or `unavailable` status. The model may describe composition, color, typography, layout, depicted subjects, and visible sequence differences only from supplied images or frames. Sampled video frames do not establish audio, full motion, pacing, or unseen transitions. A download or extraction failure is recorded and never replaced by an invented visual description or another provider.
+
+## Guidde brand adaptation
+
+The executable brand context and the reviewer-facing analysis in `docs/GUIDDE-BRAND.md` are intentionally bounded. They make the creative specific to Guidde's current Create/Broadcast offering and capture-generate-edit-share workflow without adding a live website-retrieval node.
+
+Text generation should be direct, outcome-first, concise, confident, practical, and lightly playful. Image generation should primarily use Guidde blue, black, white, and pale blue; warm and secondary palette colors are accents. Schematic product-window scenes are allowed, but an exact product UI or logo must not be fabricated without reviewed assets.
+
 ## Storyboard contract
 
 The storyboard is a concept adaptation, not a final video. It contains five shots that generally follow:
@@ -152,5 +166,8 @@ GPT Image 2 renders one frame per shot. Exact copy remains in the Markdown story
 - Ranking is one batched text-model call, not one call per ad.
 - Winner analysis and storyboard planning are one text-model call.
 - Image generation occurs only after selection, for five shots.
+- Each Images API request is traced explicitly as a child of `render_and_write`; usage and calculated cost are recorded without image bytes or credentials.
+- Source-media download and video frame extraction occur only for the winner, with fixed count and byte limits.
+- The Guidde website is reviewed out of band and supplied as one fixed context snapshot; a run does not spend calls or credits crawling it.
 - There is no automatic model fallback or silent retrieval-provider substitution.
 - LangSmith is diagnostic and optional, not a runtime dependency.

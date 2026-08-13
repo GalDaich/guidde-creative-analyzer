@@ -13,10 +13,11 @@ Before changing the project, read:
 1. `README.md` for the reviewer-facing project contract.
 2. `docs/REQUIREMENTS.md` for the requirement-to-evidence matrix.
 3. `docs/DESIGN.md` for the marketing assumptions and scoring method.
-4. `docs/ARCHITECTURE.md` for the graph and state boundaries.
-5. `docs/DECISIONS.md` for accepted design decisions.
-6. `docs/PLAN.md` for the current implementation slice.
-7. `GLOSSARY.md` for marketing terminology.
+4. `docs/GUIDDE-BRAND.md` for approved product, voice, palette, and visual context.
+5. `docs/ARCHITECTURE.md` for the graph and state boundaries.
+6. `docs/DECISIONS.md` for accepted design decisions.
+7. `docs/PLAN.md` for the current implementation slice.
+8. `GLOSSARY.md` for marketing terminology.
 
 ## Scope invariants
 

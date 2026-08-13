@@ -2,7 +2,7 @@
 
 A local LangGraph workflow for the Guidde AI Builder take-home. It retrieves public Facebook ads for Scribe, Loom, Camtasia, and WalkMe; ranks eligible ads with a documented observed-success proxy; analyzes the selected ad; and creates an original Guidde brief plus a five-shot storyboard with GPT Image 2 frames.
 
-The implementation, focused tests, and live Firecrawl retrieval are verified. A live 180-day retrieval on August 13, 2026 returned 33 eligible ads across all four competitors using four Firecrawl credits. The final submission run remains pending until a complete OpenAI analysis and five-frame storyboard are generated and reviewed.
+The implementation, focused tests, and live Firecrawl retrieval are verified. A live 180-day run on August 13, 2026 returned 33 eligible ads across all four competitors using four Firecrawl credits and generated a complete five-frame storyboard. That run predates the reviewed Guidde brand context and winner-media analysis added afterward, so a refreshed run still needs to be generated and reviewed before it is selected as the submission sample.
 
 ## Prerequisites
 
@@ -37,7 +37,7 @@ Open `.env` in your editor and populate the required values. The application rea
 | `LANGSMITH_PROJECT` | Optional | Trace project name; the example uses `guidde-creative-analyzer`. |
 | `LANGSMITH_ENDPOINT` | Required for non-US LangSmith regions | LangSmith API URL. Defaults to the GCP US endpoint. |
 
-Provider credentials stay outside graph state, artifacts, and trace metadata. Public ad content and model inputs/outputs are sent to OpenAI; when tracing is enabled, graph and model activity plus that public content may also be sent to LangSmith.
+Provider credentials stay outside graph state, artifacts, and trace metadata. Public ad content—including the selected winner's resolved images or representative video frames—and model inputs/outputs are sent to OpenAI; when tracing is enabled, graph and model activity plus that public content may also be sent to LangSmith.
 
 Use this minimal Firecrawl configuration for an untraced run:
 
@@ -91,7 +91,7 @@ uv run guidde-creative-analyzer retrieve-ads \
   --lookback-days 180
 ```
 
-Then verify the full competitor cohort. The verified configuration performs one bounded scrape per competitor:
+Then verify the full competitor cohort. The verified configuration performs one bounded scrape per competitor. Requested competitors are scraped concurrently and results are restored to deterministic input order:
 
 ```bash
 uv run guidde-creative-analyzer retrieve-ads \
@@ -103,7 +103,7 @@ The live verification returned Scribe 9, Loom 4, Camtasia 10, and WalkMe 10 elig
 
 ### 3. Run the complete workflow
 
-A full run makes one Firecrawl request per competitor, one batched candidate-annotation call, one winner-analysis call, and five GPT Image 2 calls. It therefore costs more than `retrieve-ads`.
+A full run makes one concurrent Firecrawl request per competitor, one batched candidate-annotation call, one winner-analysis call, and five GPT Image 2 calls. It therefore costs more than `retrieve-ads`.
 
 While the graph runs, the CLI shows a small animated spinner for the active node and replaces it with a completion mark when that node finishes. The five-image rendering step is labeled explicitly because it is normally the longest step. Progress is driven by LangGraph task events rather than estimated timing; redirected output uses stable lines instead of animation.
 
@@ -139,6 +139,8 @@ artifacts/<run-id>/
 ├── winning-ad.md
 ├── creative-brief.md
 ├── storyboard.md
+├── source-media/              # when winner media is available
+│   └── visual-<NN>.<ext>
 └── images/
     ├── shot-01.png
     ├── shot-02.png
@@ -147,7 +149,7 @@ artifacts/<run-id>/
     └── shot-05.png
 ```
 
-`run.json` is the run-level record: scope, retrieval provenance, model IDs, selected ad, node history, and image status. `ranking.json` contains every scored candidate, deterministic score components, model annotations, confidence limitations, and tie-break outcome. The Markdown files separate source facts from model interpretation.
+`run.json` is the run-level record: scope, retrieval provenance, model IDs, selected ad, winner visual-evidence status and hashes, node history, and image status. `ranking.json` contains every scored candidate, its preserved media references, deterministic score components, model annotations, confidence limitations, and tie-break outcome. The Markdown files separate source facts from model interpretation. `source-media/` preserves exactly the winner images or sampled video frames reviewed by the model; it is absent when no usable source visual was available.
 
 Provider, structured-output, empty-candidate, or workflow failures print `Workflow failed:` and exit `1`; failures before the write node do not create a completed artifact directory. Each image is attempted independently. If any frame fails, the text storyboard and successful images are preserved, `run.json` records `status: partial`, the CLI prints `Storyboard images: incomplete`, and exits `1`. CLI syntax and configuration failures exit `2`.
 
@@ -178,7 +180,9 @@ uv run guidde-creative-analyzer validate-config \
   --lookback-days 180
 ```
 
-The output must contain `langsmith_tracing: enabled` and `langsmith_endpoint: https://eu.api.smith.langchain.com`. Then run the same complete-workflow command. The LangSmith project should contain one `guidde-creative-analyzer` trace with the fixed graph and nested model activity. Public ad content and model inputs/outputs are traceable; provider credentials are not included in graph state or trace metadata.
+The output must contain `langsmith_tracing: enabled` and `langsmith_endpoint: https://eu.api.smith.langchain.com`. Then run the same complete-workflow command. The LangSmith project should contain one `guidde-creative-analyzer` trace with the fixed graph and nested model activity. Under `render_and_write`, expect five `GPT Image 2` child `llm` spans. Each records the shot prompt, model, latency, response metadata, token usage, and directly calculated input/output cost. The dated pricing snapshot uses OpenAI's standard GPT Image 2 rates reviewed on August 13, 2026: $5 per million text-input tokens, $8 per million image-input tokens, and $30 per million image-output tokens.
+
+Public ad content and model prompts/outputs are traceable. Provider credentials, generated base64 image bodies, and downloaded source-media bytes are excluded; image spans retain only output byte counts and hashes.
 
 Tracing is scoped to workflow execution and does not change canonical local artifacts. `retrieve-ads` does not create a LangSmith workflow trace. To recover from a LangSmith credential or service problem, set `LANGSMITH_TRACING=false`, validate again, and rerun without tracing.
 
@@ -187,9 +191,11 @@ Tracing is scoped to workflow execution and does not change canonical local arti
 - `Configuration invalid:`: populate the credential for the selected provider, keep `OPENAI_TEXT_MODEL=gpt-5.6-terra`, and add `LANGSMITH_API_KEY` only when tracing is enabled. Rerun `validate-config`; rejected values and secrets are not printed.
 - Firecrawl failure: verify `FIRECRAWL_API_KEY`, account credits, and that Meta did not return a login/challenge surface. A missing structured-ad connection is reported as possible Meta page-shape drift.
 - LangSmith `403 Forbidden`: verify that `LANGSMITH_ENDPOINT` matches the API key's region. EU accounts use `https://eu.api.smith.langchain.com` with no trailing slash.
+- Missing GPT Image 2 spans: confirm tracing is enabled and inspect `render_and_write` in the trace tree. The Images endpoint requires explicit child spans; `wrap_openai` alone does not instrument `client.images.generate` in the pinned environment.
 - Meta HTTP/API failure: verify token validity and Ad Library API access. API code `190` commonly indicates an invalid token. Provider selection is explicit; the workflow never switches providers automatically.
 - No eligible ads: retry with a wider lookback or omit the window. Treat an empty result as an evidence gap, not proof that a competitor has no ads or does not use an angle.
 - OpenAI failure: verify API key and model access, then rerun. There is no alternate text or image model and no resume point for a failed pre-artifact run.
+- Winner visuals unavailable or partial: inspect `run.json.winner_visual_evidence` and `winning-ad.md`. The workflow accepts only bounded HTTPS media from approved Meta CDN hosts; expired links, unsupported formats, download limits, or frame-extraction failures remain explicit and do not become invented visual observations.
 - Incomplete storyboard: inspect `run.json` and `storyboard.md` for the failed shots. Keep the partial directory as honest evidence, resolve the provider issue, and rerun the workflow to create a new run directory.
 - Lock/setup failure: run `uv lock --check` to confirm `pyproject.toml` and `uv.lock` agree, then retry `uv sync --locked` from an unchanged clean checkout.
 
@@ -199,7 +205,8 @@ Tracing is scoped to workflow execution and does not change canonical local arti
 - The proxy is 55% observed longevity, 25% cross-competitor angle recurrence, and 20% model-assessed creative strength. Meta does not provide the spend, impressions, reach, clicks, conversions, CTR, or ROAS needed for actual performance attribution here.
 - Retrieval is a US, Facebook-delivery snapshot of up to ten eligible ads per competitor at one time. Firecrawl currently searches active ads, so its lookback means active ads that started within the window. Meta's public commercial-ad coverage is not a complete inactive archive.
 - Advertiser IDs are maintained in one deterministic registry shared by both providers. Retrieved ads are admitted only when the advertiser identity matches; Loom also requires explicit product evidence because Atlassian publishes ads for multiple products. A stale mapping or changed page shape fails visibly; the model never guesses a replacement.
-- Firecrawl's rendered source may contain media references, but the normalized model input intentionally does not include source image pixels, video frames, thumbnails, or visual descriptions. Source visual style therefore remains unavailable to the analysis model. Creative format is preserved when usable format metadata exists and otherwise recorded as `unknown`.
+- Firecrawl media references are preserved for each candidate. After ranking, only the selected winner's images, carousel cards, or three representative video frames are resolved and passed to winner analysis, with at most five visual inputs. Those inputs are hashed and saved under `source-media/`; unavailable or partial media remains explicit. Sampled frames support visual observations but not claims about audio, pacing, or every transition. Direct Meta retrieval currently remains text/metadata-only until its media-field contract is verified.
+- Creative generation receives a dated, first-party Guidde product and brand snapshot reviewed on August 13, 2026. Its context ID and source URLs are written to `run.json`; refresh it deliberately when Guidde's public product or visual system changes.
 - Storyboard frames are original generated concept images, not recovered competitor visuals or production-ready Guidde assets. Critical copy lives in `storyboard.md` because image models may render text inaccurately.
 - Model annotations and creative recommendations are qualitative judgments. Missing evidence remains unknown, lowers confidence where relevant, and is never replaced with invented facts.
 
@@ -207,6 +214,7 @@ Tracing is scoped to workflow execution and does not change canonical local arti
 
 - `docs/REQUIREMENTS.md` — requirement-to-evidence matrix
 - `docs/DESIGN.md` — scoring method and marketing assumptions
+- `docs/GUIDDE-BRAND.md` — reviewed Guidde product, voice, palette, and visual context
 - `docs/ARCHITECTURE.md` — fixed graph, state, and provider boundaries
 - `docs/DECISIONS.md` — accepted implementation decisions
 - `docs/PLAN.md` — phase status and definition of done

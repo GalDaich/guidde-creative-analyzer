@@ -42,7 +42,7 @@ Implement:
 
 **Status:** Complete
 
-Add an explicit CLI provider selector while preserving one normalized retrieval result. Implement a bounded Firecrawl adapter that parses structured Meta Ad Library records, verifies configured advertiser identities, applies shared lookback and deduplication rules, and records provider provenance. Keep the direct Meta adapter available without automatic fallback.
+Add an explicit CLI provider selector while preserving one normalized retrieval result. Implement a bounded Firecrawl adapter that retrieves requested competitors concurrently, parses structured Meta Ad Library records, verifies configured advertiser identities, applies shared lookback and deduplication rules, preserves deterministic ordering, and records provider provenance. Keep the direct Meta adapter available without automatic fallback.
 
 **Acceptance:** Both provider routes are covered by focused tests. A credentialed Firecrawl retrieval returns normalized real ads for the supported cohort, enforces the ten-ad cap after identity filtering, and writes no credentials. The direct Meta failure remains actionable while account access is pending.
 
@@ -65,9 +65,13 @@ Use one structured text-model call to produce:
 - five-shot storyboard plan;
 - one image prompt per shot.
 
+Supply a reviewed, versioned Guidde website context containing product positioning, capabilities, tone and voice, palette, visual rules, and generation guardrails. Preserve its provenance in the run record and use its compact visual direction for every image request.
+
+Preserve provider media references and, inside `analyze_winner`, resolve only the selected ad's actual images, carousel cards, or representative video frames. Save those bounded source inputs with hashes and make partial or unavailable media explicit.
+
 Render the five frames with GPT Image 2 and write the run artifacts.
 
-**Acceptance:** The text outputs cite the winning ad evidence, distinguish interpretation from source facts, and contain all required shot fields. The image directory contains five frames or explicitly records failed shots.
+**Acceptance:** The text outputs cite the winning ad evidence, distinguish interpretation from source facts, and contain all required shot fields. The image directory contains five frames or explicitly records failed shots. When LangSmith is enabled, every GPT Image 2 call appears as a redacted costed child span of `render_and_write`.
 
 ## Phase 5 — Optional observability
 

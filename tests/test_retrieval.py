@@ -1,6 +1,7 @@
 import json
 import unittest
 from datetime import UTC, datetime
+from threading import Barrier
 from urllib.parse import parse_qs
 
 import httpx
@@ -61,7 +62,23 @@ def firecrawl_record(
     link_url: str = "https://www.atlassian.com/software/loom",
 ) -> dict[str, object]:
     media: dict[str, object] = {"images": [], "videos": [], "cards": []}
-    media[media_field] = [{"url": "https://example.com/media"}]
+    if media_field == "videos":
+        media[media_field] = [
+            {
+                "video_hd_url": "https://video-lax3-1.xx.fbcdn.net/ad.mp4",
+                "video_preview_image_url": (
+                    "https://scontent-lax3-1.xx.fbcdn.net/ad-preview.jpg"
+                ),
+            }
+        ]
+    else:
+        media[media_field] = [
+            {
+                "original_image_url": (
+                    "https://scontent-lax3-1.xx.fbcdn.net/ad-image.jpg"
+                )
+            }
+        ]
     return {
         "ad_archive_id": ad_id,
         "page_id": page_id,
@@ -361,6 +378,12 @@ class FirecrawlRetrievalTests(unittest.TestCase):
         candidate = result.candidates[0]
         self.assertEqual(candidate.page_name, "Atlassian")
         self.assertEqual(candidate.creative_format, CreativeFormat.VIDEO)
+        self.assertEqual(len(candidate.media_assets), 1)
+        self.assertEqual(candidate.media_assets[0].kind, "video")
+        self.assertEqual(
+            candidate.media_assets[0].preview_url,
+            "https://scontent-lax3-1.xx.fbcdn.net/ad-preview.jpg",
+        )
         self.assertEqual(candidate.cta_texts, ("Learn More",))
         self.assertEqual(
             candidate.destination_urls,
@@ -373,6 +396,61 @@ class FirecrawlRetrievalTests(unittest.TestCase):
         self.assertIn("explicit Loom", result.exclusions[0].reason)
         self.assertIn("allowlist", result.exclusions[1].reason)
         self.assertNotIn("firecrawl-secret", result.model_dump_json())
+
+    def test_competitor_scrapes_run_in_parallel_and_preserve_input_order(self) -> None:
+        barrier = Barrier(2)
+        page_by_name = {
+            "Scribe": resolve_page(Competitor.SCRIBE),
+            "Camtasia": resolve_page(Competitor.CAMTASIA),
+        }
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            request_payload = json.loads(request.content)
+            search_url = str(request_payload["url"])
+            competitor_name = parse_qs(httpx.URL(search_url).query.decode())["q"][0]
+            barrier.wait(timeout=2)
+            page = page_by_name[competitor_name]
+            return httpx.Response(
+                200,
+                json={
+                    "success": True,
+                    "data": {
+                        "rawHtml": firecrawl_html(
+                            [
+                                firecrawl_record(
+                                    f"{competitor_name.casefold()}-ad",
+                                    page_id=page.advertiser_page_ids[0],
+                                    page_name=competitor_name,
+                                    body=f"{competitor_name} product ad",
+                                    link_url=page.advertiser_public_url,
+                                )
+                            ]
+                        ),
+                        "markdown": "Meta Ad Library results",
+                        "metadata": {},
+                    },
+                },
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            result = fetch_ads(
+                RunInput(
+                    competitors=["Camtasia", "Scribe"],
+                    provider="firecrawl",
+                ),
+                "firecrawl-secret",
+                client=client,
+                retrieved_at=RETRIEVED_AT,
+            )
+
+        self.assertEqual(
+            [request.competitor for request in result.requests],
+            [Competitor.CAMTASIA, Competitor.SCRIBE],
+        )
+        self.assertEqual(
+            [candidate.competitor for candidate in result.candidates],
+            [Competitor.CAMTASIA, Competitor.SCRIBE],
+        )
 
     def test_lookback_and_deduplication_run_before_ten_ad_cap(self) -> None:
         page_id = "110376044484488"
@@ -434,6 +512,7 @@ class FirecrawlRetrievalTests(unittest.TestCase):
         )
         snapshot = record["snapshot"]
         assert isinstance(snapshot, dict)
+        snapshot["images"] = []
         snapshot["title"] = "{{product.name}}"
         snapshot["cards"] = [
             {
@@ -442,6 +521,9 @@ class FirecrawlRetrievalTests(unittest.TestCase):
                 "link_description": "Loved by teams that document workflows.",
                 "link_url": "https://scribe.com/lp/documentation-sops",
                 "cta_text": "Learn More",
+                "original_image_url": (
+                    "https://scontent-lax3-1.xx.fbcdn.net/carousel-card.jpg"
+                ),
             }
         ]
 
@@ -477,6 +559,8 @@ class FirecrawlRetrievalTests(unittest.TestCase):
             ("Still writing documentation by hand?",),
         )
         self.assertNotIn("{{", candidate.model_dump_json())
+        self.assertEqual(len(candidate.media_assets), 1)
+        self.assertEqual(candidate.media_assets[0].position, 1)
 
     def test_schema_drift_fails_instead_of_returning_an_empty_result(self) -> None:
         def handler(request: httpx.Request) -> httpx.Response:

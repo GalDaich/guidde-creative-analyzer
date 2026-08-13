@@ -4,8 +4,10 @@ import json
 import re
 from pathlib import Path
 
+from guidde_creative_analyzer.brand import GUIDDE_BRAND_CONTEXT
 from guidde_creative_analyzer.config import RunInput
 from guidde_creative_analyzer.creative import WinnerAnalysis
+from guidde_creative_analyzer.media import WinnerVisualEvidence
 from guidde_creative_analyzer.ranking import RankedCandidate, RankingResult
 from guidde_creative_analyzer.retrieval import AdCandidate, RetrievalResult
 
@@ -32,6 +34,7 @@ def write_run_artifacts(
     ranking: RankingResult,
     winner: AdCandidate,
     ranked_winner: RankedCandidate,
+    visual_evidence: WinnerVisualEvidence,
     analysis: WinnerAnalysis,
     image_results: tuple[dict[str, object], ...],
     image_bytes: dict[int, bytes],
@@ -50,6 +53,20 @@ def write_run_artifacts(
 
     for shot_number, content in sorted(image_bytes.items()):
         (images_directory / f"shot-{shot_number:02d}.png").write_bytes(content)
+
+    source_media_entries: list[dict[str, object]] = []
+    if visual_evidence.images:
+        source_media_directory = run_directory / "source-media"
+        source_media_directory.mkdir()
+        for image in visual_evidence.images:
+            filename = f"source-media/{image.evidence_id}.{image.extension}"
+            (run_directory / filename).write_bytes(image.content)
+            source_media_entries.append(
+                {
+                    **image.model_dump(mode="json", exclude={"content"}),
+                    "filename": filename,
+                }
+            )
 
     successful_images = len(image_bytes)
     storyboard_complete = successful_images == 5
@@ -86,6 +103,20 @@ def write_run_artifacts(
             "winner_analysis": text_model,
             "storyboard_images": image_model,
         },
+        "guidde_brand_context": {
+            "context_id": GUIDDE_BRAND_CONTEXT.context_id,
+            "reviewed_at": GUIDDE_BRAND_CONTEXT.reviewed_at.isoformat(),
+            "sources": [
+                {"name": source.name, "url": source.url}
+                for source in GUIDDE_BRAND_CONTEXT.sources
+            ],
+        },
+        "winner_visual_evidence": {
+            "status": visual_evidence.status,
+            "attempted_asset_count": visual_evidence.attempted_asset_count,
+            "limitations": list(visual_evidence.limitations),
+            "images": source_media_entries,
+        },
         "winner": {
             "ad_id": winner.ad_id,
             "page_id": winner.page_id,
@@ -101,6 +132,9 @@ def write_run_artifacts(
             "creative_brief": "creative-brief.md",
             "storyboard": "storyboard.md",
             "images_directory": "images",
+            "source_media_directory": (
+                "source-media" if source_media_entries else None
+            ),
         },
     }
     ranking_payload = {
@@ -124,7 +158,7 @@ def write_run_artifacts(
     _write_json(run_directory / "run.json", run_payload)
     _write_json(run_directory / "ranking.json", ranking_payload)
     (run_directory / "winning-ad.md").write_text(
-        _winning_ad_markdown(winner, ranked_winner, analysis),
+        _winning_ad_markdown(winner, ranked_winner, visual_evidence, analysis),
         encoding="utf-8",
     )
     (run_directory / "creative-brief.md").write_text(
@@ -166,6 +200,9 @@ def _ranking_candidates_with_provenance(
                 "provenance": source.provenance.model_dump(mode="json"),
                 "cta_texts": list(source.cta_texts),
                 "destination_urls": list(source.destination_urls),
+                "media_assets": [
+                    item.model_dump(mode="json") for item in source.media_assets
+                ],
             }
         )
     return output
@@ -174,6 +211,7 @@ def _ranking_candidates_with_provenance(
 def _winning_ad_markdown(
     winner: AdCandidate,
     ranked: RankedCandidate,
+    visual_evidence: WinnerVisualEvidence,
     analysis: WinnerAnalysis,
 ) -> str:
     source_copy = "\n\n".join(winner.bodies) if winner.bodies else "Unknown"
@@ -206,13 +244,35 @@ def _winning_ad_markdown(
         f"- Delivery start: {winner.ad_delivery_start_time.isoformat()}",
         f"- Observed days running: {winner.days_running}",
         f"- Deterministic final score: {ranked.final_score:.6f}",
+        f"- Source visual evidence: {visual_evidence.status}",
         "",
         "### Retrieved ad copy (untrusted source content)",
         "",
         _blockquote(source_copy),
-        "",
-        "## Model interpretation",
     ]
+    lines.extend(["", "### Retrieved source visuals", ""])
+    if visual_evidence.images:
+        for image in visual_evidence.images:
+            label = (
+                f"{image.evidence_id}: {image.source_media_kind.value}, "
+                f"position {image.source_position}"
+            )
+            if image.frame_time_seconds is not None:
+                label += f", frame at {image.frame_time_seconds:.3f}s"
+            lines.extend(
+                [
+                    f"- {label}; SHA-256 `{image.sha256}`; "
+                    f"[provider media]({image.source_url})",
+                    "",
+                    f"![{label}](source-media/{image.evidence_id}.{image.extension})",
+                    "",
+                ]
+            )
+    else:
+        lines.extend(["No source visual could be resolved.", ""])
+    for limitation in visual_evidence.limitations:
+        lines.append(f"- Limitation: {limitation}")
+    lines.extend(["", "## Model interpretation"])
     for heading, section in sections:
         lines.extend(
             [
@@ -235,6 +295,12 @@ def _winning_ad_markdown(
             f"**Source visual evidence:** {analysis.visual_style.source_visual_evidence}",
             "",
             f"**Observation:** {analysis.visual_style.observation}",
+            "",
+            "**Evidence image IDs:** "
+            + (
+                ", ".join(analysis.visual_style.evidence_image_ids)
+                or "None"
+            ),
             "",
             f"**Interpretation limit:** {analysis.visual_style.interpretation_limit}",
             "",

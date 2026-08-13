@@ -242,9 +242,10 @@ def run(args: argparse.Namespace) -> int:
             text_model=config.openai_text_model,
             api_key=openai_api_key,
         ),
-        analyst=lambda candidate, ranked: analyze_winner_with_openai(
+        analyst=lambda candidate, ranked, visual_evidence: analyze_winner_with_openai(
             candidate,
             ranked,
+            visual_evidence,
             text_model=config.openai_text_model,
             api_key=openai_api_key,
         ),

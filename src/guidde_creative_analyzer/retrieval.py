@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from html.parser import HTMLParser
@@ -42,6 +43,20 @@ class CreativeFormat(StrEnum):
     VIDEO = "video"
     CAROUSEL = "carousel"
     UNKNOWN = "unknown"
+
+
+class MediaKind(StrEnum):
+    IMAGE = "image"
+    VIDEO = "video"
+
+
+class MediaAsset(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    kind: MediaKind
+    source_url: str
+    preview_url: str | None = None
+    position: int
 
 
 class PageResolution(BaseModel):
@@ -99,6 +114,7 @@ class AdCandidate(BaseModel):
     publisher_platforms: tuple[str, ...]
     cta_texts: tuple[str, ...] = ()
     destination_urls: tuple[str, ...] = ()
+    media_assets: tuple[MediaAsset, ...] = ()
     provenance: CandidateProvenance
 
 
@@ -218,64 +234,75 @@ def fetch_firecrawl_ads(
     http_client = client or httpx.Client(timeout=100.0)
     raw_by_competitor: list[tuple[Competitor, list[Mapping[str, Any]]]] = []
     requests: list[RequestProvenance] = []
-    resolutions: list[PageResolution] = []
-    try:
-        for competitor in run_input.competitors:
-            page = resolve_page(competitor)
-            resolutions.append(
-                PageResolution(
-                    competitor=competitor,
-                    page_id=page.advertiser_page_ids[0],
-                    public_url=page.advertiser_public_url,
-                    accepted_page_ids=page.advertiser_page_ids,
-                )
-            )
-            search_url = build_firecrawl_search_url(
-                competitor,
-                country=run_input.country,
-            )
-            payload = _fetch_firecrawl_response(
-                http_client,
-                competitor,
-                api_key,
-                search_url,
-            )
-            data = payload["data"]
-            assert isinstance(data, Mapping)
-            raw_html = data["rawHtml"]
-            assert isinstance(raw_html, str)
-            records, connection_found = extract_firecrawl_records(raw_html)
-            if not connection_found:
-                raise FirecrawlRetrievalError(
-                    f"Firecrawl rendered Meta for {competitor.value}, but the "
-                    "structured ad connection was missing. Meta's page shape may "
-                    "have changed."
-                )
+    pages = tuple(
+        (competitor, resolve_page(competitor))
+        for competitor in run_input.competitors
+    )
+    resolutions = [
+        PageResolution(
+            competitor=competitor,
+            page_id=page.advertiser_page_ids[0],
+            public_url=page.advertiser_public_url,
+            accepted_page_ids=page.advertiser_page_ids,
+        )
+        for competitor, page in pages
+    ]
 
-            raw_by_competitor.append(
-                (
-                    competitor,
-                    [_firecrawl_record_to_raw(record) for record in records],
-                )
+    def retrieve_competitor(
+        competitor: Competitor,
+        page: CompetitorPage,
+    ) -> tuple[list[Mapping[str, Any]], RequestProvenance]:
+        search_url = build_firecrawl_search_url(
+            competitor,
+            country=run_input.country,
+        )
+        payload = _fetch_firecrawl_response(
+            http_client,
+            competitor,
+            api_key,
+            search_url,
+        )
+        data = payload["data"]
+        assert isinstance(data, Mapping)
+        raw_html = data["rawHtml"]
+        assert isinstance(raw_html, str)
+        records, connection_found = extract_firecrawl_records(raw_html)
+        if not connection_found:
+            raise FirecrawlRetrievalError(
+                f"Firecrawl rendered Meta for {competitor.value}, but the "
+                "structured ad connection was missing. Meta's page shape may "
+                "have changed."
             )
-            metadata = data.get("metadata")
-            metadata = metadata if isinstance(metadata, Mapping) else {}
-            requests.append(
-                RequestProvenance(
-                    competitor=competitor,
-                    page_id=page.advertiser_page_ids[0],
-                    endpoint=FIRECRAWL_SCRAPE_ENDPOINT,
-                    country=run_input.country,
-                    platform="FACEBOOK",
-                    requested_limit=run_input.max_ads_per_competitor,
-                    pages_fetched=1,
-                    raw_items_received=len(records),
-                    provider=RetrievalProvider.FIRECRAWL,
-                    search_url=search_url,
-                    scrape_id=_optional_string(metadata.get("scrapeId")),
-                    credits_used=_optional_int(metadata.get("creditsUsed")),
-                )
-            )
+
+        metadata = data.get("metadata")
+        metadata = metadata if isinstance(metadata, Mapping) else {}
+        request = RequestProvenance(
+            competitor=competitor,
+            page_id=page.advertiser_page_ids[0],
+            endpoint=FIRECRAWL_SCRAPE_ENDPOINT,
+            country=run_input.country,
+            platform="FACEBOOK",
+            requested_limit=run_input.max_ads_per_competitor,
+            pages_fetched=1,
+            raw_items_received=len(records),
+            provider=RetrievalProvider.FIRECRAWL,
+            search_url=search_url,
+            scrape_id=_optional_string(metadata.get("scrapeId")),
+            credits_used=_optional_int(metadata.get("creditsUsed")),
+        )
+        return [_firecrawl_record_to_raw(record) for record in records], request
+
+    try:
+        with ThreadPoolExecutor(max_workers=len(pages)) as executor:
+            futures = [
+                executor.submit(retrieve_competitor, competitor, page)
+                for competitor, page in pages
+            ]
+            # Resolve in requested-competitor order so artifacts remain deterministic.
+            for (competitor, _), future in zip(pages, futures, strict=True):
+                raw_items, request = future.result()
+                raw_by_competitor.append((competitor, raw_items))
+                requests.append(request)
     finally:
         if owns_client:
             http_client.close()
@@ -506,6 +533,10 @@ def _firecrawl_record_to_raw(record: Mapping[str, Any]) -> Mapping[str, Any]:
             snapshot.get("link_url"),
             "link_url",
         ),
+        "media_assets": [
+            asset.model_dump(mode="json")
+            for asset in _firecrawl_media_assets(snapshot)
+        ],
     }
 
 
@@ -524,6 +555,95 @@ def _firecrawl_media_type(snapshot: Mapping[str, Any]) -> object:
     ):
         return "image"
     return snapshot.get("display_format")
+
+
+def _firecrawl_media_assets(snapshot: Mapping[str, Any]) -> tuple[MediaAsset, ...]:
+    assets: list[MediaAsset] = []
+    seen: set[tuple[MediaKind, str]] = set()
+
+    def add_asset(
+        item: Mapping[str, Any],
+        *,
+        kind: MediaKind,
+        position: int,
+    ) -> None:
+        source_url = _first_url(
+            item,
+            (
+                "original_image_url",
+                "resized_image_url",
+                "watermarked_resized_image_url",
+            )
+            if kind is MediaKind.IMAGE
+            else (
+                "video_hd_url",
+                "video_sd_url",
+                "watermarked_video_hd_url",
+                "watermarked_video_sd_url",
+            ),
+        )
+        if source_url is None or (kind, source_url) in seen:
+            return
+        preview_url = (
+            _first_url(
+                item,
+                (
+                    "video_preview_image_url",
+                    "original_image_url",
+                    "resized_image_url",
+                    "watermarked_resized_image_url",
+                ),
+            )
+            if kind is MediaKind.VIDEO
+            else None
+        )
+        seen.add((kind, source_url))
+        assets.append(
+            MediaAsset(
+                kind=kind,
+                source_url=source_url,
+                preview_url=preview_url,
+                position=position,
+            )
+        )
+
+    position = 0
+    for field, kind in (
+        ("images", MediaKind.IMAGE),
+        ("extra_images", MediaKind.IMAGE),
+        ("videos", MediaKind.VIDEO),
+        ("extra_videos", MediaKind.VIDEO),
+    ):
+        items = snapshot.get(field)
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, Mapping):
+                continue
+            position += 1
+            add_asset(item, kind=kind, position=position)
+
+    cards = snapshot.get("cards")
+    if isinstance(cards, list):
+        for card_position, card in enumerate(cards, start=1):
+            if not isinstance(card, Mapping):
+                continue
+            kind = (
+                MediaKind.VIDEO
+                if _first_url(card, ("video_hd_url", "video_sd_url")) is not None
+                else MediaKind.IMAGE
+            )
+            add_asset(card, kind=kind, position=card_position)
+
+    return tuple(assets[:10])
+
+
+def _first_url(item: Mapping[str, Any], fields: tuple[str, ...]) -> str | None:
+    for field in fields:
+        value = _optional_string(item.get(field))
+        if value is not None and value.startswith("https://"):
+            return value
+    return None
 
 
 def _epoch_datetime_string(value: object) -> str | None:
@@ -846,6 +966,7 @@ def normalize_candidates(
                     ),
                     cta_texts=_string_tuple(raw.get("cta_texts")),
                     destination_urls=_string_tuple(raw.get("destination_urls")),
+                    media_assets=_media_asset_tuple(raw.get("media_assets")),
                     provenance=CandidateProvenance(
                         provider=provider,
                         api_version=api_version,
@@ -980,4 +1101,16 @@ def _string_tuple(value: object, *, uppercase: bool = False) -> tuple[str, ...]:
         if text is None:
             continue
         result.append(text.upper() if uppercase else text)
+    return tuple(result)
+
+
+def _media_asset_tuple(value: object) -> tuple[MediaAsset, ...]:
+    if not isinstance(value, list):
+        return ()
+    result: list[MediaAsset] = []
+    for item in value:
+        try:
+            result.append(MediaAsset.model_validate(item))
+        except (TypeError, ValueError):
+            continue
     return tuple(result)

@@ -19,6 +19,10 @@ from guidde_creative_analyzer.creative import (
     WinnerAnalysis,
     WinnerAnalyst,
 )
+from guidde_creative_analyzer.media import (
+    WinnerVisualEvidence,
+    load_winner_visual_evidence,
+)
 from guidde_creative_analyzer.ranking import (
     CandidateAnnotator,
     RankedCandidate,
@@ -30,6 +34,7 @@ from guidde_creative_analyzer.retrieval import AdCandidate, RetrievalResult
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 AdFetcher = Callable[[RunInput], RetrievalResult]
+VisualEvidenceLoader = Callable[[AdCandidate], WinnerVisualEvidence]
 ProgressReporter = Callable[[str, Literal["started", "completed", "failed"]], None]
 
 
@@ -50,6 +55,7 @@ class WorkflowState(TypedDict, total=False):
     ranking: RankingResult
     winner: AdCandidate
     ranked_winner: RankedCandidate
+    winner_visual_evidence: WinnerVisualEvidence
     analysis: WinnerAnalysis
     image_results: tuple[StoryboardImageResult, ...]
     image_bytes: dict[int, bytes]
@@ -66,6 +72,7 @@ class WorkflowDependencies:
     image_renderer: ImageRenderer
     artifacts_root: Path
     text_model: str
+    visual_evidence_loader: VisualEvidenceLoader = load_winner_visual_evidence
     image_model: str = IMAGE_MODEL
 
 
@@ -106,7 +113,8 @@ def build_workflow(dependencies: WorkflowDependencies):
         ranked_winner = next(
             item for item in state["ranking"].candidates if item.ad_id == winner_ad_id
         )
-        analysis = dependencies.analyst(winner, ranked_winner)
+        visual_evidence = dependencies.visual_evidence_loader(winner)
+        analysis = dependencies.analyst(winner, ranked_winner, visual_evidence)
         if analysis.evidence_ad_id != winner.ad_id:
             raise ValueError("winner analysis returned an unexpected evidence ad ID")
         if analysis.evidence_source_url != winner.provenance.source_url:
@@ -114,6 +122,7 @@ def build_workflow(dependencies: WorkflowDependencies):
         return {
             "winner": winner,
             "ranked_winner": ranked_winner,
+            "winner_visual_evidence": visual_evidence,
             "analysis": analysis,
             "node_history": ["analyze_winner"],
         }
@@ -158,6 +167,7 @@ def build_workflow(dependencies: WorkflowDependencies):
             ranking=state["ranking"],
             winner=state["winner"],
             ranked_winner=state["ranked_winner"],
+            visual_evidence=state["winner_visual_evidence"],
             analysis=state["analysis"],
             image_results=serialized_results,
             image_bytes=image_bytes,

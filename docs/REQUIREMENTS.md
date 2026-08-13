@@ -16,17 +16,21 @@ This document translates the Guidde AI Builder take-home brief into a small impl
 | R8 | Include image, video, and carousel ads. | Format normalization tests and format in ranking output; unavailable provider metadata remains `unknown`. |
 | R9 | Define and apply “best” without claiming actual performance. | Documented proxy formula and deterministic final score. |
 | R10 | Rank retrieved ads and select one winner. | `ranking.json`, ordered candidates, score components, and tie-break rule. |
-| R11 | Analyze the winner’s hook, angle, structure, and visual style. | Structured analysis and `winning-ad.md`; source visual style is truthfully unavailable when normalized evidence has no pixels or frames, with an original Guidde treatment supplied instead. |
-| R12 | Produce a Guidde creative brief. | `creative-brief.md` containing the agreed brief fields and source evidence. |
-| R13 | Produce a shot-by-shot storyboard with images. | `storyboard.md` and one generated image per planned shot. |
+| R11 | Analyze the winner’s hook, angle, structure, and visual style. | Preserve Firecrawl media references, resolve only the winner's images or representative video frames, pass them to the multimodal winner-analysis call, and write the reviewed inputs under `source-media/`. Missing or partial media remains explicit. |
+| R12 | Produce a Guidde creative brief. | `creative-brief.md` containing the agreed brief fields, source evidence, and reviewed Guidde product/brand context. |
+| R13 | Produce a shot-by-shot storyboard with images. | `storyboard.md` and one generated image per planned shot using reviewed Guidde palette and visual direction. |
 | R14 | Use a text model and an image model. | Model IDs recorded in run metadata and visible LangSmith traces when enabled. |
 | R15 | Make LangSmith tracing optional. | Tracing-off behavior and regional endpoint configuration are tested; a reviewed live trace remains Phase 6 evidence. |
 | R16 | Provide a clean reviewer handoff. | README, architecture diagram, decision log, setup instructions, glossary, and demo outline; reviewed real output remains Phase 6 evidence. |
 | R17 | Demonstrate a real run. | Pending Phase 6: selected reviewed artifact directory and a 3–10 minute demo video. |
+| R18 | Reduce full-cohort Firecrawl latency without changing retrieval semantics. | One concurrent scrape per requested competitor, deterministic result order, visible whole-run failure, and a concurrency test. |
+| R19 | Ground Guidde adaptations in first-party product and brand evidence. | Versioned `GUIDDE_BRAND_CONTEXT`, `docs/GUIDDE-BRAND.md`, prompt injection, image direction, and context provenance in `run.json`. |
+| R20 | Keep winner visual evidence bounded and reproducible. | Meta-CDN host validation, byte/count limits, up to five image inputs or three representative video frames, hashes and source URLs in run metadata, and no media retrieval for losing candidates. |
+| R21 | Make GPT Image 2 activity and cost visible in the workflow trace. | Five explicit redacted child `llm` spans under `render_and_write`, Images API usage metadata, dated direct cost calculation, and nesting/secret-safety tests. |
 
 ## Evidence boundaries
 
-The workflow can observe public ad-library fields such as ad IDs, page IDs, copy, format metadata, media references, and delivery dates. It does not pass source pixels or video frames into winner analysis, so it cannot support claims about the source creative's visual style. It also cannot observe spend, impressions, reach, conversions, click-through rate, or return on ad spend. Those values must not appear as if they were measured.
+The workflow can observe public ad-library fields such as ad IDs, page IDs, copy, format metadata, media references, and delivery dates. When Firecrawl exposes usable Meta-CDN media for the selected winner, the workflow passes actual images, carousel cards, or sampled video frames into winner analysis. Frame sampling does not expose audio or every moment of a video, so pacing, transitions, and sound remain limited unless visibly supported by the sampled evidence. It also cannot observe spend, impressions, reach, conversions, click-through rate, or return on ad spend. Those values must not appear as if they were measured.
 
 The ranking result is therefore phrased as:
 

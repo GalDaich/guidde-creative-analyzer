@@ -27,7 +27,7 @@ Revalidates the typed run input, run ID, and fixed model configuration. The CLI 
 
 ### `fetch_ads`
 
-Resolves each canonical competitor through the shared advertiser registry and routes to the explicitly selected retrieval adapter. The Meta adapter paginates until it has at most ten identity-accepted ads per competitor. The Firecrawl adapter performs one bounded exact-phrase scrape per competitor and parses Meta's embedded structured records. Both adapters then apply the same advertiser allowlist and Loom product-evidence rule, normalize formats, enforce the authoritative lookback, deduplicate ad IDs, compute `days_running`, cap eligible candidates, and record exclusions plus request provenance.
+Resolves each canonical competitor through the shared advertiser registry and routes to the explicitly selected retrieval adapter. The Meta adapter paginates until it has at most ten identity-accepted ads per competitor. The Firecrawl adapter performs one bounded exact-phrase scrape per competitor concurrently, then restores requested-competitor order and parses Meta's embedded structured records. Both adapters apply the same advertiser allowlist and Loom product-evidence rule, normalize formats, enforce the authoritative lookback, deduplicate ad IDs, compute `days_running`, cap eligible candidates, and record exclusions plus request provenance. Any provider request failure fails the node visibly; concurrency does not introduce partial retrieval or fallback behavior.
 
 ### `annotate_and_rank`
 
@@ -35,11 +35,11 @@ Sends the bounded candidate set to the configured text model in one structured c
 
 ### `analyze_winner`
 
-Sends the selected ad and its normalized evidence to the text model. The structured result contains the winner analysis, Guidde creative brief, and five-shot storyboard plan. Because no source pixels or video frames enter this model call, source visual style is explicitly marked unavailable and the model proposes an original Guidde treatment instead.
+Within this node, resolves only the selected ad's preserved Meta media references. Images and carousel cards become bounded multimodal inputs; video files are sampled locally into representative frames. It then sends the selected ad, visual evidence, and fixed reviewed Guidde brand context to the text model. The structured result contains the winner analysis, Guidde creative brief, and five-shot storyboard plan. Competitor facts, competitor visuals, and Guidde product/brand evidence remain separate, and unavailable or partial visual evidence is explicit.
 
 ### `render_and_write`
 
-Requests one image per storyboard shot from GPT Image 2 and writes the run directory. Partial image failures are recorded explicitly; the run cannot be described as having a complete storyboard unless all required frames exist.
+Requests one image per storyboard shot from GPT Image 2 with the reviewed Guidde palette and visual rules, then writes the run directory. Each Images API request creates a redacted `llm` span nested under this node with model, shot, prompt, response metadata, token usage, and dated calculated cost; image bytes and credentials never enter the trace. Partial image failures are recorded explicitly; the run cannot be described as having a complete storyboard unless all required frames exist.
 
 ## State shape
 
@@ -50,6 +50,7 @@ run_id
 input configuration
 normalized retrieval result and provenance
 ranking result and winner
+winner visual-evidence status, hashes, source references, and bounded image bytes
 combined winner analysis, creative brief, and storyboard plan
 image results and failures
 artifact paths
@@ -64,9 +65,12 @@ No checkpointer, database, queue, or server is needed for the take-home.
 | Firecrawl / Meta Ad Library UI | Default public ad retrieval while direct API access is pending | Fail visibly; never switch to Meta automatically. |
 | Meta Ad Library API | Optional direct public ad retrieval | Fail visibly; never switch to Firecrawl automatically. |
 | OpenAI text model | Qualitative annotation and synthesis | Fail on missing/invalid structured output; no fallback model. |
+| Meta CDN winner media | Bounded image download and video-frame source | Accept only HTTPS Meta CDN hosts; record partial/unavailable evidence; never switch provider. |
 | GPT Image 2 | Storyboard frame rendering | Record per-shot failure; do not claim complete images. |
 | LangSmith | Optional tracing and diagnostics | Disabled tracing must not affect execution. |
 
 ## Provenance
 
-Every candidate and output run records the selected provider, source ad ID, page ID/name, source URL when available, delivery dates, retrieval timestamp, country, lookback value, and model IDs. Model-derived fields are labeled as analysis rather than source facts.
+Every candidate and output run records the selected provider, source ad ID, page ID/name, source URL when available, delivery dates, retrieval timestamp, country, lookback value, media references when supplied, and model IDs. Winner visual inputs additionally record media kind, source URL, frame position where relevant, MIME type, byte size, and SHA-256 hash. Model-derived fields are labeled as analysis rather than source facts.
+
+Every output run also records the Guidde brand-context ID, review date, and first-party source URLs. The context itself contains no secrets and is distinct from live competitor-ad provenance.
