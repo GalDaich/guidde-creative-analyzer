@@ -10,6 +10,7 @@ __pycache__/
 artifacts/*
 !artifacts/20260813T172454Z-c0199f2a/
 !artifacts/20260813T172454Z-c0199f2a/**
+docs/DEMO.md
 dist/
 build/
 *.egg-info/
