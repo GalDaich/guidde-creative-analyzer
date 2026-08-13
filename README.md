@@ -4,7 +4,7 @@ A local LangGraph workflow for the Guidde AI Builder take-home. It retrieves pub
 
 The model boundaries use three task-specific prompts rather than one generic marketing prompt. Candidate annotation uses a shared absolute rubric; winner synthesis separates observed evidence from strategy and commits to one audience, tension, Guidde mechanism, promise, proof demonstration, and CTA; image generation receives a structured, text-free visual-plate brief. Deterministic code still owns validation, scoring, selection, provenance, and artifact completeness.
 
-The implementation, focused tests, and live Firecrawl retrieval are verified. A traced 90-day run on August 13, 2026 returned 29 eligible ads across all four competitors, reviewed the winner's actual media, and generated a complete five-frame storyboard. The prompt revision added afterward was evaluated against that retained evidence with two text calls and one shot-5 render, without another Firecrawl request. A final full run should be selected only after its prompt-revised outputs are reviewed.
+The implementation, 60 focused tests, live Firecrawl retrieval, prompt-revised generation, and optional tracing are verified. The reviewed full run `20260813T172454Z-c0199f2a` used a 90-day US window on August 13, 2026. It completed all four competitor requests, retained 29 eligible ads after deterministic filtering (Scribe 9, Loom 0, Camtasia 10, WalkMe 10), reviewed the selected WalkMe ad's source image, and generated all five storyboard frames. Its LangSmith trace captured the fixed graph, both text calls, and five overlapping GPT Image 2 spans under `render_and_write`. Generated artifacts remain local and ignored by Git unless one is deliberately selected for submission.
 
 ## Prerequisites
 
@@ -90,7 +90,7 @@ Start with one competitor. This uses one Firecrawl scrape credit in the observed
 uv run guidde-creative-analyzer retrieve-ads \
   --provider firecrawl \
   --competitor Scribe \
-  --lookback-days 180
+  --lookback-days 90
 ```
 
 Then verify the full competitor cohort. The verified configuration performs one bounded scrape per competitor. Requested competitors are scraped concurrently and results are restored to deterministic input order:
@@ -98,10 +98,10 @@ Then verify the full competitor cohort. The verified configuration performs one 
 ```bash
 uv run guidde-creative-analyzer retrieve-ads \
   --provider firecrawl \
-  --lookback-days 180
+  --lookback-days 90
 ```
 
-The live verification returned Scribe 9, Loom 4, Camtasia 10, and WalkMe 10 eligible ads. Counts are a retrieval-time snapshot and may change.
+The reviewed 90-day run completed every competitor request and retained Scribe 9, Loom 0, Camtasia 10, and WalkMe 10 eligible ads. Loom's zero is an explicit retrieval-time evidence gap after identity, delivery, lookback, deduplication, and cap rules—not a claim that Loom runs no ads. Counts may change on any later run.
 
 ### 3. Run the complete workflow
 
@@ -114,7 +114,7 @@ For the final four-competitor test:
 ```bash
 uv run guidde-creative-analyzer run \
   --provider firecrawl \
-  --lookback-days 180
+  --lookback-days 90
 ```
 
 To test the full graph with a smaller text-model candidate set first, use one competitor. Image generation still renders five frames:
@@ -123,7 +123,7 @@ To test the full graph with a smaller text-model candidate set first, use one co
 uv run guidde-creative-analyzer run \
   --provider firecrawl \
   --competitor Scribe \
-  --lookback-days 180
+  --lookback-days 90
 ```
 
 `--lookback-days` must be a positive integer. If it is omitted, no local start-date boundary is applied. Changing the window changes the candidate pool and may change the winner.
@@ -155,6 +155,18 @@ artifacts/<run-id>/
 
 Provider, structured-output, empty-candidate, or workflow failures print `Workflow failed:` and exit `1`; failures before the write node do not create a completed artifact directory. Each image is attempted independently. If any frame fails, the text storyboard and successful images are preserved, `run.json` records `status: partial`, the CLI prints `Storyboard images: incomplete`, and exits `1`. CLI syntax and configuration failures exit `2`.
 
+## Local verification
+
+The project uses the standard-library test runner rather than `pytest`:
+
+```bash
+uv lock --check
+uv run python -m unittest discover -s tests
+uv run python -m compileall -q src tests
+```
+
+The reviewed state passes all 60 tests. These commands are local and make no Firecrawl, Meta, OpenAI, or LangSmith calls.
+
 ## Optional LangSmith tracing
 
 The normal untraced configuration is:
@@ -179,10 +191,12 @@ After saving `.env`, verify that tracing is recognized without making a provider
 ```bash
 uv run guidde-creative-analyzer validate-config \
   --provider firecrawl \
-  --lookback-days 180
+  --lookback-days 90
 ```
 
-The output must contain `langsmith_tracing: enabled` and `langsmith_endpoint: https://eu.api.smith.langchain.com`. Then run the same complete-workflow command. The LangSmith project should contain one `guidde-creative-analyzer` trace with the fixed graph and nested model activity. Under `render_and_write`, expect five overlapping `GPT Image 2` child `llm` spans. Each records the shot prompt, model, latency, response metadata, token usage, and directly calculated input/output cost. The dated pricing snapshot uses OpenAI's standard GPT Image 2 rates reviewed on August 13, 2026: $5 per million text-input tokens, $8 per million image-input tokens, and $30 per million image-output tokens.
+The output must contain `langsmith_tracing: enabled` and `langsmith_endpoint: https://eu.api.smith.langchain.com`. Then run the same complete-workflow command. The LangSmith project should contain one `guidde-creative-analyzer` trace with the fixed graph and nested model activity. Under `render_and_write`, expect five overlapping `GPT Image 2` child `llm` spans. Each records the shot prompt, model, latency, response metadata, token usage, and directly calculated input/output cost. The dated pricing snapshot uses [OpenAI's standard GPT Image 2 rates](https://developers.openai.com/api/docs/pricing) verified on August 13, 2026: $5 per million text-input tokens, $8 per million image-input tokens, and $30 per million image-output tokens. Refresh both the constants and this sentence if the official rates change.
+
+The reviewed full-run trace ID is `019ffc27-cc8f-72e1-9ad6-88b03c6a75e4`. It completed in 172.76 seconds with a traced total cost of `$0.192356`; `render_and_write` took 46.76 seconds, and its five image spans began within 2 milliseconds of one another. These are historical observations from that run, not future latency or price guarantees.
 
 Public ad content and model prompts/outputs are traceable. Provider credentials, generated base64 image bodies, and downloaded source-media bytes are excluded; image spans retain only output byte counts and hashes.
 
@@ -191,7 +205,7 @@ Tracing is scoped to workflow execution and does not change canonical local arti
 ## Troubleshooting and recovery
 
 - `Configuration invalid:`: populate the credential for the selected provider, keep `OPENAI_TEXT_MODEL=gpt-5.6-terra`, and add `LANGSMITH_API_KEY` only when tracing is enabled. Rerun `validate-config`; rejected values and secrets are not printed.
-- Firecrawl failure: verify `FIRECRAWL_API_KEY`, account credits, and that Meta did not return a login/challenge surface. A missing structured-ad connection is reported as possible Meta page-shape drift.
+- Firecrawl failure: verify `FIRECRAWL_API_KEY`, account credits, and that Meta did not return a login/challenge surface. A missing structured-ad connection is reported as possible Meta page-shape drift. Firecrawl HTTP 408 means its remote page render exceeded the configured deadline; this prototype intentionally has no automatic retry, so rerun the same command once if the failure is transient.
 - LangSmith `403 Forbidden`: verify that `LANGSMITH_ENDPOINT` matches the API key's region. EU accounts use `https://eu.api.smith.langchain.com` with no trailing slash.
 - Missing GPT Image 2 spans: confirm tracing is enabled and inspect `render_and_write` in the trace tree. The Images endpoint requires explicit child spans; `wrap_openai` alone does not instrument `client.images.generate` in the pinned environment.
 - Meta HTTP/API failure: verify token validity and Ad Library API access. API code `190` commonly indicates an invalid token. Provider selection is explicit; the workflow never switches providers automatically.

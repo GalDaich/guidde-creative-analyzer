@@ -79,13 +79,15 @@ Render the five independent frames concurrently with GPT Image 2, restore determ
 
 Enable LangSmith tracing when its environment variables are present. Add useful run metadata such as run ID, competitors, country, lookback, and model ID. Do not add deployment or Studio infrastructure.
 
-**Acceptance:** The workflow runs with tracing disabled, scopes tracing to graph execution, supports regional LangSmith endpoints, and is ready to produce node/model visibility when enabled. The reviewed live trace belongs to Phase 6.
+**Acceptance:** The workflow runs with tracing disabled, scopes tracing to graph execution, supports regional LangSmith endpoints, and produces node/model visibility when enabled. Reviewed trace `019ffc27-cc8f-72e1-9ad6-88b03c6a75e4` contains the full graph, both text calls, and five overlapping image spans nested under `render_and_write`.
 
 ## Phase 6 — Real run and handoff
 
-**Status:** Pending
+**Status:** In progress — implementation and reviewed run complete; recording and submission packaging remain
 
 Run the workflow against live Meta Ad Library evidence through the selected provider, inspect the generated outputs, select a reviewed real-run artifact directory, update the README with exact setup/run/recovery instructions, and record the demo walkthrough.
+
+**Current evidence:** Local run `20260813T172454Z-c0199f2a` used Firecrawl with all four competitors, US delivery, and a 90-day lookback. All provider requests completed; 29 eligible candidates remained after filtering; the WalkMe winner's source image was reviewed; and five of five prompt-revised frames rendered. The paired LangSmith trace is `019ffc27-cc8f-72e1-9ad6-88b03c6a75e4`. The artifact directory is intentionally ignored by Git until it is deliberately packaged for submission.
 
 **Acceptance:** A clean-clone reviewer can understand the scope, configure credentials, execute the workflow, inspect the output, and see the limitations without needing undocumented context.
 
@@ -97,7 +99,7 @@ Calibrate candidate annotation with explicit angle definitions and score anchors
 
 **Acceptance:** Focused tests preserve the evidence boundary, score rubric, strategic decision sequence, storyboard continuity rules, image-prompt structure, copy separation, and image exclusions. The full deterministic test suite remains green before any paid evaluation run.
 
-**Exit evidence:** A controlled replay reused the retained 90-day candidate and winner evidence without another Firecrawl request. The revised annotation restored consistent angle/proof treatment; the revised synthesis selected one L&D onboarding strategy with complementary copy and voiceover across five causal beats; and a single revised shot-5 render produced clean empty copy space without the previous black placeholder bars, generated wording, or stray red accent.
+**Exit evidence:** A controlled replay first reused retained 90-day evidence to evaluate the prompts economically. The subsequent reviewed full run applied the revisions end to end: calibrated annotation selected one L&D onboarding strategy with complementary copy and voiceover across five causal beats, while all five renders used a coherent text-free Guidde visual system without the previous black placeholder bars, generated wording, red warning accents, or purple drift.
 
 ## Lightweight verification
 
@@ -109,10 +111,10 @@ The brief does not evaluate a comprehensive test suite. We will still perform fo
 - deterministic score calculation and tie-breaking;
 - structured-output validation;
 - one live end-to-end run;
-- one LangSmith-off and, if credentials are available, one LangSmith-on run.
+- tracing-disabled behavior and one reviewed LangSmith-enabled run.
 
 These checks support the real deliverable; they are not a reason to build a test framework.
 
 ## Definition of done
 
-The plan is complete when the project has a clean local setup, one real run, inspectable artifacts, optional traces, accurate README instructions, and a demo that explains both the marketing reasoning and the implementation boundaries.
+Implementation is complete and verified. The remaining handoff work is to deliberately package the reviewed local artifact and record the demo that explains both the marketing reasoning and the implementation boundaries.

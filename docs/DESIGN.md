@@ -182,4 +182,4 @@ The three model boundaries have different jobs and therefore different prompts:
 
 Exact copy lives in the structured storyboard for post-production. On-screen copy should normally express one idea in three to eight words; voiceover should add meaning rather than repeat it. The five shots should form one causal narrative rather than five interchangeable product illustrations. Image prompts must describe genuinely empty negative space and must not ask the image model to visualize headline or CTA placeholders.
 
-Prompt changes are evaluated against the retained live artifacts and focused contract tests. A paid rerun is useful only after the prompt text and its deterministic contracts have been reviewed locally.
+Prompt changes are evaluated first against retained live artifacts and focused contract tests. A paid full rerun follows only after the prompt text and deterministic contracts pass local review; the reviewed 90-day run used this sequence.

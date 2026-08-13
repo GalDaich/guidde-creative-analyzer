@@ -20,9 +20,9 @@ This document translates the Guidde AI Builder take-home brief into a small impl
 | R12 | Produce a Guidde creative brief. | `creative-brief.md` containing the agreed brief fields, source evidence, and reviewed Guidde product/brand context. |
 | R13 | Produce a shot-by-shot storyboard with images. | `storyboard.md` and one generated image per planned shot using reviewed Guidde palette and visual direction. |
 | R14 | Use a text model and an image model. | Model IDs recorded in run metadata and visible LangSmith traces when enabled. |
-| R15 | Make LangSmith tracing optional. | Tracing-off behavior and regional endpoint configuration are tested; a reviewed live trace remains Phase 6 evidence. |
-| R16 | Provide a clean reviewer handoff. | README, architecture diagram, decision log, setup instructions, glossary, and demo outline; reviewed real output remains Phase 6 evidence. |
-| R17 | Demonstrate a real run. | Pending Phase 6: selected reviewed artifact directory and a 3–10 minute demo video. |
+| R15 | Make LangSmith tracing optional. | Tracing-off behavior and regional endpoint configuration are tested; reviewed trace `019ffc27-cc8f-72e1-9ad6-88b03c6a75e4` shows the full fixed graph and nested text/image activity. |
+| R16 | Provide a clean reviewer handoff. | README, architecture diagram, decision log, setup instructions, glossary, demo outline, and reviewed local run `20260813T172454Z-c0199f2a`; final video recording and deliberate submission packaging remain. |
+| R17 | Demonstrate a real run. | Reviewed 90-day local run `20260813T172454Z-c0199f2a`: all four Firecrawl requests completed, 29 eligible candidates remained after filtering, winner media was inspected, and five of five storyboard images rendered. The 3–10 minute recording remains a submission step. |
 | R18 | Reduce full-cohort Firecrawl latency without changing retrieval semantics. | One concurrent scrape per requested competitor, deterministic result order, visible whole-run failure, and a concurrency test. |
 | R19 | Ground Guidde adaptations in first-party product and brand evidence. | Versioned `GUIDDE_BRAND_CONTEXT`, `docs/GUIDDE-BRAND.md`, prompt injection, image direction, and context provenance in `run.json`. |
 | R20 | Keep winner visual evidence bounded and reproducible. | Meta-CDN host validation, byte/count limits, up to five image inputs or three representative video frames, hashes and source URLs in run metadata, and no media retrieval for losing candidates. |
@@ -36,7 +36,7 @@ The workflow can observe public ad-library fields such as ad IDs, page IDs, copy
 
 The ranking result is therefore phrased as:
 
-> Highest-scoring observed proxy within the configured competitors, country, formats, and lookback window at retrieval time.
+> Highest-scoring observed proxy within the configured competitors, country, and lookback window.
 
 If a competitor returns no usable ads, the run records that gap. It does not treat the absence as evidence that the competitor does not use a particular angle.
 
@@ -59,4 +59,4 @@ Lightweight validation and one real end-to-end run are still required to establi
 
 ## Definition of done
 
-The requirements are satisfied when a clean clone can be configured with the documented credentials, explicitly select a retrieval provider, execute the fixed graph for the supported competitors, produce traceable ranking and creative artifacts from real Meta Ad Library evidence, optionally emit LangSmith traces, and reproduce the selected output used in the demo.
+The implementation requirements are satisfied when a clean clone can be configured with the documented credentials, explicitly select a retrieval provider, execute the fixed graph for the supported competitors, produce traceable ranking and creative artifacts from real Meta Ad Library evidence, and optionally emit LangSmith traces. Submission completion additionally requires deliberately packaging the reviewed output and recording the walkthrough without exposing secrets.

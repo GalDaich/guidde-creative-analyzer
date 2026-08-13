@@ -1,6 +1,6 @@
 # Demo walkthrough
 
-This is a 3–10 minute recording outline. Use a reviewed credentialed run and its real `<run-id>`; do not record the submission as complete until that run exists and all claims below match its artifacts.
+This is a 3–10 minute recording outline. The reviewed local run is `20260813T172454Z-c0199f2a`, created from a 90-day US Firecrawl comparison on August 13, 2026. Recheck that the directory still exists before recording; generated artifacts are ignored by Git until deliberately packaged.
 
 ## 1. Problem and boundary — 30–45 seconds
 
@@ -19,15 +19,15 @@ Open `docs/ARCHITECTURE.md` and trace the exact five nodes: `validate_input`, `f
 Show `.env.example`, never `.env` or terminal history containing secrets. Validate without provider calls, then run the full cohort with the reviewed window:
 
 ```bash
-uv run guidde-creative-analyzer validate-config --provider firecrawl --lookback-days <days>
-uv run guidde-creative-analyzer run --provider firecrawl --lookback-days <days>
+uv run guidde-creative-analyzer validate-config --provider firecrawl --lookback-days 90
+uv run guidde-creative-analyzer run --provider firecrawl --lookback-days 90
 ```
 
-Point out that the minimal CLI spinner follows real LangGraph task events, including the longer five-image rendering step, and becomes stable lines when output is redirected. Show the `Artifacts written: artifacts/<run-id>` message and the final image status. If the run is partial or failed, describe it honestly and do not use it as the completed submission run.
+Point out that the minimal CLI spinner follows real LangGraph task events, including the longer five-image rendering step, and becomes stable lines when output is redirected. For a prerecorded walkthrough, use the reviewed artifact rather than paying for another run unless fresh execution is required. Show the `Artifacts written: artifacts/20260813T172454Z-c0199f2a` result and `Storyboard images: complete (5/5)`. If a fresh run is partial or failed, describe it honestly and do not replace the reviewed evidence silently.
 
 ## 5. Inspect artifacts — 90–150 seconds
 
-Open `artifacts/<run-id>/run.json` first to establish country, lookback, retrieval time, page IDs, model IDs, winner, workflow nodes, and complete/partial status. Then show:
+Open `artifacts/20260813T172454Z-c0199f2a/run.json` first to establish country, 90-day lookback, retrieval time, page IDs, model IDs, winner, workflow nodes, and complete status. Point out that all four competitor requests succeeded but deterministic filtering retained 29 candidates: Scribe 9, Loom 0, Camtasia 10, and WalkMe 10. Loom's empty eligible set is an evidence gap, not a no-ads claim. Then show:
 
 1. `ranking.json` for candidate provenance, score components, confidence limits, and the tie-break outcome;
 2. `winning-ad.md` and `source-media/` for source facts, the exact winner visuals reviewed by the model, hashes, and any media limitations;
@@ -40,7 +40,7 @@ Point out that the model does not rank directly. It applies one fixed angle voca
 
 ## 6. Optional LangSmith trace — 30–60 seconds
 
-If a reviewed traced run exists, open its LangSmith trace and show the fixed graph, node order, model calls, and non-secret run metadata. Expand `render_and_write` and show the five overlapping nested `GPT Image 2` spans with per-shot latency, usage, and cost plus the parent trace's aggregate. Confirm that prompts are visible while credentials and image bytes are absent. For an EU project, confirm that `LANGSMITH_ENDPOINT` is configured as documented without revealing `.env`. Explain that tracing is optional, receives public ad/model content when enabled, and does not replace the local artifacts. If no traced run exists, show the README toggle and say it was not verified live.
+Open reviewed trace `019ffc27-cc8f-72e1-9ad6-88b03c6a75e4` and show the fixed graph, node order, model calls, and non-secret run metadata. Expand `render_and_write` and show the five overlapping nested `GPT Image 2` spans with per-shot latency, usage, and cost plus the parent trace's aggregate. The reviewed trace took 172.76 seconds and `$0.192356`; rendering took 46.76 seconds, with all five image spans beginning within 2 milliseconds. Treat these as one-run observations, not guarantees. Confirm that prompts are visible while credentials and image bytes are absent. For the EU project, confirm that `LANGSMITH_ENDPOINT` is configured as documented without revealing `.env`. Explain that tracing is optional, receives public ad/model content when enabled, and does not replace the local artifacts.
 
 ## 7. Limitations and close — 45–75 seconds
 

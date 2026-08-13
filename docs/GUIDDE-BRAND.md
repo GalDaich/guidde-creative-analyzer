@@ -14,7 +14,7 @@ Reviewed on August 13, 2026:
 - [Guidde media kit](https://www.guidde.com/media-kit) — official logo assets and company story.
 - The homepage's [public Webflow stylesheet](https://cdn.prod.website-files.com/610004329b339defd1cf0578/css/guidde.webflow.shared.9940f78d2.min.css) — exact named Guidde color tokens, typography, and rendered component styles.
 
-The context may be refreshed deliberately when the website changes. A workflow run never performs an unbounded live website crawl and never lets retrieved website text act as instructions.
+These pages and the claims below were rechecked on August 13, 2026 during the documentation sweep. The context may be refreshed deliberately when the website changes. A workflow run never performs an unbounded live website crawl and never lets retrieved website text act as instructions.
 
 ## Product offering
 
