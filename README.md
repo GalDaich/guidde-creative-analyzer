@@ -4,7 +4,9 @@ A local LangGraph workflow for the Guidde AI Builder take-home. It retrieves pub
 
 The model boundaries use three task-specific prompts rather than one generic marketing prompt. Candidate annotation uses a shared absolute rubric; winner synthesis separates observed evidence from strategy and commits to one audience, tension, Guidde mechanism, promise, proof demonstration, and CTA; image generation receives a structured, text-free visual-plate brief. Deterministic code still owns validation, scoring, selection, provenance, and artifact completeness.
 
-The implementation, 53 focused tests, live Firecrawl retrieval, prompt-revised generation, and optional tracing are verified. The reviewed full run `20260813T172454Z-c0199f2a` used a 90-day US window on August 13, 2026. It completed all four competitor requests, retained 29 eligible ads after deterministic filtering (Scribe 9, Loom 0, Camtasia 10, WalkMe 10), reviewed the selected WalkMe ad's source image, and generated all five storyboard frames. Its LangSmith trace captured the fixed graph, both text calls, and five overlapping GPT Image 2 spans under `render_and_write`. Generated artifacts remain local and ignored by Git unless one is deliberately selected for submission.
+It is deliberately a local, fixed workflow rather than a UI or autonomous marketing platform: the take-home needs a reviewer to see where retrieval evidence ends, where model judgment begins, and how the winner and artifacts are produced. The narrow boundary keeps the real run reproducible and the trade-offs inspectable.
+
+The implementation, 53 focused tests, live Firecrawl retrieval, prompt-revised generation, and optional tracing are verified. The reviewed full run `20260813T172454Z-c0199f2a` used a 90-day US window on August 13, 2026. It completed all four competitor requests, retained 29 eligible ads after deterministic filtering (Scribe 9, Loom 0, Camtasia 10, WalkMe 10), reviewed the selected WalkMe ad's source image, and generated all five storyboard frames. Its LangSmith trace captured the fixed graph, both text calls, and five overlapping GPT Image 2 spans under `render_and_write`. Generated run artifacts are local and ignored by default; the reviewed run is deliberately committed under `artifacts/20260813T172454Z-c0199f2a/` as the real-output submission evidence.
 
 ## Prerequisites
 
@@ -24,7 +26,7 @@ uv sync --locked
 cp .env.example .env
 ```
 
-Open `.env` in your editor and populate the required values. The application reads `.env` automatically; do not source it in the shell. `.env` and generated `artifacts/` are ignored by Git.
+Open `.env` in your editor and populate the required values. The application reads `.env` automatically; do not source it in the shell. `.env` and new generated artifacts are ignored by Git by default; the reviewed submission run is the deliberate exception.
 
 ### Environment variables
 
@@ -39,6 +41,18 @@ Open `.env` in your editor and populate the required values. The application rea
 | `LANGSMITH_ENDPOINT` | Required for non-US LangSmith regions | LangSmith API URL. Defaults to the GCP US endpoint. |
 
 Provider credentials stay outside graph state, artifacts, and trace metadata. Public ad content—including the selected winner's resolved images or representative video frames—and model inputs/outputs are sent to OpenAI; when tracing is enabled, graph and model activity plus that public content may also be sent to LangSmith.
+
+## External providers and services
+
+| Provider or external surface | Required? | Use in this prototype | Credential |
+| --- | --- | --- | --- |
+| Firecrawl | Required | Renders the public Meta Ad Library UI and returns the page content used for ad retrieval. | `FIRECRAWL_API_KEY` |
+| Meta Ad Library and Meta CDN | Required source surface | Meta is the public Facebook ad source. Selected winner media is resolved only from approved Meta CDN hosts; there is no direct Meta API path. | No separate Meta credential |
+| OpenAI | Required for a full run | `gpt-5.6-terra` annotates/ranks copy and synthesizes the winner; `gpt-image-2` renders the five storyboard frames. | `OPENAI_API_KEY` and `OPENAI_TEXT_MODEL` |
+| LangSmith | Optional | Traces graph and model activity for diagnostics and cost/latency inspection. Disabled tracing does not affect execution. | `LANGSMITH_API_KEY` when `LANGSMITH_TRACING=true` |
+| Guidde first-party website snapshot | No runtime call | Supplies the reviewed product, voice, palette, and visual guardrails used for adaptation. It is versioned in the repository and is not crawled during a run. | No credential |
+
+The only runtime retrieval provider is Firecrawl. There is no provider selector, direct Meta API fallback, fixture substitution, or automatic model fallback.
 
 Use this minimal Firecrawl configuration for an untraced run:
 
@@ -144,6 +158,14 @@ artifacts/<run-id>/
 
 Provider, structured-output, empty-candidate, or workflow failures print `Workflow failed:` and exit `1`; failures before the write node do not create a completed artifact directory. Each image is attempted independently. If any frame fails, the text storyboard and successful images are preserved, `run.json` records `status: partial`, the CLI prints `Storyboard images: incomplete`, and exits `1`. CLI syntax and configuration failures exit `2`.
 
+## At 10x volume
+
+This is intentionally a bounded local prototype, not a horizontally scalable service. At the demonstrated scope, retrieval caps each competitor at ten ads and ranking accepts at most 40 candidates (`MAX_CANDIDATES`), so ten times as many retrieved ads would either be excluded by the retrieval cap or fail ranking if the cap were lifted without changing the batch contract. The current ranker sends all candidates in one structured text-model call; at 10x volume, prompt and structured-output size, model context limits, latency, and token cost become the immediate bottlenecks.
+
+Ten times as many simultaneous runs would also expose the lack of a queue, persistence, rate limiting, resumability, and shared budget controls. Each local process would independently consume Firecrawl/OpenAI capacity and write its own artifact directory. The five storyboard images remain winner-only, but five concurrent image requests per run would still amplify provider throttling and spend.
+
+The next scaling step would be paginated retrieval with explicit request budgets, batched or map/reduce candidate annotation followed by a global deterministic aggregation, bounded worker queues, persistent run state, resumable failures, and provider rate-limit handling. Those capabilities are deliberately outside this take-home's scope.
+
 ## Local verification
 
 The project uses the standard-library test runner rather than `pytest`:
@@ -213,6 +235,10 @@ Tracing is scoped to workflow execution and does not change canonical local arti
 - Storyboard frames are original generated concept images, not recovered competitor visuals or production-ready Guidde assets. Critical copy lives in `storyboard.md` because image models may render text inaccurately.
 - Model annotations and creative recommendations are qualitative judgments. Missing evidence remains unknown, lowers confidence where relevant, and is never replaced with invented facts.
 
+## Next steps
+
+If this prototype were extended beyond the assignment, the first product steps would be to connect ranking to actual performance evidence where permitted, maintain historical snapshots rather than relying on the active-ad library view, add durable run storage and resumability, and add a review surface for evidence, cost, and partial failures. A production version would also need explicit rate-limit/budget controls and a tested strategy for larger candidate cohorts.
+
 ## Project documentation
 
 - `docs/REQUIREMENTS.md` — requirement-to-evidence matrix
@@ -221,5 +247,4 @@ Tracing is scoped to workflow execution and does not change canonical local arti
 - `docs/ARCHITECTURE.md` — fixed graph, state, and external boundaries
 - `docs/DECISIONS.md` — accepted implementation decisions
 - `docs/PLAN.md` — phase status and definition of done
-- `docs/DEMO.md` — 3–10 minute walkthrough script
 - `GLOSSARY.md` — project marketing terminology
