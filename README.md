@@ -175,10 +175,11 @@ Run the same checks the CI workflow runs. They make no Firecrawl, Meta, OpenAI, 
 ```bash
 uv lock --check
 uv sync --frozen
-uv run --frozen pytest
+uv run --frozen python -m unittest discover -s tests
+uv run --frozen python -m compileall -q src tests
 ```
 
-`pytest` collects the existing `unittest` cases. The reviewed state passes all 53 tests.
+The reviewed state passes all 53 tests.
 
 ## Optional LangSmith tracing
 

@@ -19,8 +19,3 @@ guidde-creative-analyzer = "guidde_creative_analyzer.cli:main"
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]
 build-backend = "uv_build"
-
-[dependency-groups]
-dev = [
-    "pytest>=9.2.0",
-]
