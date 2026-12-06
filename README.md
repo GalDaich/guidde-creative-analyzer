@@ -1,5 +1,7 @@
 # Guidde Creative Analyzer
 
+[![CI](https://github.com/GalDaich/guidde-creative-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/GalDaich/guidde-creative-analyzer/actions/workflows/ci.yml)
+
 A local LangGraph workflow for the Guidde AI Builder take-home. It retrieves public Facebook ads for Scribe, Loom, Camtasia, and WalkMe; ranks eligible ads with a documented observed-success proxy; analyzes the selected ad; and creates an original Guidde brief plus a five-shot storyboard with GPT Image 2 frames.
 
 The model boundaries use three task-specific prompts rather than one generic marketing prompt. Candidate annotation uses a shared absolute rubric; winner synthesis separates observed evidence from strategy and commits to one audience, tension, Guidde mechanism, promise, proof demonstration, and CTA; image generation receives a structured, text-free visual-plate brief. Deterministic code still owns validation, scoring, selection, provenance, and artifact completeness.
@@ -21,7 +23,7 @@ The implementation, 53 focused tests, live Firecrawl retrieval, prompt-revised g
 From a clean clone:
 
 ```bash
-cd guidde_home_task_2026
+cd guidde-creative-analyzer
 uv sync --locked
 cp .env.example .env
 ```
@@ -168,15 +170,16 @@ The next scaling step would be paginated retrieval with explicit request budgets
 
 ## Local verification
 
-The project uses the standard-library test runner rather than `pytest`:
+Run the same checks the CI workflow runs. They make no Firecrawl, Meta, OpenAI, or LangSmith calls.
 
 ```bash
 uv lock --check
-uv run python -m unittest discover -s tests
-uv run python -m compileall -q src tests
+uv sync --frozen
+uv run --frozen python -m unittest discover -s tests
+uv run --frozen python -m compileall -q src tests
 ```
 
-The reviewed state passes all 53 tests. These commands are local and make no Firecrawl, Meta, OpenAI, or LangSmith calls.
+The reviewed state passes all 53 tests.
 
 ## Optional LangSmith tracing
 
